@@ -239,7 +239,7 @@ class AgeChange(Contract):
 class PersonCorrection(Contract):
     """Correção declarada, mantida junto com sua origem e momento."""
     field: Literal["name", "description", "ethnicity", "characteristics", "age"]
-    value: ShortText | tuple[ShortText, ...] | Age | None
+    value: Text | tuple[ShortText, ...] | Age | None
     changed_at: AwareDatetime
     source: Source
     operator_id: UUID
@@ -259,6 +259,8 @@ class PersonCorrection(Contract):
             InitialPerson(name=self.value, age=Age(informed=0))
         elif self.value is not None and not isinstance(self.value, str):
             raise ValueError("Informe texto ou null")
+        elif self.field == "ethnicity" and self.value is not None and len(self.value) > 100:
+            raise ValueError("Etnia informada deve ter até 100 caracteres")
         return self
 
 
