@@ -46,3 +46,6 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `import-page/index_v1.html`: derivada de `import-page/index.html`; usa `import-page/app_v1.js` para integrar operador, envio, anexos e confirmação à API.
 - `index_v8.html`: derivada de `index_v7.html`; usa `app_v8.js` e recursos em `tabular/` para consultar e editar dados reais em Tabular data, preservando as demais áreas.
 - `index_v9.html`: derivada de `index_v8.html`; usa `app_v9.js` e recursos em `graph/` para visualizar pessoas, registros, locais e relações consultados no Relate.
+
+- `index_v10.html`: derivada de `index_v9.html`; usa `app_v10.js` e recursos em `maps/` para consultar relatos georreferenciados na aba Local map.
+- `import-page/index_v2.html`: derivada de `import-page/index_v1.html`; usa recursos em `maps/` para seleção opcional de coordenadas no mapa ou por ação explícita no dispositivo.

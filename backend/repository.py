@@ -294,6 +294,23 @@ def graph_projection(conn):
             "limits": {"records_or_people": row_limit, "nodes": row_limit * 3, "edges": edge_limit}}
 
 
+def map_records(conn):
+    """Retorna relatos georreferenciados, com vínculos e sem inferir localização atual."""
+    limit = 500
+    rows = conn.execute(
+        "MATCH (p:Person)-[:HAS_RECORD]->(r:Record)-[:AT_LOCATION]->(l:Location) "
+        "WHERE l.latitude IS NOT NULL AND l.longitude IS NOT NULL "
+        "RETURN properties(p) AS person, properties(r) AS record, properties(l) AS location "
+        "ORDER BY p.code, p.id, r.id LIMIT $limit", {"limit": limit + 1}).data()
+    items = []
+    for row in rows[:limit]:
+        person, record, location = (_model(Person, row["person"]), _model(Record, row["record"]),
+                                    _model(Location, row["location"]))
+        items.append({"person_id": str(person.id), "reference": person.reference,
+                      "record": record, "location": location})
+    return {"items": items, "truncated": len(rows) > limit, "limit": limit}
+
+
 def table_people(conn, query, identity, location, page, limit):
     """Filtra no servidor; a localização é um relato, não a posição atual."""
     people = sorted(list_people(conn), key=lambda person: (person.code, str(person.id)))

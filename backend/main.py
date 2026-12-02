@@ -7,7 +7,7 @@ from uuid import UUID
 import anyio
 from fastapi import FastAPI, HTTPException, Query, Request
 from typing import Literal
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import ValidationError
 
 from backend.config import Settings
@@ -24,6 +24,11 @@ ASSETS = {
     "/app_v7.js": "app_v7.js",
     "/app_v8.js": "app_v8.js",
     "/app_v9.js": "app_v9.js",
+    "/app_v10.js": "app_v10.js",
+    "/maps/maps.js": "maps/maps.js",
+    "/maps/view.js": "maps/view.js",
+    "/maps/picker.js": "maps/picker.js",
+    "/maps/maps.css": "maps/maps.css",
     "/graph/graph.js": "graph/graph.js",
     "/graph/graph.css": "graph/graph.css",
     "/graph/cytoscape-3.34.3.min.js": "graph/cytoscape-3.34.3.min.js",
@@ -46,6 +51,7 @@ async def lifespan(app: FastAPI):
     storage = Storage(settings.database_path)
     await storage.start()
     app.state.storage = storage
+    app.state.google_maps_api_key = settings.google_maps_api_key.strip()
     try:
         directory = settings.attachments_path or settings.database_path.parent / "attachments"
         directory.mkdir(parents=True, exist_ok=True)
@@ -96,6 +102,17 @@ def present_person(person):
 @app.post("/api/operators", status_code=201)
 async def create_operator(request: Request, body: OperatorCreate):
     return await execute(request, lambda conn: repository.create_operator(conn, body))
+
+
+@app.get("/api/maps/config")
+async def maps_config(request: Request):
+    # A chave de navegador é pública por natureza; configure restrições no Google Cloud.
+    return JSONResponse({"browser_key": request.app.state.google_maps_api_key}, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/map-records")
+async def map_records(request: Request):
+    return await execute(request, repository.map_records)
 
 
 @app.get("/api/locations")
@@ -211,12 +228,12 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v9.html")
+    return FileResponse(ROOT / "index_v10.html")
 
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index_v1.html")
+    return FileResponse(ROOT / "import-page/index_v2.html")
 
 
 def asset_endpoint(file: str):

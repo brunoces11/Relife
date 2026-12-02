@@ -10,6 +10,7 @@ class Settings(BaseSettings):
 
     database_path: Path
     attachments_path: Path | None = None
+    google_maps_api_key: str = ""  # Chave pública de navegador, restrita por domínio e API.
     durability_mode: Literal["full"] = Field(default="full", validation_alias="RELATE_DURABILITY_MODE")
 
     @field_validator("database_path")
