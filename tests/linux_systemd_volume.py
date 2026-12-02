@@ -82,4 +82,11 @@ print(post("/api/submissions",body,{"Content-Type":"multipart/form-data; boundar
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BaseException:
+        for name in ("relife-volume.service", "relife.service", "docker.service"):
+            subprocess.run(["sudo", "systemctl", "status", "--no-pager", "--full", name], check=False)
+        subprocess.run(["sudo", "journalctl", "--no-pager", "-n", "100", "-u", "relife-volume.service", "-u", "relife.service"], check=False)
+        subprocess.run(["docker", "logs", "relife-app-1"], check=False)
+        raise
