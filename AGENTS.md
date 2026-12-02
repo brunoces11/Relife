@@ -52,3 +52,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v11.html`: derivada de `index_v10.html`; usa `maps/maps_v2.js` para repetir a consulta da configuração quando houver falha antes da inserção do script do Google.
 - `import-page/index_v3.html`: derivada de `import-page/index_v2.html`; usa o mesmo carregador para nova tentativa segura antes da inserção do script do Google.
+
+- `import-page/index_v4.html`: derivada de `import-page/index_v3.html`; usa `maps/picker_v2.js` para descartar respostas de geolocalização superadas por reset, nova solicitação ou escolha de coordenadas e evitar recriar o mapa já aberto.
