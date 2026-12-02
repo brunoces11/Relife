@@ -27,6 +27,7 @@ ASSETS = {
     "/app_v10.js": "app_v10.js",
     "/maps/maps.js": "maps/maps.js",
     "/maps/maps_v2.js": "maps/maps_v2.js",
+    "/maps/maps_v3.js": "maps/maps_v3.js",
     "/maps/view.js": "maps/view.js",
     "/maps/picker.js": "maps/picker.js",
     "/maps/picker_v2.js": "maps/picker_v2.js",
@@ -230,12 +231,12 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v11.html")
+    return FileResponse(ROOT / "index_v12.html")
 
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index_v4.html")
+    return FileResponse(ROOT / "import-page/index_v5.html")
 
 
 def asset_endpoint(file: str):
