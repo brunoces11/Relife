@@ -15,7 +15,7 @@ const executable = process.argv.slice(2).find(arg => !arg.startsWith('--')) || (
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const html = `<!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="/graph/graph.css"></head><body>
+<link rel="stylesheet" href="/graph/graph_v14.css"></head><body>
 <main id="root"></main><script src="/graph/g6-5.1.1.min.js"></script>
 <script>
 window.testEvents = {};
@@ -26,7 +26,7 @@ G6.Graph.prototype.on = function(name, callback, ...args) {
   if (name === 'node:click' || name === 'edge:click') {
     window.testEvents[name] = callback;
     const original = callback;
-    callback = event => {window.testEventLog.push({name, id: event.target?.id}); return original(event);};
+    callback = event => {window.testEventLog.push({name, id: event.target?.id, shape: event.originalTarget?.className}); return original(event);};
   }
   return originalOn.call(this, name, callback, ...args);
 };
@@ -40,7 +40,7 @@ window.fetch = async function(url, options) {
     window.resolvePending = () => resolve({ok: true, json: async () => ({nodes: [], edges: [], truncated: false})});
   });
   const nodes = window.scenario === 'empty' ? [] : [
-    {id: 'p', type: 'person', label: 'Pessoa fictícia', details: {Nome: 'Pessoa fictícia'}},
+    {id: 'p', type: 'person', label: 'Pessoa fictícia', details: {Referência: 'Pessoa fictícia', Código: 'COD-001', Revisão: 3}},
     {id: 'r', type: 'record', label: 'Registro fictício', details: {Relato: '<img src=x onerror=alert(1)>'}},
     {id: 'l', type: 'location', label: 'Local fictício', details: {Local: 'Tenda fictícia'}}
   ];
@@ -49,12 +49,12 @@ window.fetch = async function(url, options) {
     {id: 'e2', type: 'AT_LOCATION', source: 'r', target: 'l'}
   ] : [], truncated: window.scenario === 'truncated', limits: {records_or_people:100, nodes:300, edges:300}})};
 };
-</script><script src="/graph/graph_v13.js"></script></body></html>`;
+</script><script src="/graph/graph_v14.js"></script></body></html>`;
 
 async function main() {
   const files = new Map([
-    ['/graph/graph.css', 'graph/graph.css'],
-    ['/graph/graph_v13.js', 'graph/graph_v13.js'],
+    ['/graph/graph_v14.css', 'graph/graph_v14.css'],
+    ['/graph/graph_v14.js', 'graph/graph_v14.js'],
     ['/graph/g6-5.1.1.min.js', 'graph/g6-5.1.1.min.js'],
   ]);
   const server = http.createServer((req, res) => {
@@ -185,6 +185,14 @@ async function main() {
     }
     assert.match(clicked.detail, /Pessoa fictícia/, `a real mouse click did not select the person node (${JSON.stringify(coordinates.result.value)}, ${JSON.stringify(clicked.events)})`);
     console.log('OK: click real no nó selecionou a pessoa');
+    const donutRadius = 27 * coordinates.result.value.zoom * 0.76;
+    for (const [index, expected, value] of [[0, 'Referência', 'Pessoa fictícia'], [1, 'Código', 'COD-001'], [2, 'Revisão', '3']]) {
+      const angle = (index + 0.5) * 2 * Math.PI / 3;
+      await click(x + Math.sin(angle) * donutRadius, y - Math.cos(angle) * donutRadius);
+      const popup = await command('Runtime.evaluate', {expression: `(() => {const p = document.querySelector('[data-graph-popup]'); return {hidden:p.hidden, title:p.querySelector('[data-popup-title]').textContent, value:p.querySelector('[data-popup-value]').textContent, events:window.testEventLog.slice(-2)}})()`, returnByValue: true});
+      assert.deepEqual([popup.result.value.hidden, popup.result.value.title, popup.result.value.value], [false, expected, value], `donut slice ${index}: ${JSON.stringify(popup.result.value)}`);
+    }
+    console.log('OK: cada fatia do donut abriu os dados correspondentes');
     await command('Input.dispatchMouseEvent', {type: 'mouseMoved', ...selectedPoint});
     await command('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, ...selectedPoint});
     for (let step = 1; step <= 10; step++) {
@@ -272,7 +280,7 @@ async function main() {
         }
         q('[data-tab="grafo"]').click();
         await wait(() => q('[data-graph-status]')?.textContent.includes('3 nó(s)'), 'final graph did not render');
-        return 'OK: FastAPI + Relate isolado + dashboard v13 + navegação Graph/tabela';
+        return 'OK: FastAPI + Relate isolado + dashboard v14 + navegação Graph/tabela';
       })()`;
       const appResult = await command('Runtime.evaluate', {expression: appTest, awaitPromise: true, returnByValue: true});
       if (appResult.exceptionDetails) throw new Error(appResult.exceptionDetails.exception?.description || appResult.exceptionDetails.text);

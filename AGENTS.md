@@ -61,3 +61,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `import-page/index_v6.html`: derivada de `import-page/index_v5.html`; usa `import-page/app_v6.js` para diferenciar a falha definitiva de um envio do resultado ainda desconhecido, preservando o formulário e a chave de idempotência.
 
 - `index_v13.html`: derivada de `index_v12.html`; usa AntV G6 5.1.1 e `graph/graph_v13.js` para visualizar o grafo, preservando as versões anteriores.
+
+- `index_v14.html`: derivada de `index_v13.html`; usa `graph/graph_v14.js` e `graph/graph_v14.css` para apresentar um nó de pessoa como donut interativo.
