@@ -23,7 +23,46 @@ jobs:
         run: |
           set -euo pipefail
           cd source
+          sampler=''
+          sample() {
+            local disk memory
+            disk=$(df -PB1 / | awk 'NR==2 {print $4}')
+            memory=$(awk '/^MemAvailable:/ {printf "%.0f", $2 * 1024}' /proc/meminfo)
+            printf '%s\t%s\n' "$disk" "$memory" >> "$metrics"
+          }
+          start_sampling() {
+            local stage="$1"
+            metrics="$RUNNER_TEMP/relife-$stage.tsv"
+            : > "$metrics"
+            sample
+            (
+              while true; do
+                sample
+                sleep 0.2
+              done
+            ) &
+            sampler=$!
+          }
+          stop_sampling() {
+            kill "$sampler" 2>/dev/null || true
+            wait "$sampler" 2>/dev/null || true
+            sampler=''
+            awk 'NR==1 {d=$1; m=$2; bd=$1; bm=$2} {if ($1<d) d=$1; if ($2<m) m=$2} END {if (!NR) exit 1; printf "Amostras=%d disco_inicial=%0.f disco_minimo=%0.f memoria_inicial=%0.f memoria_minima=%0.f bytes\n", NR,bd,d,bm,m}' "$metrics"
+          }
+          cleanup() {
+            result=$?
+            if [ -n "$sampler" ]; then stop_sampling || true; fi
+            docker logs relife-smoke 2>/dev/null || true
+            exit "$result"
+          }
+          trap cleanup EXIT
+          echo 'Medições do host durante o build:'
+          start_sampling build
           docker build --pull -f deploy/Dockerfile -t relife-linux-check .
+          stop_sampling
+          docker image inspect relife-linux-check --format 'Tamanho final da imagem: {{.Size}} bytes'
+          echo 'Medições do host durante a execução:'
+          start_sampling runtime
           mkdir -p "$RUNNER_TEMP/relife/graph" "$RUNNER_TEMP/relife/attachments" "$RUNNER_TEMP/relife/backups"
           chmod 777 "$RUNNER_TEMP/relife/graph" "$RUNNER_TEMP/relife/attachments" "$RUNNER_TEMP/relife/backups"
           docker run -d --name relife-smoke --read-only --tmpfs /tmp:size=64m --memory=1g --cpus=2 \
@@ -32,7 +71,6 @@ jobs:
             -v "$RUNNER_TEMP/relife/graph:/data/graph" \
             -v "$RUNNER_TEMP/relife/attachments:/data/attachments" \
             -v "$RUNNER_TEMP/relife/backups:/backups" relife-linux-check
-          trap 'docker logs relife-smoke' EXIT
           ready() {
             for i in $(seq 1 30); do
               if curl -fsS http://127.0.0.1:18000/ready > /dev/null; then return 0; fi
@@ -54,6 +92,7 @@ jobs:
           first=$(submit)
           second=$(submit)
           test "$first" = "$second"
+          docker exec relife-smoke sh -c 'if [ -r /sys/fs/cgroup/memory.peak ]; then printf "Pico cgroup antes do reinício: "; cat /sys/fs/cgroup/memory.peak; fi'
           person_id=$(python -c 'import json,sys; print(json.loads(sys.argv[1])["person_id"])' "$first")
           docker restart relife-smoke > /dev/null
           ready
@@ -63,4 +102,6 @@ jobs:
           cmp "$RUNNER_TEMP/relife-photo.jpg" "$RUNNER_TEMP/relife-downloaded.jpg"
           curl -fsS http://127.0.0.1:18000/api/people/table > /dev/null
           curl -fsS http://127.0.0.1:18000/api/graph > /dev/null
+          docker exec relife-smoke sh -c 'if [ -r /sys/fs/cgroup/memory.peak ]; then printf "Pico cgroup após reinício: "; cat /sys/fs/cgroup/memory.peak; fi'
+          stop_sampling
           echo 'Imagem Linux, rotas, envio idempotente, anexo e persistência após reinício verificados.'
