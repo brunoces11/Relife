@@ -1,0 +1,28 @@
+# Ambiente validado: CPython 3.14.7 em Windows 11 x86-64.
+# Python e navegador sao instalados separadamente; este manifesto instala apenas pacotes Python.
+# Cytoscape.js 3.34.3: distribuicao dist/cytoscape.min.js do pacote oficial,
+# integracao posterior no navegador; licenca MIT e aviso de copyright devem acompanhar a distribuicao.
+# Google Maps JavaScript API: integracao posterior no navegador, configurada por ambiente;
+# requer chave e configuracao proprias e nao e instalada pelo pip.
+
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+python-multipart==0.0.34
+relate-db==1.5.0
+
+# Dependencias transitivas fixadas para reproduzir o ambiente validado.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+colorama==0.4.6; sys_platform == "win32"
+h11==0.16.0
+idna==3.20
+opentelemetry-api==1.45.3
+pydantic-core==2.50.5
+python-dotenv==1.2.4
+starlette==1.10.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5
