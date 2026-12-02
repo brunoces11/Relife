@@ -35,7 +35,7 @@ def validate_volume():
     if marker.is_symlink() or not marker.is_file() or marker.read_text(encoding="ascii").strip() != identifier:
         raise RuntimeError("Identificador do volume não confere")
     device = data.stat().st_dev
-    for name in ("graph", "attachments"):
+    for name in ("graph", "attachments", "backups"):
         directory = data / name
         if directory.is_symlink() or not directory.is_dir() or directory.stat().st_dev != device:
             raise RuntimeError("Diretórios de dados ausentes ou fora do volume limitado")

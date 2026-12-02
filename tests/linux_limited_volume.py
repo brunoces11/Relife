@@ -81,7 +81,7 @@ def main():
     assert config["Type"] == "json-file" and config["Config"]["max-size"] == "10m" and config["Config"]["max-file"] == "3"
     rejected_start()
     run("sudo", "mount", "-o", "loop", str(IMAGE), str(VOLUME))
-    run("sudo", "install", "-d", "-o", "10001", "-g", "10001", str(VOLUME / "graph"), str(VOLUME / "attachments"))
+    run("sudo", "install", "-d", "-o", "10001", "-g", "10001", str(VOLUME / "graph"), str(VOLUME / "attachments"), str(VOLUME / "backups"))
     run("sudo", "tee", str(VOLUME / ".relife-volume-id"), input=MARKER.encode(), stdout=subprocess.DEVNULL)
     run("docker", "start", "relife-quota-test", stdout=subprocess.DEVNULL)
     ready()
@@ -137,6 +137,23 @@ def main():
     ready()
     assert request("/api/people/" + person_id)[0] == 200
     assert request("/api/attachments/" + original["id"])[1] == tiny
+    run("docker", "stop", "relife-quota-test", stdout=subprocess.DEVNULL)
+    backup = VOLUME / "backups"
+    for action in (("create", "/backups/snapshot"), ("restore", "/backups/snapshot", "/backups/restored")):
+        run("docker", "run", "--name", "relife-backup-" + action[0], "--network=none",
+            "-v", f"{VOLUME}:/data", "-v", f"{backup}:/backups", "relife-linux-check",
+            "python", "-m", "backend.backup", *action)
+    run("docker", "run", "-d", "--name", "relife-restored-test", "-p", "127.0.0.1:18002:8000",
+        "-v", f"{backup / 'restored'}:/restored", "-e", "RELIFE_DATABASE_PATH=/restored/graph/relife.rl",
+        "-e", "RELIFE_ATTACHMENTS_PATH=/restored/attachments", "relife-linux-check", stdout=subprocess.DEVNULL)
+    global BASE
+    BASE = "http://127.0.0.1:18002"
+    ready()
+    assert request("/api/people/" + person_id)[0] == 200
+    assert request("/api/attachments/" + original["id"])[1] == tiny
+    stats = os.statvfs(VOLUME)
+    assert stats.f_blocks * stats.f_frsize <= LIMIT and IMAGE.stat().st_size == LIMIT
+    run("docker", "stop", "relife-restored-test", stdout=subprocess.DEVNULL)
     print("Bounded ext4, ENOSPC recovery and absent-volume restart checks passed.", flush=True)
 
 

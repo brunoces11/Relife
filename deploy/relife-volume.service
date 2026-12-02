@@ -1,0 +1,13 @@
+[Unit]
+Description=Montagem limitada de dados do RELIFE
+RequiresMountsFor=/compose/volume/relife
+Before=relife.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/compose/volume/relife/deploy.env
+ExecStart=/usr/bin/python3 /compose/relife/deploy/mount_volume.py
+
+[Install]
+WantedBy=multi-user.target

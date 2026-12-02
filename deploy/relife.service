@@ -1,0 +1,18 @@
+[Unit]
+Description=Demo RELIFE
+Requires=docker.service relife-volume.service
+After=docker.service relife-volume.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/compose
+EnvironmentFile=/compose/volume/relife/deploy.env
+ExecStartPre=/usr/bin/python3 /compose/relife/deploy/mount_volume.py --check
+ExecStart=/usr/bin/docker compose -p relife -f /compose/relife.yml up -d --no-build --no-deps app
+ExecStop=/usr/bin/docker compose -p relife -f /compose/relife.yml stop app
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target docker.service

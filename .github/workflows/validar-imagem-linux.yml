@@ -108,3 +108,6 @@ jobs:
       - name: Testar volume limitado, concorrência e reinício seguro
         shell: bash
         run: python source/tests/linux_limited_volume.py
+      - name: Testar provisionamento e ordenação systemd isolados
+        shell: bash
+        run: python source/tests/linux_systemd_volume.py
