@@ -64,11 +64,16 @@ print(post("/api/submissions",body,{"Content-Type":"multipart/form-data; boundar
     person_id = command("docker", "exec", "relife-app-1", "python", "-c", script)
     assert len(person_id) == 36
     print("Imagem após uso: lógico=", image.stat().st_size, "alocado=", image.stat().st_blocks * 512, flush=True)
-    run("sudo", "systemctl", "restart", "docker", timeout=120)
+    run("docker", "kill", "relife-app-1", stdout=subprocess.DEVNULL)
     ready()
     probe = f'import urllib.request;urllib.request.urlopen("http://127.0.0.1:8000/api/people/{person_id}",timeout=5)'
     run("docker", "exec", "relife-app-1", "python", "-c", probe)
+    run("sudo", "systemctl", "reset-failed", "relife.service")
+    run("sudo", "systemctl", "restart", "docker", timeout=120)
+    ready()
+    run("docker", "exec", "relife-app-1", "python", "-c", probe)
     run("sudo", "systemctl", "stop", "relife.service")
+    run("sudo", "systemctl", "reset-failed", "relife.service")
     run("sudo", "umount", "/compose/volume/relife/data")
     result = subprocess.run(["sudo", "systemctl", "start", "relife.service"], capture_output=True, text=True, timeout=30)
     assert result.returncode != 0, "systemd iniciou a aplicação sem a montagem"
@@ -79,7 +84,7 @@ print(post("/api/submissions",body,{"Content-Type":"multipart/form-data; boundar
     run("sudo", "systemctl", "start", "relife.service")
     ready()
     run("docker", "exec", "relife-app-1", "python", "-c", probe)
-    print("systemd, montagem, reinício Docker e recusa de montagem ausente verificados.", flush=True)
+    print("systemd, montagem, reinício de container e Docker e recusa de montagem ausente verificados.", flush=True)
 
 
 if __name__ == "__main__":
