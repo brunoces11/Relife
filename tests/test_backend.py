@@ -1,0 +1,147 @@
+import asyncio
+import os
+import socket
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import httpx
+import pytest
+import uvicorn
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+from backend.config import Settings
+from backend.main import app
+from backend.storage import Storage
+
+
+@pytest.fixture
+def configured(monkeypatch, tmp_path):
+    path = tmp_path / "graph.rl"
+    monkeypatch.setenv("RELIFE_DATABASE_PATH", str(path))
+    monkeypatch.setenv("RELATE_DURABILITY_MODE", "full")
+    return path
+
+
+def test_config_requires_explicit_disk_path(monkeypatch, tmp_path):
+    monkeypatch.delenv("RELIFE_DATABASE_PATH", raising=False)
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+    for path in (":memory:", "relative.rl", str(tmp_path / "missing" / "graph.rl")):
+        with pytest.raises(ValidationError):
+            Settings(_env_file=None, database_path=path)
+
+
+def test_dotenv_rejects_non_durable_mode(monkeypatch, tmp_path):
+    monkeypatch.delenv("RELATE_DURABILITY_MODE", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text("RELATE_DURABILITY_MODE=snapshot\n", encoding="utf-8")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=env_file, database_path=tmp_path / "graph.rl")
+
+
+def test_routes_and_static_allowlist(configured):
+    with TestClient(app) as client:
+        assert client.get("/health").json() == {"status": "ok"}
+        assert client.get("/ready").json() == {"status": "ready"}
+        assert 'src="./app_v5.js"' in client.get("/").text
+        for path in ("/styles_v2.css", "/app_v5.js", "/target-mode/target-mode.css",
+                     "/target-mode/target-mode.js", "/style-guide/", "/styles.css", "/app.js"):
+            assert client.get(path).status_code == 200
+        for path in ("/import", "/AGENTS.md", "/.env", "/data/graph.rl",
+                     "/backend/config.py", "/index_v5.html", "/target-mode/../AGENTS.md"):
+            assert client.get(path).status_code == 404
+
+
+def test_failure_is_visible_and_does_not_expose_details(configured, monkeypatch):
+    with TestClient(app) as client:
+        async def unavailable():
+            raise RuntimeError("secret path")
+        monkeypatch.setattr(app.state.storage, "ready", unavailable)
+        response = client.get("/ready")
+        assert response.status_code == 503
+        assert "secret" not in response.text
+
+
+def test_rejects_non_durable_mode(configured, monkeypatch):
+    monkeypatch.setenv("RELATE_DURABILITY_MODE", "snapshot")
+    with pytest.raises(ValidationError):
+        with TestClient(app):
+            pass
+    assert not configured.exists()
+
+
+def test_one_writer_and_serialized_requests(configured):
+    with TestClient(app) as client:
+        with pytest.raises(RuntimeError, match="Não foi possível iniciar"):
+            asyncio.run(Storage(configured).start())
+        probe = subprocess.run(
+            [sys.executable, "-c", "import relate,sys; relate.connect(sys.argv[1])", str(configured)],
+            capture_output=True, text=True, timeout=15,
+        )
+        assert probe.returncode != 0
+        assert "locked" in probe.stderr.lower()
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            results = list(executor.map(lambda _: client.get("/ready").status_code, range(32)))
+        assert results == [200] * 32
+
+
+def test_uvicorn_starts_serves_and_shuts_down(configured):
+    listener = socket.socket()
+    listener.bind(("127.0.0.1", 0))
+    listener.listen()
+    port = listener.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(app, log_level="error", lifespan="on"))
+    thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]})
+    thread.start()
+    try:
+        deadline = time.monotonic() + 10
+        while not server.started and thread.is_alive() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert server.started
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=5) as client:
+            assert client.get("/").status_code == 200
+            assert client.get("/ready").status_code == 200
+    finally:
+        server.should_exit = True
+        thread.join(timeout=10)
+        listener.close()
+    assert not thread.is_alive()
+
+    async def reopen():
+        storage = Storage(configured)
+        await storage.start()
+        assert await storage.ready()
+        await storage.close()
+
+    asyncio.run(reopen())
+
+
+def test_committed_data_survives_process_termination_and_restart(configured):
+    script = r'''
+import asyncio, os, sys
+from pathlib import Path
+from backend.storage import Storage
+
+async def main():
+    store = Storage(Path(sys.argv[1]))
+    await store.start()
+    if sys.argv[2] == "write":
+        await store.run(lambda c: c.execute("CREATE (:Phase02Probe {value: $value})", {"value": "synthetic"}).consume())
+        os._exit(0)
+    result = await store.run(lambda c: c.execute("MATCH (n:Phase02Probe) RETURN n.value AS value").single()["value"])
+    await store.close()
+    assert result == "synthetic"
+
+asyncio.run(main())
+'''
+    env = os.environ.copy()
+    env["RELATE_DURABILITY_MODE"] = "full"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    for action in ("write", "read"):
+        result = subprocess.run([sys.executable, "-c", script, str(configured), action],
+                                env=env, capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0, result.stderr
