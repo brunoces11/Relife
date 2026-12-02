@@ -84,7 +84,17 @@ print(post("/api/submissions",body,{"Content-Type":"multipart/form-data; boundar
     run("sudo", "systemctl", "start", "relife.service")
     ready()
     run("docker", "exec", "relife-app-1", "python", "-c", probe)
-    print("systemd, montagem, reinício de container e Docker e recusa de montagem ausente verificados.", flush=True)
+    # Exercita a ordem de boot sem reiniciar a VM que hospeda o runner.
+    run("sudo", "systemctl", "stop", "relife.service")
+    run("sudo", "systemctl", "stop", "docker.service")
+    run("sudo", "systemctl", "stop", "relife-volume.service")
+    run("sudo", "umount", "/compose/volume/relife/data")
+    assert subprocess.run(["mountpoint", "-q", "/compose/volume/relife/data"]).returncode != 0
+    run("sudo", "systemctl", "reset-failed", "relife.service")
+    run("sudo", "systemctl", "start", "docker.service", timeout=120)
+    ready()
+    run("docker", "exec", "relife-app-1", "python", "-c", probe)
+    print("systemd, montagem, reinício de container e Docker, ordem de boot simulada e recusa de montagem ausente verificados.", flush=True)
 
 
 if __name__ == "__main__":
