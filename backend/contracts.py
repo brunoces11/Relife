@@ -1,4 +1,4 @@
-"""Contratos da demo; não implementam armazenamento nem endpoints.
+"""Contratos compartilhados da demo.
 
 IDs técnicos são UUIDs gerados pelo servidor. Códigos de operador têm cinco
 letras ASCII maiúsculas; códigos de pessoa são CODIGO-SEQUENCIA, com no mínimo
@@ -31,7 +31,7 @@ Edições usam expected_revision obrigatória. A verificação e o incremento de
 revisão, o histórico e a alteração devem ocorrer atomicamente no armazenamento;
 revisão divergente retorna 409 revision_conflict, sem alteração. Entrada inválida
 retorna 422; recurso inexistente 404; indisponibilidade 503 sem detalhes internos.
-Nenhuma dessas garantias de API ou de concorrência está implementada nesta fase.
+O armazenamento serializa operações na conexão proprietária do Relate.
 """
 
 import hashlib
@@ -197,6 +197,7 @@ class Record(Contract):
     location_id: UUID | None = None
     location_context: ShortText | None = None
     source: Source | None = None
+    corrects_record_id: UUID | None = None
     revision: Revision = 1
 
     @model_validator(mode="after")
@@ -228,6 +229,32 @@ class AgeChange(Contract):
     operator_id: UUID
 
 
+class PersonCorrection(Contract):
+    """Correção declarada, mantida junto com sua origem e momento."""
+    field: Literal["name", "description", "ethnicity", "characteristics", "age"]
+    value: ShortText | tuple[ShortText, ...] | Age | None
+    changed_at: AwareDatetime
+    source: Source
+    operator_id: UUID
+
+    @model_validator(mode="after")
+    def validate_value(self):
+        if self.field == "age":
+            if not isinstance(self.value, Age):
+                raise ValueError("Informe idade ou faixa")
+        elif self.field == "characteristics":
+            if not isinstance(self.value, tuple) or not 1 <= len(self.value) <= 3:
+                raise ValueError("Informe de uma a três características")
+            InitialPerson(characteristics=self.value, age=Age(informed=0))
+        elif self.field == "name":
+            if not isinstance(self.value, str):
+                raise ValueError("Informe o nome corrigido")
+            InitialPerson(name=self.value, age=Age(informed=0))
+        elif self.value is not None and not isinstance(self.value, str):
+            raise ValueError("Informe texto ou null")
+        return self
+
+
 class Person(Contract):
     id: UUID
     code: PersonCode
@@ -237,6 +264,7 @@ class Person(Contract):
     current_age: Age
     identification: Identification | None = None
     age_history: tuple[AgeChange, ...] = ()
+    corrections: tuple[PersonCorrection, ...] = ()
     revision: Revision = 1
 
     @model_validator(mode="after")
@@ -256,7 +284,16 @@ class Person(Contract):
 
     @property
     def display_name(self) -> str:
-        return "I_" + self.identification.name if self.identification else self.initial.initial_label
+        name = self.identification.name if self.identification else self.initial.name
+        characteristics = self.initial.characteristics
+        for correction in self.corrections:
+            if correction.field == "name":
+                name = correction.value
+            elif correction.field == "characteristics":
+                characteristics = correction.value
+        if name is not None:
+            return ("I_" if self.identification else "") + name
+        return "NI_" + "_".join(map(_tokens, characteristics))
 
     @property
     def reference(self) -> str:
@@ -274,6 +311,13 @@ class ExistingPersonRecord(Contract):
     """Um novo relato é independente e aponta para um cadastro existente."""
     operator_id: UUID
     record: RecordInput
+    corrects_record_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def correction_requires_source(self):
+        if self.corrects_record_id is not None and self.record.source is None:
+            raise ValueError("Correção de acontecimento exige fonte")
+        return self
 
 
 class Submission(Contract):
@@ -320,6 +364,10 @@ class RevisionRequest(Contract):
 class IdentifyPerson(RevisionRequest):
     identification: Identification
     age: Age | None = None
+
+
+class CorrectPerson(RevisionRequest):
+    correction: PersonCorrection
 
 
 class SubmissionKey(Contract):
