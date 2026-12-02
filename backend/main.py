@@ -23,6 +23,10 @@ ASSETS = {
     "/app_v5.js": "app_v5.js",
     "/app_v7.js": "app_v7.js",
     "/app_v8.js": "app_v8.js",
+    "/app_v9.js": "app_v9.js",
+    "/graph/graph.js": "graph/graph.js",
+    "/graph/graph.css": "graph/graph.css",
+    "/graph/cytoscape-3.34.3.min.js": "graph/cytoscape-3.34.3.min.js",
     "/tabular/tabular.js": "tabular/tabular.js",
     "/tabular/tabular.css": "tabular/tabular.css",
     "/target-mode/target-mode.css": "target-mode/target-mode.css",
@@ -150,6 +154,11 @@ async def people(request: Request):
     return [present_person(item) for item in items]
 
 
+@app.get("/api/graph")
+async def graph(request: Request):
+    return await execute(request, repository.graph_projection)
+
+
 @app.get("/api/people/table")
 async def people_table(request: Request, q: str = Query(default="", max_length=100),
                        identity: Literal["", "unknown", "known", "identified_later"] = "",
@@ -202,7 +211,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v8.html")
+    return FileResponse(ROOT / "index_v9.html")
 
 
 @app.get("/import", include_in_schema=False)

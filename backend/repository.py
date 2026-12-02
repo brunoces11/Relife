@@ -243,6 +243,57 @@ def list_people(conn):
     return [_model(Person, row["props"]) for row in rows]
 
 
+def graph_projection(conn):
+    """Projeção limitada das relações persistidas, sem armazenar uma cópia do grafo."""
+    row_limit, edge_limit = 100, 300
+    rows = conn.execute(
+        "MATCH (p:Person) OPTIONAL MATCH (p)-[:HAS_RECORD]->(r:Record) "
+        "OPTIONAL MATCH (r)-[:AT_LOCATION]->(l:Location) "
+        "RETURN properties(p) AS person, properties(r) AS record, properties(l) AS location "
+        "ORDER BY p.code, p.id, r.id LIMIT $limit", {"limit": row_limit + 1}).data()
+    truncated = len(rows) > row_limit
+    nodes, edges = {}, []
+    record_ids = []
+    for row in rows[:row_limit]:
+        person = _model(Person, row["person"])
+        person_id = str(person.id)
+        nodes[person_id] = {"id": person_id, "type": "person", "label": person.reference,
+                            "details": {"Código": person.code, "Referência": person.reference,
+                                        "Revisão": person.revision}}
+        if row["record"] is None:
+            continue
+        record = _model(Record, row["record"])
+        record_id = str(record.id)
+        record_ids.append(record_id)
+        nodes[record_id] = {"id": record_id, "type": "record", "label": record.content,
+                            "details": {"Relato": record.content, "Ocorreu": record.occurred_at,
+                                        "Precisão": record.time_precision, "Recebido": record.received_at,
+                                        "Contexto do local": record.location_context,
+                                        "Fonte": record.source.model_dump(mode="json") if record.source else None}}
+        edges.append({"id": f"HAS_RECORD:{person_id}:{record_id}", "source": person_id,
+                      "target": record_id, "type": "HAS_RECORD"})
+        if row["location"] is not None:
+            location = _model(Location, row["location"])
+            location_id = str(location.id)
+            nodes[location_id] = {"id": location_id, "type": "location", "label": location.description,
+                                  "details": {"Local": location.description}}
+            edges.append({"id": f"AT_LOCATION:{record_id}:{location_id}", "source": record_id,
+                          "target": location_id, "type": "AT_LOCATION"})
+    if record_ids:
+        corrections = conn.execute(
+            "MATCH (a:Record)-[:CORRECTS]->(b:Record) "
+            "WHERE a.id IN $ids AND b.id IN $ids RETURN a.id AS source, b.id AS target "
+            "ORDER BY source, target LIMIT $limit",
+            {"ids": record_ids, "limit": edge_limit - len(edges) + 1}).data()
+        if len(corrections) > edge_limit - len(edges):
+            truncated = True
+        for row in corrections[:edge_limit - len(edges)]:
+            edges.append({"id": f"CORRECTS:{row['source']}:{row['target']}",
+                          "source": row["source"], "target": row["target"], "type": "CORRECTS"})
+    return {"nodes": list(nodes.values()), "edges": edges, "truncated": truncated,
+            "limits": {"records_or_people": row_limit, "nodes": row_limit * 3, "edges": edge_limit}}
+
+
 def table_people(conn, query, identity, location, page, limit):
     """Filtra no servidor; a localização é um relato, não a posição atual."""
     people = sorted(list_people(conn), key=lambda person: (person.code, str(person.id)))
