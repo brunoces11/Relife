@@ -5,7 +5,8 @@ from pathlib import Path
 from uuid import UUID
 
 import anyio
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
+from typing import Literal
 from fastapi.responses import FileResponse
 from pydantic import ValidationError
 
@@ -21,6 +22,9 @@ ASSETS = {
     "/styles_v2.css": "styles_v2.css",
     "/app_v5.js": "app_v5.js",
     "/app_v7.js": "app_v7.js",
+    "/app_v8.js": "app_v8.js",
+    "/tabular/tabular.js": "tabular/tabular.js",
+    "/tabular/tabular.css": "tabular/tabular.css",
     "/target-mode/target-mode.css": "target-mode/target-mode.css",
     "/target-mode/target-mode.js": "target-mode/target-mode.js",
     "/style-guide/": "style-guide/index.html",
@@ -146,6 +150,18 @@ async def people(request: Request):
     return [present_person(item) for item in items]
 
 
+@app.get("/api/people/table")
+async def people_table(request: Request, q: str = Query(default="", max_length=100),
+                       identity: Literal["", "unknown", "known", "identified_later"] = "",
+                       location: str = Query(default="", max_length=100),
+                       page: int = Query(default=1, ge=1, le=100000),
+                       limit: int = Query(default=10, ge=1, le=50)):
+    result = await execute(request, lambda conn: repository.table_people(conn, q.strip(), identity, location.strip(), page, limit))
+    for item in result["items"]:
+        item["person"] = present_person(item["person"])
+    return result
+
+
 @app.get("/api/people/{person_id}")
 async def person(request: Request, person_id: UUID):
     result = await execute(request, lambda conn: repository.person_details(conn, person_id))
@@ -186,7 +202,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v7.html")
+    return FileResponse(ROOT / "index_v8.html")
 
 
 @app.get("/import", include_in_schema=False)

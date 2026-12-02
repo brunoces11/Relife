@@ -243,6 +243,34 @@ def list_people(conn):
     return [_model(Person, row["props"]) for row in rows]
 
 
+def table_people(conn, query, identity, location, page, limit):
+    """Filtra no servidor; a localização é um relato, não a posição atual."""
+    people = sorted(list_people(conn), key=lambda person: (person.code, str(person.id)))
+    locations = {item.id: item for item in list_locations(conn)}
+    rows = conn.execute("MATCH (r:Record) RETURN properties(r) AS props").data()
+    records_by_person = {}
+    for row in rows:
+        record = _model(Record, row["props"])
+        records_by_person.setdefault(record.person_id, []).append(record)
+    result = []
+    for person in people:
+        state = "identified_later" if person.identification else ("known" if person.initial.name else "unknown")
+        if identity and state != identity:
+            continue
+        if query and query.casefold() not in person.reference.casefold():
+            continue
+        records = records_by_person.get(person.id, [])
+        if location and not any(location.casefold() in locations[r.location_id].description.casefold()
+                                for r in records if r.location_id in locations):
+            continue
+        located = [r for r in records if r.location_id in locations]
+        latest = max(located, key=lambda r: (r.received_at, str(r.id))) if located else None
+        result.append({"person": person, "identity": state, "location_record": latest,
+                       "location": locations.get(latest.location_id) if latest else None})
+    start = (page - 1) * limit
+    return {"items": result[start:start + limit], "total": len(result), "page": page, "limit": limit}
+
+
 def list_locations(conn):
     rows = conn.execute("MATCH (l:Location) RETURN properties(l) AS props").data()
     return [_model(Location, row["props"]) for row in rows]

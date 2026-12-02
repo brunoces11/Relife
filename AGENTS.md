@@ -44,3 +44,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v7.html`: derivada do `index_v6.html`; usa `app_v7.js` para abrir Field data em /import em nova aba.
 - `import-page/index_v1.html`: derivada de `import-page/index.html`; usa `import-page/app_v1.js` para integrar operador, envio, anexos e confirmação à API.
+- `index_v8.html`: derivada de `index_v7.html`; usa `app_v8.js` e recursos em `tabular/` para consultar e editar dados reais em Tabular data, preservando as demais áreas.
