@@ -24,8 +24,15 @@ objetos {name, content_type, size, sha256}. Os hashes são dos bytes originais,
 nomes e tipos são exatamente os recebidos, e o servidor os calcula. A ordem
 das partes importa. Dados omitidos e seus valores padrão equivalem após validação;
 arrays conservam sua ordem. O servidor rejeita chaves JSON duplicadas e campos
-extras. A fase de arquivos terá de calcular o hash por streaming e aplicar
-limites e validação efetiva; este módulo não recebe nem valida bytes.
+extras. Os originais são recebidos por streaming: até cinco anexos, 20 MiB
+cada e 50 MiB por requisição, além de payload de até 64 KiB. São aceitos
+JPEG, PNG, WAV, MP4 e PDF com extensão, tipo e conteúdo correspondentes.
+Imagens limitadas a 25 milhões de pixels, áudio e vídeo a 120 segundos,
+vídeo a 1920x1080 pixels e PDF a 200 páginas não criptografadas. Outras
+restrições de decodificação estão em attachments.py. O armazenamento usa
+hard links na mesma pasta central; sistemas sem suporte retornam falha.
+GET /api/attachments/{id} entrega o original como download inerte; os
+metadados e seus estados constam em GET /api/people/{id}.
 
 Edições usam expected_revision obrigatória. A verificação e o incremento de
 revisão, o histórico e a alteração devem ocorrer atomicamente no armazenamento;

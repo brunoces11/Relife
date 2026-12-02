@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from uuid import UUID
 
+import anyio
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import ValidationError
@@ -11,7 +12,7 @@ from pydantic import ValidationError
 from backend.config import Settings
 from backend.contracts import (CorrectPerson, ExistingPersonRecord, IdentifyPerson, OperatorCreate,
                                SubmissionKey, parse_submission_payload, submission_fingerprint)
-from backend import repository
+from backend import attachments, repository
 from backend.storage import Storage
 
 
@@ -29,10 +30,29 @@ ASSETS = {
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    storage = Storage(Settings().database_path)
+    settings = Settings()
+    storage = Storage(settings.database_path)
     await storage.start()
     app.state.storage = storage
     try:
+        directory = settings.attachments_path or settings.database_path.parent / "attachments"
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / ".pending").mkdir(exist_ok=True)
+        app.state.attachments_directory = directory
+        def recover(conn):
+            for submission in repository.pending_submissions(conn):
+                try:
+                    attachments.finalize(conn, directory, submission)
+                except Exception:
+                    # A pendência permanece recuperável ou é marcada como falha;
+                    # nenhuma confirmação é retornada ao cliente nesta etapa.
+                    continue
+            for item in repository.completed_attachments(conn):
+                try:
+                    attachments.clean_completed_stage(directory, item)
+                except OSError:
+                    continue
+        await storage.run(recover)
         yield
     finally:
         await storage.close()
@@ -76,18 +96,44 @@ async def create_submission(request: Request):
     key = key_from_request(request)
     if not request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
         raise HTTPException(status_code=415, detail={"code": "multipart_required"})
-    async with request.form() as form:
-        if any(k != "payload" for k, _ in form.multi_items()) or len(form.getlist("payload")) != 1:
-            raise HTTPException(status_code=422, detail={"code": "attachments_not_supported"})
-        payload = form.get("payload")
-        if not isinstance(payload, str):
-            raise HTTPException(status_code=422, detail={"code": "invalid_payload"})
-        try:
-            body = parse_submission_payload(payload)
-        except (ValueError, ValidationError):
-            raise HTTPException(status_code=422, detail={"code": "invalid_payload"}) from None
-    fingerprint = submission_fingerprint(body)
-    return await execute(request, lambda conn: repository.create_submission(conn, body, key, fingerprint))
+    directory = request.app.state.attachments_directory
+    received = await attachments.receive(request, directory / ".pending")
+    try:
+        body = parse_submission_payload(received.payload)
+    except (ValueError, ValidationError):
+        received.cleanup()
+        raise HTTPException(status_code=422, detail={"code": "invalid_payload"}) from None
+    fingerprint = submission_fingerprint(body, attachments.fingerprints(received.files))
+    def save(conn):
+        submission = repository.create_submission(conn, body, key, fingerprint, attachments=received.files)
+        if submission.status == "pending":
+            submission = attachments.finalize(conn, directory, submission)
+        elif received.files:
+            attachments.verify_completed(conn, directory, submission)
+        return submission
+    try:
+        result = await execute(request, save)
+    except HTTPException as exc:
+        if exc.status_code in (404, 409, 422):
+            received.cleanup()
+        raise
+    received.cleanup()
+    return result
+
+
+@app.get("/api/attachments/{attachment_id}")
+async def get_attachment(request: Request, attachment_id: UUID):
+    item = await execute(request, lambda conn: repository.get_attachment(conn, attachment_id))
+    if item.status != "completed":
+        raise HTTPException(status_code=409, detail={"code": "attachment_unavailable"})
+    try:
+        path = attachments.internal_path(request.app.state.attachments_directory, item)
+        if not await anyio.to_thread.run_sync(attachments.matches, path, item):
+            raise OSError("Anexo indisponível")
+    except Exception:
+        raise HTTPException(status_code=503, detail={"code": "attachment_unavailable"}) from None
+    return FileResponse(path, media_type="application/octet-stream", filename=item.original_name,
+                        content_disposition_type="attachment", headers={"X-Content-Type-Options": "nosniff"})
 
 
 @app.get("/api/people")
@@ -100,7 +146,8 @@ async def people(request: Request):
 async def person(request: Request, person_id: UUID):
     result = await execute(request, lambda conn: repository.person_details(conn, person_id))
     return {"person": present_person(result["person"]), "records": result["records"],
-            "previous_revisions": [present_person(item) for item in result["previous_revisions"]]}
+            "previous_revisions": [present_person(item) for item in result["previous_revisions"]],
+            "attachments": await execute(request, lambda conn: repository.person_attachments(conn, person_id))}
 
 
 @app.patch("/api/people/{person_id}")

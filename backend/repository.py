@@ -1,12 +1,13 @@
 """Operações do grafo executadas integralmente na thread proprietária do Relate."""
 
 import json
+import re
 import secrets
 import string
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from backend.contracts import (AgeChange, IdentifyPerson,
+from backend.contracts import (AgeChange, Attachment, IdentifyPerson,
                                InitialSubmission, Location, Operator, Person, Record,
                                Submission, identify_person)
 
@@ -106,7 +107,7 @@ def _operator(conn, identifier):
     return _model(Operator, data), next_sequence
 
 
-def _existing_submission(conn, key, fingerprint):
+def _existing_submission(conn, key, fingerprint, allow_pending=False):
     rows = conn.execute("MATCH (s:Submission {idempotency_key: $key}) RETURN properties(s) AS props",
                         {"key": key}).data()
     if not rows:
@@ -118,7 +119,7 @@ def _existing_submission(conn, key, fingerprint):
         raise DomainError("idempotency_conflict", 409)
     data.pop("idempotency_key")
     submission = _model(Submission, data)
-    if submission.status != "completed":
+    if submission.status != "completed" and not (allow_pending and submission.status == "pending"):
         raise DomainError("submission_in_progress" if submission.status == "pending" else "submission_failed", 409)
     return submission
 
@@ -144,9 +145,9 @@ def _record(conn, submission, record_input, corrects_record_id=None):
         _link(conn, "Record", record.id, "CORRECTS", "Record", corrects_record_id)
 
 
-def create_submission(conn, payload, key, fingerprint, person_id=None):
+def create_submission(conn, payload, key, fingerprint, person_id=None, attachments=()):
     def work():
-        previous = _existing_submission(conn, key, fingerprint)
+        previous = _existing_submission(conn, key, fingerprint, allow_pending=bool(attachments))
         if previous:
             return previous
         operator, sequence = _operator(conn, payload.operator_id)
@@ -167,11 +168,74 @@ def create_submission(conn, payload, key, fingerprint, person_id=None):
                 if original.person_id != person.id:
                     raise DomainError("not_found", 404)
         submission = Submission(id=uuid4(), operator_id=operator.id, person_id=person.id,
-                                record_id=uuid4(), received_at=datetime.now(timezone.utc), status="completed")
+                                record_id=uuid4(), received_at=datetime.now(timezone.utc),
+                                status="pending" if attachments else "completed")
         _create(conn, "Submission", {**_props(submission), "idempotency_key": key, "fingerprint": fingerprint})
         _record(conn, submission, payload.record, getattr(payload, "corrects_record_id", None))
+        rows = conn.execute("MATCH (p:Person {id: $id})-[:HAS_ATTACHMENT]->(a:Attachment) "
+                            "RETURN a.stored_name AS name", {"id": str(person.id)}).data() if attachments else []
+        sequences = []
+        for row in rows:
+            match = re.fullmatch(re.escape(person.code) + r"_([1-9][0-9]*)\.[a-z0-9]+", row["name"])
+            if not match:
+                raise RuntimeError("Nome de anexo inconsistente no grafo")
+            sequences.append(int(match.group(1)))
+        next_sequence = max(sequences, default=0) + 1
+        for sequence, part in enumerate(attachments, next_sequence):
+            attachment = Attachment(id=part["id"], submission_id=submission.id,
+                                    person_id=person.id, record_id=submission.record_id,
+                                    original_name=part["original_name"],
+                                    stored_name=f'{person.code}_{sequence}{part["extension"]}',
+                                    content_type=part["content_type"], size=part["size"],
+                                    sha256=part["sha256"], status="pending")
+            _create(conn, "Attachment", _props(attachment))
+            _link(conn, "Submission", submission.id, "CONTAINS", "Attachment", attachment.id)
+            _link(conn, "Person", person.id, "HAS_ATTACHMENT", "Attachment", attachment.id)
+            _link(conn, "Record", submission.record_id, "HAS_ATTACHMENT", "Attachment", attachment.id)
         return submission
     return _transaction(conn, work)
+
+
+def submission_attachments(conn, submission_id):
+    rows = conn.execute("MATCH (s:Submission {id: $id})-[:CONTAINS]->(a:Attachment) "
+                        "RETURN properties(a) AS props", {"id": str(submission_id)}).data()
+    return [_model(Attachment, row["props"]) for row in rows]
+
+
+def pending_submissions(conn):
+    rows = conn.execute("MATCH (s:Submission {status: 'pending'}) RETURN properties(s) AS props").data()
+    result = []
+    for row in rows:
+        data = row["props"]
+        data.pop("idempotency_key")
+        data.pop("fingerprint")
+        result.append(_model(Submission, data))
+    return result
+
+
+def set_submission_status(conn, submission_id, status):
+    def work():
+        conn.execute("MATCH (s:Submission {id: $id}) SET s.status = $status",
+                     {"id": str(submission_id), "status": status}).consume()
+        conn.execute("MATCH (s:Submission {id: $id})-[:CONTAINS]->(a:Attachment) SET a.status = $status",
+                     {"id": str(submission_id), "status": status}).consume()
+    _transaction(conn, work)
+
+
+def get_attachment(conn, attachment_id):
+    return _model(Attachment, _get(conn, "Attachment", attachment_id))
+
+
+def person_attachments(conn, person_id):
+    _get(conn, "Person", person_id)
+    rows = conn.execute("MATCH (p:Person {id: $id})-[:HAS_ATTACHMENT]->(a:Attachment) "
+                        "RETURN properties(a) AS props", {"id": str(person_id)}).data()
+    return [_model(Attachment, row["props"]) for row in rows]
+
+
+def completed_attachments(conn):
+    rows = conn.execute("MATCH (a:Attachment {status: 'completed'}) RETURN properties(a) AS props").data()
+    return [_model(Attachment, row["props"]) for row in rows]
 
 
 def list_people(conn):

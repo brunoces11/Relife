@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="RELIFE_", env_file=".env", extra="ignore")
 
     database_path: Path
+    attachments_path: Path | None = None
     durability_mode: Literal["full"] = Field(default="full", validation_alias="RELATE_DURABILITY_MODE")
 
     @field_validator("database_path")
@@ -18,4 +19,11 @@ class Settings(BaseSettings):
             raise ValueError("O banco deve ter caminho absoluto e extensão .rl")
         if not path.parent.is_dir():
             raise ValueError("A pasta do banco deve existir")
+        return path
+
+    @field_validator("attachments_path")
+    @classmethod
+    def validate_attachments_path(cls, path: Path | None) -> Path | None:
+        if path is not None and not path.is_absolute():
+            raise ValueError("A pasta de anexos deve ter caminho absoluto")
         return path
