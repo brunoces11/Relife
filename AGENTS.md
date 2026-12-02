@@ -2,6 +2,18 @@
 
 O arquivo `CONCEITO_RELIFE.TXT`, na raiz do projeto, contém o contexto geral e o escopo do projeto.
 
+## Commit e push automáticos (full push commit obrigatório)
+
+- Está explicitamente autorizado e é obrigatório, ao final de cada tarefa solicitada pelo usuário que alterar arquivos deste projeto, executar automaticamente o commit e o push para o GitHub, sem pedir nova confirmação. Esta autorização inclui alterações de código, configurações e documentação.
+- Conclua a implementação, execute as verificações pertinentes e revise o diff antes do commit. Faça o full push commit como última etapa de execução da tarefa, antes da resposta final.
+- Inclua no commit somente as alterações pertencentes à tarefa concluída. Preserve e não inclua alterações preexistentes ou arquivos alheios à solicitação; não use `git add .` ou `git add -A` indiscriminadamente.
+- Faça o commit na branch em que a tarefa foi executada e o push para a branch de mesmo nome no remoto `origin` (`https://github.com/brunoces11/Relife.git`); na configuração atual, `main` para `origin/main`. Se necessário, configure o upstream dessa mesma branch, sem trocar de branch apenas para realizar o envio.
+- Use uma mensagem de commit personalizada, sucinta e em português, que descreva claramente as modificações efetivamente feitas na tarefa. Evite mensagens genéricas.
+- Não crie commits vazios nem faça commit ou push em tarefas sem alterações de arquivos, como perguntas, análises e planejamento.
+- Nunca use `--force`, `--no-verify` ou equivalentes sem pedido explícito do usuário. Se alguma verificação, o commit ou o push falhar, informe o erro exato e não contorne a falha nem declare sucesso.
+- Uma instrução explícita do usuário para não fazer commit ou push em determinada tarefa prevalece sobre esta autorização.
+- Após concluir o full push commit, informe apenas: "Executei a tarefa e o full push commit, com a mensagem: `<mensagem do commit>`."
+
 ## Versionamento do front-end (obrigatório)
 
 Siga esta regra sem perguntar ao usuário. Ela vale para toda sessão nova e para toda modificação no front-end.
