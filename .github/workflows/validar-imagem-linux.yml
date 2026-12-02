@@ -8,7 +8,7 @@ permissions: {}
 jobs:
   smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Obter exatamente o commit solicitado
         shell: bash
@@ -111,3 +111,6 @@ jobs:
       - name: Testar provisionamento e ordenação systemd isolados
         shell: bash
         run: python source/tests/linux_systemd_volume.py
+      - name: Testar reinicialização real em VM aninhada descartável
+        shell: bash
+        run: bash source/tests/linux_nested_reboot.sh
