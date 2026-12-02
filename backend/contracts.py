@@ -1,0 +1,362 @@
+"""Contratos da demo; não implementam armazenamento nem endpoints.
+
+IDs técnicos são UUIDs gerados pelo servidor. Códigos de operador têm cinco
+letras ASCII maiúsculas; códigos de pessoa são CODIGO-SEQUENCIA, com no mínimo
+três dígitos. Sequências são positivas, crescentes por operador e nunca
+reutilizadas; sua alocação atômica e a verificação de disponibilidade do código
+de operador cabem ao repositório. Nome de operador é declarado, não autenticado.
+
+POST /api/submissions usará multipart/form-data: um campo textual `payload`
+com JSON de InitialSubmission, zero ou mais partes `attachments` e cabeçalho
+Idempotency-Key. A chave identifica uma intenção de envio, globalmente dentro
+da instalação, não uma pessoa: clientes a mantêm após resultado desconhecido
+e criam outra para um novo envio. O servidor valida o payload antes de gravar.
+Mesmo identificador e conteúdo retornam o resultado original; conteúdo diferente
+gera 409. Em processamento, uma tentativa concorrente responde 409 com código
+submission_in_progress e pode ser repetida com a mesma chave. Os casos concluído,
+pendente e falho devem ser distinguidos de modo durável; nenhuma resposta de
+sucesso antecede a conclusão verificável, inclusive dos anexos.
+
+A identidade do conteúdo é SHA-256 de JSON UTF-8 canônico (chaves ordenadas,
+sem espaços, ensure_ascii=False) de um objeto com `payload` igual ao modelo
+validado serializado em modo JSON e `attachments` igual à lista ordenada de
+objetos {name, content_type, size, sha256}. Os hashes são dos bytes originais,
+nomes e tipos são exatamente os recebidos, e o servidor os calcula. A ordem
+das partes importa. Dados omitidos e seus valores padrão equivalem após validação;
+arrays conservam sua ordem. O servidor rejeita chaves JSON duplicadas e campos
+extras. A fase de arquivos terá de calcular o hash por streaming e aplicar
+limites e validação efetiva; este módulo não recebe nem valida bytes.
+
+Edições usam expected_revision obrigatória. A verificação e o incremento de
+revisão, o histórico e a alteração devem ocorrer atomicamente no armazenamento;
+revisão divergente retorna 409 revision_conflict, sem alteração. Entrada inválida
+retorna 422; recurso inexistente 404; indisponibilidade 503 sem detalhes internos.
+Nenhuma dessas garantias de API ou de concorrência está implementada nesta fase.
+"""
+
+import hashlib
+import json
+import re
+import unicodedata
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, field_validator, model_validator
+
+
+class Contract(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, str_strip_whitespace=True)
+
+
+Text = Annotated[str, Field(min_length=1, max_length=500)]
+ShortText = Annotated[str, Field(min_length=1, max_length=100)]
+OperatorCode = Annotated[str, Field(pattern=r"^[A-Z]{5}$")]
+PersonCode = Annotated[str, Field(pattern=r"^[A-Z]{5}-(?:[0-9]{3}|[1-9][0-9]{3,})$")]
+Revision = Annotated[StrictInt, Field(ge=1)]
+AgeValue = Annotated[StrictInt, Field(ge=0, le=130)]
+IdempotencyKey = Annotated[str, Field(min_length=16, max_length=128, pattern=r"^[A-Za-z0-9._~-]+$")]
+
+
+class Age(Contract):
+    """Limite 0–130 é uma escolha de validação da demo, não inferência de idade."""
+    informed: AgeValue | None = None
+    estimated_min: AgeValue | None = None
+    estimated_max: AgeValue | None = None
+
+    @model_validator(mode="after")
+    def check_age(self):
+        if self.informed is not None:
+            if self.estimated_min is not None or self.estimated_max is not None:
+                raise ValueError("Informe idade ou faixa estimada, não ambas")
+        elif self.estimated_min is None or self.estimated_max is None:
+            raise ValueError("Informe uma idade ou os dois limites da faixa")
+        elif self.estimated_min > self.estimated_max:
+            raise ValueError("A faixa de idade está invertida")
+        return self
+
+    @property
+    def display(self) -> str:
+        if self.informed is not None:
+            return f"{self.informed:02d}A"
+        return f"{self.estimated_min:02d}A{self.estimated_max:02d}"
+
+
+def _clean_label(value: str) -> str:
+    if "|" in value or any(unicodedata.category(c).startswith("C") for c in value):
+        raise ValueError("Texto não pode conter barras verticais ou caracteres de controle")
+    return value
+
+
+def _tokens(value: str) -> str:
+    return "_".join(re.findall(r"[^\W_]+", value.upper(), flags=re.UNICODE))
+
+
+class InitialPerson(Contract):
+    name: ShortText | None = None
+    characteristics: tuple[ShortText, ...] = Field(default=(), max_length=3)
+    age: Age
+    description: Text | None = None
+    ethnicity: ShortText | None = None  # somente quando informada, jamais inferida
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value):
+        if value is not None:
+            _clean_label(value)
+            if value.upper().startswith(("NI_", "I_")):
+                raise ValueError("Prefixos NI_ e I_ são reservados à apresentação")
+        return value
+
+    @field_validator("characteristics")
+    @classmethod
+    def validate_characteristics(cls, values):
+        for value in values:
+            _clean_label(value)
+            if not _tokens(value):
+                raise ValueError("Característica precisa conter letras ou números")
+        return values
+
+    @model_validator(mode="after")
+    def require_name_or_characteristics(self):
+        if self.name is None and not self.characteristics:
+            raise ValueError("Pessoa sem nome precisa de característica útil")
+        return self
+
+    @property
+    def initial_label(self) -> str:
+        return self.name if self.name is not None else "NI_" + "_".join(map(_tokens, self.characteristics))
+
+
+class Source(Contract):
+    """A fonte é opcional e não equivale à confirmação do conteúdo."""
+    supplied_by: ShortText | None = None
+    classification: ShortText | None = None
+    note: Text | None = None
+
+    @model_validator(mode="after")
+    def not_empty(self):
+        if not any((self.supplied_by, self.classification, self.note)):
+            raise ValueError("Informe ao menos um dado da fonte")
+        return self
+
+
+class OperatorCreate(Contract):
+    declared_name: ShortText
+
+
+class Operator(Contract):
+    id: UUID
+    code: OperatorCode
+    declared_name: ShortText
+    revision: Revision = 1
+
+
+class LocationInput(Contract):
+    description: ShortText
+    latitude: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
+    longitude: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def coordinate_pair(self):
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Latitude e longitude devem ser informadas juntas")
+        return self
+
+
+class Location(LocationInput):
+    id: UUID
+    revision: Revision = 1
+
+
+class RecordInput(Contract):
+    content: Text
+    occurred_at: AwareDatetime | None = None
+    time_precision: Literal["exact", "approximate", "unknown"] = "unknown"
+    location: LocationInput | None = None
+    location_context: ShortText | None = None
+    source: Source | None = None
+
+    @model_validator(mode="after")
+    def validate_context(self):
+        if (self.occurred_at is None) != (self.time_precision == "unknown"):
+            raise ValueError("Precisão deve corresponder ao horário informado")
+        if self.location_context is not None and self.location is None:
+            raise ValueError("Contexto de local exige um local")
+        return self
+
+
+class Record(Contract):
+    id: UUID
+    person_id: UUID
+    operator_id: UUID
+    submission_id: UUID
+    content: Text
+    occurred_at: AwareDatetime | None = None
+    time_precision: Literal["exact", "approximate", "unknown"] = "unknown"
+    received_at: AwareDatetime
+    location_id: UUID | None = None
+    location_context: ShortText | None = None
+    source: Source | None = None
+    revision: Revision = 1
+
+    @model_validator(mode="after")
+    def validate_context(self):
+        if (self.occurred_at is None) != (self.time_precision == "unknown"):
+            raise ValueError("Precisão deve corresponder ao horário informado")
+        if self.location_context is not None and self.location_id is None:
+            raise ValueError("Contexto de local exige um local")
+        return self
+
+
+class Identification(Contract):
+    name: ShortText
+    identified_at: AwareDatetime
+    source: Source
+    operator_id: UUID
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value):
+        return InitialPerson(name=value, age=Age(informed=0)).name
+
+
+class AgeChange(Contract):
+    previous: Age
+    current: Age
+    changed_at: AwareDatetime
+    source: Source
+    operator_id: UUID
+
+
+class Person(Contract):
+    id: UUID
+    code: PersonCode
+    operator_id: UUID
+    sequence: Annotated[StrictInt, Field(ge=1)]
+    initial: InitialPerson
+    current_age: Age
+    identification: Identification | None = None
+    age_history: tuple[AgeChange, ...] = ()
+    revision: Revision = 1
+
+    @model_validator(mode="after")
+    def validate_identity(self):
+        if self.code.rsplit("-", 1)[1] != f"{self.sequence:03d}":
+            raise ValueError("Código e sequência não correspondem")
+        if self.initial.name is not None and self.identification is not None:
+            raise ValueError("Identificação posterior exige cadastro inicial sem nome")
+        age = self.initial.age
+        for change in self.age_history:
+            if change.previous != age or change.current == age:
+                raise ValueError("Histórico de idades inconsistente")
+            age = change.current
+        if age != self.current_age:
+            raise ValueError("Idade atual não corresponde ao histórico")
+        return self
+
+    @property
+    def display_name(self) -> str:
+        return "I_" + self.identification.name if self.identification else self.initial.initial_label
+
+    @property
+    def reference(self) -> str:
+        return f"{self.code} | {self.display_name} | {self.current_age.display}"
+
+
+class InitialSubmission(Contract):
+    """Um envio inicial inclui exatamente uma pessoa e um acontecimento."""
+    operator_id: UUID
+    person: InitialPerson
+    record: RecordInput
+
+
+class ExistingPersonRecord(Contract):
+    """Um novo relato é independente e aponta para um cadastro existente."""
+    operator_id: UUID
+    record: RecordInput
+
+
+class Submission(Contract):
+    id: UUID
+    operator_id: UUID
+    person_id: UUID
+    record_id: UUID
+    received_at: AwareDatetime
+    status: Literal["pending", "completed", "failed"]
+
+
+class Attachment(Contract):
+    id: UUID
+    submission_id: UUID
+    person_id: UUID
+    record_id: UUID
+    original_name: ShortText
+    stored_name: ShortText
+    content_type: ShortText
+    size: Annotated[StrictInt, Field(ge=0)]
+    sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    status: Literal["pending", "completed", "failed"]
+
+
+class AttachmentFingerprint(Contract):
+    model_config = ConfigDict(extra="forbid", frozen=True, str_strip_whitespace=False)
+    name: str
+    content_type: str
+    size: Annotated[StrictInt, Field(ge=0)]
+    sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
+def submission_fingerprint(payload: InitialSubmission, attachments: tuple[AttachmentFingerprint, ...] = ()) -> str:
+    value = {"payload": payload.model_dump(mode="json"),
+             "attachments": [part.model_dump(mode="json") for part in attachments]}
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+class RevisionRequest(Contract):
+    expected_revision: Revision
+
+
+class IdentifyPerson(RevisionRequest):
+    identification: Identification
+    age: Age | None = None
+
+
+class SubmissionKey(Contract):
+    model_config = ConfigDict(extra="forbid", frozen=True, str_strip_whitespace=False)
+    key: IdempotencyKey
+
+
+def parse_submission_payload(payload: str) -> InitialSubmission:
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Chave JSON duplicada")
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ValueError(f"Constante JSON inválida: {value}")
+
+    return InitialSubmission.model_validate(json.loads(payload, object_pairs_hook=unique_object,
+                                                        parse_constant=reject_constant))
+
+
+def identify_person(person: Person, request: IdentifyPerson) -> Person:
+    """Calcula a transição; o repositório deve verificar e gravar atomicamente."""
+    if person.revision != request.expected_revision:
+        raise ValueError("revision_conflict")
+    if person.initial.name is not None or person.identification is not None:
+        raise ValueError("person_already_identified")
+    age = request.age or person.current_age
+    history = person.age_history
+    if age != person.current_age:
+        history += (AgeChange(previous=person.current_age, current=age,
+                              changed_at=request.identification.identified_at,
+                              source=request.identification.source,
+                              operator_id=request.identification.operator_id),)
+    data = person.model_dump()
+    data.update(identification=request.identification, current_age=age,
+                age_history=history, revision=person.revision + 1)
+    return Person.model_validate(data)
