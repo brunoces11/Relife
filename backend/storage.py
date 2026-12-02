@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import relate
+from backend.maintenance_lock import MaintenanceLock
 
 
 class Storage:
@@ -13,6 +14,7 @@ class Storage:
         self._path = path
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="relife-storage")
         self._connection = None
+        self._maintenance_lock = MaintenanceLock(path)
 
     def _open(self):
         mode = os.environ.get("RELATE_DURABILITY_MODE", "full")
@@ -29,10 +31,12 @@ class Storage:
 
     async def start(self):
         try:
+            self._maintenance_lock.acquire()
             await asyncio.wrap_future(self._executor.submit(self._open))
         except Exception:
             await asyncio.wrap_future(self._executor.submit(self._close))
             self._executor.shutdown(wait=True)
+            self._maintenance_lock.release()
             raise RuntimeError("Não foi possível iniciar o armazenamento") from None
 
     async def run(self, operation):
@@ -47,3 +51,4 @@ class Storage:
             await asyncio.wrap_future(self._executor.submit(self._close))
         finally:
             self._executor.shutdown(wait=True)
+            self._maintenance_lock.release()

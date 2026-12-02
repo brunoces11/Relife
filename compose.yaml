@@ -1,0 +1,58 @@
+# Defina RELIFE_DOMAIN e RELIFE_ACME_EMAIL em ambiente local; a chave Maps é opcional.
+# HTTPS automático exige DNS correto, portas públicas 80/443 livres e acesso à ACME.
+# Confira conflitos de portas e volumes antes de executar em servidor existente.
+# Backup requer parada planejada do app: docker compose stop app
+# Depois: docker compose run --rm --no-deps app python -m backend.backup create /backups/NOME_NOVO
+# Reinicie o app após a cópia: docker compose start app
+# Teste em área nova: docker compose run --rm --no-deps app python -m backend.backup restore /backups/NOME_NOVO /backups/TESTE_NOVO
+# A cópia no mesmo servidor não protege contra perda do servidor; guarde cópia externa.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    environment:
+      RELIFE_GOOGLE_MAPS_API_KEY: ${RELIFE_GOOGLE_MAPS_API_KEY:-}
+    volumes:
+      - graph:/data/graph
+      - attachments:/data/attachments
+      - backups:/backups
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  proxy:
+    image: caddy:2.10.2-alpine
+    environment:
+      RELIFE_DOMAIN: ${RELIFE_DOMAIN:?Defina RELIFE_DOMAIN}
+      RELIFE_ACME_EMAIL: ${RELIFE_ACME_EMAIL:?Defina RELIFE_ACME_EMAIL}
+    ports:
+      - "${RELIFE_HTTP_PORT:-80}:80"
+      - "${RELIFE_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 128
+    restart: unless-stopped
+volumes:
+  graph:
+  attachments:
+  backups:
+  caddy_data:
+  caddy_config:

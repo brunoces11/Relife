@@ -1,0 +1,11 @@
+{
+    email {$RELIFE_ACME_EMAIL}
+    admin off
+}
+
+{$RELIFE_DOMAIN} {
+    request_body {
+        max_size 52428800
+    }
+    reverse_proxy app:8000
+}
