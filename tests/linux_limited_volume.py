@@ -29,6 +29,12 @@ def request(path, method="GET", data=None, headers=None):
             return response.status, response.read()
     except urllib.error.HTTPError as error:
         return error.code, error.read()
+    except urllib.error.URLError as error:
+        # O servidor pode recusar o upload antes de o cliente terminar de enviar.
+        # O resultado é desconhecido, nunca um sucesso; a mesma chave será repetida.
+        if isinstance(error.reason, (BrokenPipeError, ConnectionResetError)):
+            return 0, b""
+        raise
 
 
 def ready():
@@ -96,7 +102,7 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as pool:
         outcomes = list(pool.map(lambda i: submit(payload, large, f"volume-concurrent-key-{i:04d}"), range(6)))
     statuses = [status for status, _ in outcomes]
-    assert 503 in statuses and all(status in (201, 503) for status in statuses), statuses
+    assert any(status in (0, 503) for status in statuses) and all(status in (0, 201, 503) for status in statuses), statuses
     stats = os.statvfs(VOLUME)
     assert stats.f_blocks * stats.f_frsize <= LIMIT and IMAGE.stat().st_size == LIMIT
     print("Concurrent uploads at ENOSPC:", statuses, flush=True)
