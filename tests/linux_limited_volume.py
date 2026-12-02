@@ -115,6 +115,17 @@ def main():
     stats = os.statvfs(VOLUME)
     assert stats.f_blocks * stats.f_frsize <= LIMIT and IMAGE.stat().st_size == LIMIT
     print("Concurrent uploads at ENOSPC:", statuses, flush=True)
+    free = stats.f_bavail * stats.f_frsize
+    if free > 65536:
+        run("sudo", "fallocate", "-l", str(filler.stat().st_size + free - 65536), str(filler))
+    graph_status = None
+    for _ in range(2000):
+        graph_status, _ = request("/api/operators", "POST", json.dumps({"declared_name": "Teste fictício"}).encode(),
+                                  {"Content-Type": "application/json"})
+        if graph_status != 201:
+            break
+    assert graph_status == 503, f"Falha de gravação do grafo não observada: {graph_status}"
+    print("Graph writes at ENOSPC:", graph_status, flush=True)
 
     # Apenas o preenchimento fictício desta VM efêmera é esvaziado para testar recuperação.
     run("sudo", "truncate", "-s", "0", str(filler))
