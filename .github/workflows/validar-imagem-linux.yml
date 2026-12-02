@@ -105,3 +105,6 @@ jobs:
           docker exec relife-smoke sh -c 'if [ -r /sys/fs/cgroup/memory.peak ]; then printf "Pico cgroup após reinício: "; cat /sys/fs/cgroup/memory.peak; fi'
           stop_sampling
           echo 'Imagem Linux, rotas, envio idempotente, anexo e persistência após reinício verificados.'
+      - name: Testar volume limitado, concorrência e reinício seguro
+        shell: bash
+        run: python source/tests/linux_limited_volume.py

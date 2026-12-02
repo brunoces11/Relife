@@ -1,7 +1,10 @@
 # Destino: /compose/relife.yml na VPS; use fonte em /compose/relife no commit escolhido.
 # Defina RELIFE_IMAGE_TAG com o commit exato da fonte antes dos comandos Compose.
-# Os diretórios /compose/volume/relife/{graph,attachments,backups} devem existir,
-# estar vazios na primeira implantação e ser graváveis pelo UID/GID 10001.
+# /compose/volume/relife/data deve ser a raiz de um filesystem ext4 limitado
+# em loop, com graph/ e attachments/ graváveis pelo UID/GID 10001 e marcador
+# .relife-volume-id correspondente a RELIFE_VOLUME_ID (32 caracteres hex minúsculos).
+# RELIFE_MAX_VOLUME_BYTES deve conter o limite aprovado em bytes, sem padrão.
+# /compose/volume/relife/backups é separado e exige gestão própria de espaço.
 # Não há porta pública própria: o Traefik existente faz HTTPS na rede traknet.
 name: relife
 services:
@@ -10,15 +13,14 @@ services:
     build:
       context: /compose/relife
       dockerfile: deploy/Dockerfile
+    command: ["python", "-m", "backend.limited_start"]
+    environment:
+      RELIFE_VOLUME_ID: ${RELIFE_VOLUME_ID:?Defina o identificador do volume}
+      RELIFE_MAX_VOLUME_BYTES: ${RELIFE_MAX_VOLUME_BYTES:?Defina o limite do volume em bytes}
     volumes:
       - type: bind
-        source: /compose/volume/relife/graph
-        target: /data/graph
-        bind:
-          create_host_path: false
-      - type: bind
-        source: /compose/volume/relife/attachments
-        target: /data/attachments
+        source: /compose/volume/relife/data
+        target: /data
         bind:
           create_host_path: false
       - type: bind
@@ -44,6 +46,11 @@ services:
     pids_limit: 128
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
