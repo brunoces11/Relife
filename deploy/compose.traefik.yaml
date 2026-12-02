@@ -1,0 +1,55 @@
+# Destino: /compose/relife.yml na VPS; use fonte em /compose/relife no commit escolhido.
+# Defina RELIFE_IMAGE_TAG com o commit exato da fonte antes dos comandos Compose.
+# Os diretórios /compose/volume/relife/{graph,attachments,backups} devem existir,
+# estar vazios na primeira implantação e ser graváveis pelo UID/GID 10001.
+# Não há porta pública própria: o Traefik existente faz HTTPS na rede traknet.
+name: relife
+services:
+  app:
+    image: relife-app:${RELIFE_IMAGE_TAG:?Defina o commit da imagem}
+    build:
+      context: /compose/relife
+      dockerfile: deploy/Dockerfile
+    volumes:
+      - type: bind
+        source: /compose/volume/relife/graph
+        target: /data/graph
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /compose/volume/relife/attachments
+        target: /data/attachments
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /compose/volume/relife/backups
+        target: /backups
+        bind:
+          create_host_path: false
+    networks:
+      - traknet
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traknet
+      - traefik.http.routers.relife-secure.rule=Host(`relife.criativai.site`)
+      - traefik.http.routers.relife-secure.entrypoints=websecure
+      - traefik.http.routers.relife-secure.tls=true
+      - traefik.http.routers.relife-secure.tls.certresolver=le
+      - traefik.http.services.relife.loadbalancer.server.port=8000
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  traknet:
+    external: true
