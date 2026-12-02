@@ -17,6 +17,7 @@ services:
     environment:
       RELIFE_VOLUME_ID: ${RELIFE_VOLUME_ID:?Defina o identificador do volume}
       RELIFE_MAX_VOLUME_BYTES: ${RELIFE_MAX_VOLUME_BYTES:?Defina o limite do volume em bytes}
+      RELIFE_GOOGLE_MAPS_API_KEY: ${RELIFE_GOOGLE_MAPS_API_KEY:-}
     volumes:
       - type: bind
         source: /compose/volume/relife/data

@@ -49,3 +49,6 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v10.html`: derivada de `index_v9.html`; usa `app_v10.js` e recursos em `maps/` para consultar relatos georreferenciados na aba Local map.
 - `import-page/index_v2.html`: derivada de `import-page/index_v1.html`; usa recursos em `maps/` para seleção opcional de coordenadas no mapa ou por ação explícita no dispositivo.
+
+- `index_v11.html`: derivada de `index_v10.html`; usa `maps/maps_v2.js` para repetir a consulta da configuração quando houver falha antes da inserção do script do Google.
+- `import-page/index_v3.html`: derivada de `import-page/index_v2.html`; usa o mesmo carregador para nova tentativa segura antes da inserção do script do Google.

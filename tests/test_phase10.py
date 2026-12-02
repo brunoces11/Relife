@@ -39,9 +39,11 @@ def test_map_reports_persist_with_context_and_text_fallback(monkeypatch, tmp_pat
         assert item['record']['received_at']
         detail = client.get('/api/people/' + textual.json()['person_id']).json()
         assert detail['records'][0]['location_id']
-        for path in ('/app_v10.js','/maps/maps.js','/maps/view.js','/maps/picker.js','/maps/maps.css'):
+        for path in ('/app_v10.js','/maps/maps.js','/maps/maps_v2.js','/maps/view.js','/maps/picker.js','/maps/maps.css'):
             assert client.get(path).status_code == 200
         assert '/maps/picker.js' in client.get('/import').text
+        assert '/maps/maps_v2.js' in client.get('/import').text
+        assert './maps/maps_v2.js' in client.get('/').text
 
 
 def test_browser_key_is_explicitly_configured_and_invalid_coordinates_are_rejected(monkeypatch, tmp_path):
