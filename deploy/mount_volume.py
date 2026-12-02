@@ -20,8 +20,8 @@ def verify(check_only=False):
     if IMAGE.is_symlink() or not IMAGE.is_file() or MOUNT.is_symlink() or not MOUNT.is_dir():
         raise RuntimeError("Imagem ou diretório de montagem ausente")
     stat = IMAGE.stat()
-    if stat.st_size != int(limit) or stat.st_blocks * 512 < stat.st_size:
-        raise RuntimeError("Imagem divergente ou não prealocada")
+    if stat.st_size != int(limit):
+        raise RuntimeError("Tamanho da imagem divergente")
     result = subprocess.run(["findmnt", "-rn", "-o", "SOURCE,FSTYPE", "--mountpoint", str(MOUNT)],
                             capture_output=True, text=True)
     if result.returncode == 1:

@@ -63,6 +63,7 @@ print(post("/api/submissions",body,{"Content-Type":"multipart/form-data; boundar
 '''
     person_id = command("docker", "exec", "relife-app-1", "python", "-c", script)
     assert len(person_id) == 36
+    print("Imagem após uso: lógico=", image.stat().st_size, "alocado=", image.stat().st_blocks * 512, flush=True)
     run("sudo", "systemctl", "restart", "docker", timeout=120)
     ready()
     probe = f'import urllib.request;urllib.request.urlopen("http://127.0.0.1:8000/api/people/{person_id}",timeout=5)'
