@@ -42,6 +42,20 @@ def submit(client, payload, key, files):
     return client.post("/api/submissions", files=parts, headers={"Idempotency-Key": key})
 
 
+def test_cleanup_continues_if_closing_a_full_file_fails(tmp_path):
+    class FullStream:
+        def close(self):
+            raise OSError("sem espaço")
+
+    paths = [tmp_path / "one.part", tmp_path / "two.part"]
+    for path in paths:
+        path.write_bytes(b"ficticio")
+    receiver = attachments.Receiver(tmp_path)
+    receiver.files = [{"stream": FullStream(), "path": path} for path in paths]
+    receiver.cleanup()
+    assert not any(path.exists() for path in paths)
+
+
 def test_upload_download_and_idempotency(client):
     payload = data(client)
     files = [("../../foto.jpg", picture(), "image/jpeg"), ("outra.jpeg", picture("blue"), "image/jpeg")]

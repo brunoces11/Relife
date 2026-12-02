@@ -185,7 +185,11 @@ class Receiver:
 
     def cleanup(self):
         for part in self.files:
-            part["stream"].close()
+            try:
+                part["stream"].close()
+            except OSError:
+                # A gravação pode ter falhado por falta de espaço também no fechamento.
+                pass
             try:
                 part["path"].unlink(missing_ok=True)
             except OSError:
