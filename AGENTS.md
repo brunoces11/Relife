@@ -57,3 +57,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v12.html`: derivada de `index_v11.html`; usa `maps/maps_v3.js` para permitir nova tentativa após falha definitiva no carregamento do script do Google.
 - `import-page/index_v5.html`: derivada de `import-page/index_v4.html`; usa o mesmo carregador para nova tentativa após falha definitiva no carregamento do script do Google.
+
+- `import-page/index_v6.html`: derivada de `import-page/index_v5.html`; usa `import-page/app_v6.js` para diferenciar a falha definitiva de um envio do resultado ainda desconhecido, preservando o formulário e a chave de idempotência.

@@ -45,6 +45,7 @@ ASSETS = {
     "/import-assets/styles.css": "import-page/styles.css",
     "/import-assets/app.js": "import-page/app.js",
     "/import-assets/app_v1.js": "import-page/app_v1.js",
+    "/import-assets/app_v6.js": "import-page/app_v6.js",
 }
 
 
@@ -236,7 +237,7 @@ async def dashboard():
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index_v5.html")
+    return FileResponse(ROOT / "import-page/index_v6.html")
 
 
 def asset_endpoint(file: str):
