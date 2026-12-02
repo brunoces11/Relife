@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#336d99">
+  <title>Cadastro de demonstração | RELIFE</title>
+  <link rel="stylesheet" href="/import-assets/styles.css">
+  <script src="/import-assets/app_v1.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/" aria-label="RELIFE, voltar ao painel"><span class="brand-mark" aria-hidden="true"></span><span>RELIFE<small>Informações que aproximam</small></span></a><a class="back" href="/">← Voltar ao painel</a></header>
+  <main class="page">
+    <div class="intro"><p class="eyebrow">DADOS DE CAMPO</p><h1>Cadastro de demonstração</h1><p>Organize um relato sobre uma pessoa e um acontecimento.</p></div>
+    <aside class="notice"><strong>Ambiente público de demonstração</strong><p>Use somente dados fictícios. Cadastros, edições e anexos poderão ser acessados por outros visitantes.</p></aside>
+
+    <form id="capture" novalidate>
+      <section class="card" aria-labelledby="purpose-title"><div class="heading"><span>01</span><div><h2 id="purpose-title">Propósito do relato</h2><p>Conte o que motivou este registro.</p></div></div>
+        <label for="purpose">Tipo de relato</label><select id="purpose" name="purpose" required><option value="">Selecione uma opção</option><option>Busca por pessoa</option><option>Pessoa encontrada</option><option>Outro relato</option></select>
+        <label for="content">O que aconteceu? <span>Obrigatório</span></label><textarea id="content" name="content" maxlength="500" rows="4" required aria-describedby="content-help"></textarea><p id="content-help" class="hint">O tipo de relato fará parte do texto do acontecimento; juntos, eles podem ter até 500 caracteres.</p>
+      </section>
+      <section class="card" aria-labelledby="person-title"><div class="heading"><span>02</span><div><h2 id="person-title">Pessoa</h2><p>Informe um nome ou características úteis.</p></div></div>
+        <fieldset><legend>Como a pessoa será descrita?</legend><div class="choices"><label><input type="radio" name="identity" value="known" checked> Nome conhecido</label><label><input type="radio" name="identity" value="unknown"> Sem nome identificado</label></div></fieldset>
+        <div id="known-fields"><label for="name">Nome <span>Obrigatório</span></label><input id="name" name="name" maxlength="100" autocomplete="off" required><p class="hint">Não inclua os prefixos NI_ ou I_; eles são reservados à apresentação.</p></div>
+        <div id="unknown-fields" hidden><label for="characteristics">Características úteis <span>Obrigatório</span></label><input id="characteristics" name="characteristics" maxlength="302" placeholder="Ex.: cabelo loiro, óculos"><p class="hint">Até três características separadas por vírgulas, com até 100 caracteres cada.</p></div>
+        <label for="description">Descrição adicional <span>Opcional</span></label><textarea id="description" name="description" maxlength="500" rows="3"></textarea>
+        <label for="ethnicity">Etnia informada <span>Opcional</span></label><input id="ethnicity" name="ethnicity" maxlength="100"><p class="hint">Registre apenas quando informada; não deduza pela aparência.</p>
+        <fieldset><legend>Idade <span>Obrigatório</span></legend><div class="choices"><label><input type="radio" name="age-type" value="informed" checked> Idade informada</label><label><input type="radio" name="age-type" value="estimated"> Faixa estimada</label></div></fieldset>
+        <div id="informed-fields"><label for="age">Idade em anos</label><input id="age" name="age" type="number" min="0" max="130" step="1" inputmode="numeric" required></div>
+        <div id="estimated-fields" class="grid" hidden><div><label for="age-min">Idade mínima</label><input id="age-min" name="age-min" type="number" min="0" max="130" step="1" inputmode="numeric"></div><div><label for="age-max">Idade máxima</label><input id="age-max" name="age-max" type="number" min="0" max="130" step="1" inputmode="numeric"></div></div>
+        <div class="preview"><p class="eyebrow">PRÉVIA DA REFERÊNCIA</p><output id="reference">XXXXX-... | NOME OU DESCRIÇÃO | IDADE</output><p>O código e o número definitivos serão atribuídos pelo servidor no envio. Esta prévia não cria um cadastro.</p></div>
+      </section>
+      <section class="card" aria-labelledby="operator-title"><div class="heading"><span>03</span><div><h2 id="operator-title">Operador</h2><p>Identificação declarada, sem autenticação.</p></div></div>
+        <fieldset><legend>Identificação do operador</legend><div class="choices"><label><input type="radio" name="operator-type" value="new" checked> Novo operador</label><label><input type="radio" name="operator-type" value="existing"> Operador já cadastrado</label></div></fieldset>
+        <div id="new-operator"><label for="operator-name">Nome declarado <span>Obrigatório</span></label><input id="operator-name" name="operator-name" maxlength="100" required><p class="hint">O servidor atribuirá um código disponível de cinco letras. Após criar, guarde o identificador para reutilização.</p><button id="create-operator" type="button">Criar operador</button></div><p id="operator-status" class="hint" role="status"></p>
+        <div id="existing-operator" hidden><label for="operator-id">Identificador do operador <span>Obrigatório</span></label><input id="operator-id" name="operator-id" autocomplete="off" placeholder="UUID do operador"><p class="hint">A reutilização exige o identificador do operador; nomes iguais não identificam a mesma pessoa.</p></div>
+      </section>
+      <section class="card" aria-labelledby="event-title"><div class="heading"><span>04</span><div><h2 id="event-title">Acontecimento e local</h2><p>Acrescente informações quando disponíveis.</p></div></div>
+        <label for="occurred">Data e hora do acontecimento <span>Opcional</span></label><input id="occurred" name="occurred" type="datetime-local"><div id="precision-field" hidden><label for="precision">Precisão do horário</label><select id="precision" name="precision"><option value="exact">Exato</option><option value="approximate">Aproximado</option></select></div><p class="hint">O horário do acontecimento é diferente do horário de recebimento.</p>
+        <label for="location">Local <span>Opcional</span></label><input id="location" name="location" maxlength="100" placeholder="Ex.: abrigo ou ponto de referência">
+        <label for="location-context">Contexto do local <span>Opcional</span></label><input id="location-context" name="location-context" maxlength="100" placeholder="Ex.: local onde a pessoa foi vista"><p class="hint">O contexto exige que um local seja informado.</p>
+        <div class="grid"><div><label for="latitude">Latitude <span>Opcional</span></label><input id="latitude" name="latitude" type="number" min="-90" max="90" step="any"></div><div><label for="longitude">Longitude <span>Opcional</span></label><input id="longitude" name="longitude" type="number" min="-180" max="180" step="any"></div></div><p class="hint">As coordenadas devem ser informadas juntas e exigem um local.</p>
+        <label for="source-person">Quem forneceu a informação? <span>Opcional</span></label><input id="source-person" name="source-person" maxlength="100">
+        <label for="source-kind">Tipo de fonte <span>Opcional</span></label><input id="source-kind" name="source-kind" maxlength="100">
+        <label for="source-note">Observação sobre a fonte <span>Opcional</span></label><textarea id="source-note" name="source-note" maxlength="500" rows="2"></textarea>
+      </section>
+      <section class="card" aria-labelledby="files-title"><div class="heading"><span>05</span><div><h2 id="files-title">Arquivos</h2><p>Adicione anexos fictícios, se necessário.</p></div></div>
+        <label for="files">Selecionar arquivos <span>Opcional</span></label><input id="files" type="file" accept=".jpg,.jpeg,.png,.wav,.mp4,.pdf" multiple aria-describedby="file-help file-error"><p id="file-help" class="hint">Até 5 arquivos: JPEG, PNG, WAV, MP4 ou PDF; 20 MiB por arquivo e 50 MiB por requisição, incluindo dados e cabeçalhos. Imagens: até 25 milhões de pixels; áudio e vídeo: até 120 segundos; vídeo: até 2.073.600 pixels; PDF: até 200 páginas, sem senha. O servidor verificará formato e conteúdo.</p><p id="file-error" class="error" role="alert"></p><ul id="file-list" class="file-list" aria-label="Arquivos selecionados"></ul>
+      </section>
+      <section class="card" aria-labelledby="review-title"><div class="heading"><span>06</span><div><h2 id="review-title">Revisão e envio</h2><p>Confira os dados antes de enviar.</p></div></div><div id="form-error" class="error" role="alert" tabindex="-1"></div><button id="review-button" class="primary" type="submit">Revisar preenchimento</button><div id="review" class="review" hidden aria-live="polite"></div><button id="send" class="primary" type="button" hidden>Enviar cadastro</button><div id="send-status" role="status" aria-live="polite"></div><button id="retry" type="button" hidden>Tentar novamente o mesmo envio</button><button id="new-submission" type="button" hidden>Iniciar outro cadastro</button></section>
+    </form>
+  </main>
+  <noscript><p class="noscript">Ative o JavaScript para preencher e enviar este formulário.</p></noscript>
+</body>
+</html>

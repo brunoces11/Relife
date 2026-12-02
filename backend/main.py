@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
     "/styles_v2.css": "styles_v2.css",
     "/app_v5.js": "app_v5.js",
+    "/app_v7.js": "app_v7.js",
     "/target-mode/target-mode.css": "target-mode/target-mode.css",
     "/target-mode/target-mode.js": "target-mode/target-mode.js",
     "/style-guide/": "style-guide/index.html",
@@ -27,6 +28,7 @@ ASSETS = {
     "/app.js": "app.js",
     "/import-assets/styles.css": "import-page/styles.css",
     "/import-assets/app.js": "import-page/app.js",
+    "/import-assets/app_v1.js": "import-page/app_v1.js",
 }
 
 
@@ -184,12 +186,12 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v6.html")
+    return FileResponse(ROOT / "index_v7.html")
 
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index.html")
+    return FileResponse(ROOT / "import-page/index_v1.html")
 
 
 def asset_endpoint(file: str):

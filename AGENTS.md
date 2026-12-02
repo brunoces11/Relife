@@ -41,3 +41,6 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v4.html`: derivada do `index_v3.html` (mesmo `styles_v2.css`); usa `app_v4.js` (cópia do `app_v3.js`), sem o cabeçalho do painel `.panel-header` ("PAINEL PRINCIPAL", "Juntos, fica mais fácil encontrar.", subtítulo e etiqueta "VISÃO GERAL").
 - `index_v5.html`: derivada do `index_v4.html`; usa `app_v5.js`, remove o bloco `.panel-bottom` e reduz em 15% a altura das abas e do botão de exportação. Depois, títulos das abas 2px maiores e em negrito (13px; 12px até 1050px).
 - `index_v6.html`: derivada do `index_v5.html`; logo com tipografia mais forte e maior, assinatura mais próxima e cruz vermelha com sombreamento e volume. Depois, `#workspace` sem altura fixa (`flex:none;min-height:0`), com altura definida pelo conteúdo; a `.command-bar` continua no rodapé (`margin-top:auto`, com 17px mínimos abaixo do workspace acima de 760px); e `.steps` com 20px de espaço acima do card de boas-vindas.
+
+- `index_v7.html`: derivada do `index_v6.html`; usa `app_v7.js` para abrir Field data em /import em nova aba.
+- `import-page/index_v1.html`: derivada de `import-page/index.html`; usa `import-page/app_v1.js` para integrar operador, envio, anexos e confirmação à API.
