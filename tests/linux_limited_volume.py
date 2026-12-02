@@ -73,15 +73,24 @@ def main():
     run("sudo", "mkfs.ext4", "-q", "-F", str(IMAGE))
     run("docker", "create", "--name", "relife-quota-test", "--read-only", "--tmpfs", "/tmp:size=64m",
         "--memory=1g", "--cpus=2", "--pids-limit=128", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+        "--log-driver=json-file", "--log-opt=max-size=10m", "--log-opt=max-file=3",
         "-p", "127.0.0.1:18001:8000", "-e", f"RELIFE_VOLUME_ID={MARKER}",
         "-e", f"RELIFE_MAX_VOLUME_BYTES={LIMIT}", "-v", f"{VOLUME}:/data", "relife-linux-check",
         "python", "-m", "backend.limited_start", stdout=subprocess.DEVNULL)
+    config = json.loads(subprocess.check_output(["docker", "inspect", "relife-quota-test"]))[0]["HostConfig"]["LogConfig"]
+    assert config["Type"] == "json-file" and config["Config"]["max-size"] == "10m" and config["Config"]["max-file"] == "3"
     rejected_start()
     run("sudo", "mount", "-o", "loop", str(IMAGE), str(VOLUME))
     run("sudo", "install", "-d", "-o", "10001", "-g", "10001", str(VOLUME / "graph"), str(VOLUME / "attachments"))
     run("sudo", "tee", str(VOLUME / ".relife-volume-id"), input=MARKER.encode(), stdout=subprocess.DEVNULL)
     run("docker", "start", "relife-quota-test", stdout=subprocess.DEVNULL)
     ready()
+    for env, reason in (("RELIFE_VOLUME_ID=ffffffffffffffffffffffffffffffff", "Identificador do volume"),
+                        ("RELIFE_MAX_VOLUME_BYTES=1", "Tamanho do volume"),
+                        ("RELIFE_DATABASE_PATH=/tmp/other.rl", "caminhos de dados")):
+        probe = subprocess.run(["docker", "exec", "-e", env, "relife-quota-test", "python", "-m", "backend.limited_start"],
+                               capture_output=True, text=True, timeout=15)
+        assert probe.returncode != 0 and reason in probe.stderr, probe.stderr
     status, output = request("/api/operators", "POST", json.dumps({"declared_name": "Teste fictício"}).encode(),
                              {"Content-Type": "application/json"})
     assert status == 201

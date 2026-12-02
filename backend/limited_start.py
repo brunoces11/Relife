@@ -12,6 +12,9 @@ def validate_volume():
     limit = os.environ.get("RELIFE_MAX_VOLUME_BYTES", "")
     if not re.fullmatch(r"[a-f0-9]{32}", identifier) or not limit.isascii() or not limit.isdecimal() or int(limit) <= 0:
         raise RuntimeError("Identificador ou limite do volume não configurado")
+    if (os.environ.get("RELIFE_DATABASE_PATH") != "/data/graph/relife.rl"
+            or os.environ.get("RELIFE_ATTACHMENTS_PATH") != "/data/attachments"):
+        raise RuntimeError("Os caminhos de dados devem permanecer dentro do volume limitado")
     entries = []
     for line in Path("/proc/self/mountinfo").read_text(encoding="utf-8").splitlines():
         before, separator, after = line.partition(" - ")
@@ -36,6 +39,9 @@ def validate_volume():
         directory = data / name
         if directory.is_symlink() or not directory.is_dir() or directory.stat().st_dev != device:
             raise RuntimeError("Diretórios de dados ausentes ou fora do volume limitado")
+    pending = data / "attachments" / ".pending"
+    if pending.is_symlink() or (pending.exists() and (not pending.is_dir() or pending.stat().st_dev != device)):
+        raise RuntimeError("Diretório de arquivos pendentes está fora do volume limitado")
 
 
 def main():
