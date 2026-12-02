@@ -34,6 +34,8 @@ ASSETS = {
     "/maps/maps.css": "maps/maps.css",
     "/graph/graph.js": "graph/graph.js",
     "/graph/graph.css": "graph/graph.css",
+    "/graph/graph_v13.js": "graph/graph_v13.js",
+    "/graph/g6-5.1.1.min.js": "graph/g6-5.1.1.min.js",
     "/graph/cytoscape-3.34.3.min.js": "graph/cytoscape-3.34.3.min.js",
     "/tabular/tabular.js": "tabular/tabular.js",
     "/tabular/tabular.css": "tabular/tabular.css",
@@ -232,7 +234,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v12.html")
+    return FileResponse(ROOT / "index_v13.html")
 
 
 @app.get("/import", include_in_schema=False)

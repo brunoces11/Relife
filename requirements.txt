@@ -2,6 +2,8 @@
 # Python e navegador sao instalados separadamente; este manifesto instala apenas pacotes Python.
 # Cytoscape.js 3.34.3: distribuicao dist/cytoscape.min.js do pacote oficial,
 # integracao posterior no navegador; licenca MIT e aviso de copyright devem acompanhar a distribuicao.
+# AntV G6 5.1.1: distribuicao local dist/g6.min.js do pacote oficial,
+# usada no navegador; a licenca MIT acompanha o arquivo em graph/.
 # Google Maps JavaScript API: integracao posterior no navegador, configurada por ambiente;
 # requer chave e configuracao proprias e nao e instalada pelo pip.
 

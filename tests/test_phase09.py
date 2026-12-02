@@ -5,6 +5,20 @@ from fastapi.testclient import TestClient
 from backend.main import app
 
 
+def test_current_dashboard_serves_g6_and_keeps_legacy_assets(monkeypatch, tmp_path):
+    monkeypatch.setenv('RELIFE_DATABASE_PATH', str(tmp_path / 'g6.rl'))
+    monkeypatch.setenv('RELATE_DURABILITY_MODE', 'full')
+    with TestClient(app) as client:
+        page = client.get('/')
+        assert page.status_code == 200
+        assert '/graph/g6-5.1.1.min.js' in page.text
+        assert '/graph/graph_v13.js' in page.text
+        assert 'cytoscape' not in page.text.lower()
+        for asset in ('/graph/g6-5.1.1.min.js', '/graph/graph_v13.js',
+                      '/graph/graph.js', '/graph/cytoscape-3.34.3.min.js'):
+            assert client.get(asset).status_code == 200
+
+
 def test_graph_matches_table_and_refreshes_after_edit(monkeypatch, tmp_path):
     monkeypatch.setenv('RELIFE_DATABASE_PATH', str(tmp_path / 'phase09.rl'))
     monkeypatch.setenv('RELATE_DURABILITY_MODE', 'full')
