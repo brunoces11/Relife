@@ -25,6 +25,8 @@ ASSETS = {
     "/style-guide/": "style-guide/index.html",
     "/styles.css": "styles.css",
     "/app.js": "app.js",
+    "/import-assets/styles.css": "import-page/styles.css",
+    "/import-assets/app.js": "import-page/app.js",
 }
 
 
@@ -186,8 +188,8 @@ async def dashboard():
 
 
 @app.get("/import", include_in_schema=False)
-async def import_placeholder():
-    raise HTTPException(status_code=404, detail="Página ainda não disponível")
+async def import_page():
+    return FileResponse(ROOT / "import-page/index.html")
 
 
 def asset_endpoint(file: str):

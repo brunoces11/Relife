@@ -48,10 +48,12 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/health").json() == {"status": "ok"}
         assert client.get("/ready").json() == {"status": "ready"}
         assert 'src="./app_v5.js"' in client.get("/").text
+        assert 'Cadastro de demonstração' in client.get("/import").text
         for path in ("/styles_v2.css", "/app_v5.js", "/target-mode/target-mode.css",
-                     "/target-mode/target-mode.js", "/style-guide/", "/styles.css", "/app.js"):
+                     "/target-mode/target-mode.js", "/style-guide/", "/styles.css", "/app.js",
+                     "/import-assets/styles.css", "/import-assets/app.js"):
             assert client.get(path).status_code == 200
-        for path in ("/import", "/AGENTS.md", "/.env", "/data/graph.rl",
+        for path in ("/AGENTS.md", "/.env", "/data/graph.rl", "/import-page/index.html",
                      "/backend/config.py", "/index_v5.html", "/target-mode/../AGENTS.md"):
             assert client.get(path).status_code == 404
 
