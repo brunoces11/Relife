@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#336d99">
+    <meta name="description" content="RELIFE — interface para reunir informações e apoiar a busca por pessoas.">
+    <title>RELIFE</title>
+    <link rel="stylesheet" href="./styles_v2.css">
+    <style>
+      #app{padding:0}.app-frame{width:100%;min-height:100vh;border:0;border-radius:0;box-shadow:none}
+      #app > .app-frame > .main-area > .command-bar{position:sticky;z-index:2;bottom:19px;flex-shrink:0;height:48.45px;padding-top:2px;padding-bottom:2px}
+      #app > .app-frame > .main-area > .command-bar > button{border-radius:50%;flex:none}
+      @media(max-width:1050px){#app > .app-frame > .main-area > .command-bar{bottom:18px}}
+      @media(max-width:760px){#app > .app-frame > .main-area > .command-bar{position:fixed;bottom:20px;left:15px;right:15px}}
+    </style>
+    <link rel="stylesheet" href="./target-mode/target-mode.css">
+    <script src="./app_v3.js" defer></script>
+    <script src="./target-mode/target-mode.js" defer></script>
+  </head>
+  <body data-page="dashboard" data-root=".">
+    <div id="app"></div>
+    <noscript>Ative o JavaScript para visualizar a interface RELIFE.</noscript>
+  </body>
+</html>

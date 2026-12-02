@@ -1,0 +1,1015 @@
+DOCUMENTO DE CONTEXTO CONSOLIDADO
+APLICAÇÃO LOCAL PARA IDENTIFICAÇÃO E LOCALIZAÇÃO DE PESSOAS
+EM OPERAÇÕES DE RESPOSTA A DESASTRES
+
+
+1. FINALIDADE DESTE DOCUMENTO
+
+Consolidar o contexto, os objetivos, as regras e as decisões
+construídas ao longo da conversa.
+
+Este documento será a referência para derivar:
+- O plano de implementação.
+- O modelo de dados e a ontologia.
+- O plano de layout, telas e interações do frontend.
+- A demonstração funcional e o pitch.
+
+O trabalho permanece na fase de definição conceitual.
+Tecnologias candidatas e capacidades ainda não testadas não devem
+ser apresentadas como funcionalidades implementadas.
+
+
+2. EVOLUÇÃO CRONOLÓGICA DAS DECISÕES
+
+2.1. Visão inicial
+
+Foi proposta uma aplicação portátil para locais de desastre,
+sem dependência de internet, com frontend, backend, banco de grafo
+e modelo de IA executados localmente.
+
+A distribuição pretendida é por pendrive, com possibilidade de
+executar a partir dele ou copiar a aplicação para o computador.
+
+O modelo local teria duas funções principais:
+- Extrair entidades e relações dos dados recebidos.
+- Gerar consultas Cypher para consultar o grafo.
+
+Foram considerados Python, FastAPI, SQLite e Relate by Neo4j.
+
+O escopo inicial incluía pessoas, atendimento, profissionais,
+locais, suprimentos e materiais, com a hipótese de dois grafos.
+
+2.2. Organização dos grafos
+
+Foi discutida a possibilidade de usar um único grafo com módulos
+e visualizações diferentes, compartilhando pessoas e locais.
+
+Posteriormente, a retirada dos suprimentos simplificou o domínio.
+A direção atual é um único grafo para pessoas, registros e locais.
+
+2.3. Redução do escopo
+
+O foco passou a ser pessoas desaparecidas, desabrigadas, abrigadas,
+resgatadas, feridas ou em atendimento.
+
+Suprimentos, gestão logística de materiais e gestão clínica
+completa foram retirados do primeiro escopo.
+
+A prioridade passou a ser uma ferramenta mínima, útil e simples.
+
+2.4. Separação entre acesso local e coleta offline
+
+Foi inicialmente discutido um aplicativo de campo capaz de coletar
+dados sem conexão e sincronizar ao retornar ao laptop.
+
+Depois foi definido que essa capacidade será uma evolução futura,
+apresentada no pitch, sem obrigação de implementação inicial.
+
+A primeira versão permitirá que o celular acesse, pelo navegador,
+a aplicação hospedada no laptop enquanto estiver na mesma rede Wi-Fi.
+
+2.5. Página de captura multimídia
+
+Foi definida uma página responsiva para:
+- Digitar texto.
+- Gravar áudio diretamente na interface.
+- Anexar áudios, vídeos, fotos e documentos.
+- Enviar vários arquivos.
+- Acrescentar um contexto simples, como "Atualização da tenda B2".
+
+O laptop também será um ponto de captação de dados.
+
+2.6. Consolidação das duas pontas da busca
+
+O produto passou a ser definido pelo cruzamento entre:
+- Quem procura uma pessoa.
+- Quem possui informações sobre uma pessoa encontrada.
+
+Foi incluída a busca de pessoas sem nome por descrição,
+características, idade, local e galeria de fotos.
+
+2.7. Consistência operacional
+
+Foram discutidos registros simultâneos, homônimos, pessoas parecidas,
+duplicidades, transferências e informações recebidas fora de ordem.
+
+A direção adotada é preservar os registros e suas fontes,
+apresentar possíveis correspondências e permitir revisão
+das associações ambíguas.
+
+Pulseiras e etiquetas foram consideradas como apoio físico,
+sem definição de um procedimento obrigatório.
+
+2.8. Operador que começa a coletar antes de se cadastrar
+
+Foi proposta e incorporada a possibilidade de um cidadão ou
+voluntário começar a coletar informações usando uma sequência
+simples: 1, 2, 3 e assim por diante.
+
+Ao apresentar os dados no laptop, ele recebe um código de operador,
+que passa a compor a referência dos cadastros.
+
+Isso substitui a exigência de distribuir previamente códigos
+para todos os profissionais.
+
+2.9. Referência legível e identificação da operação
+
+O formato evoluiu para:
+CÓDIGO DO CADASTRO | NOME OU DESCRIÇÃO | IDADE OU FAIXA
+
+O prefixo visível OP01 foi considerado desnecessário para a primeira
+versão e retirado da apresentação.
+
+O contexto da operação poderá existir internamente.
+
+2.10. Simplificação da identificação
+
+Foi definido que nome e idade informados pela própria pessoa
+serão registrados diretamente, sem uma etapa rotineira para
+contestar essa autodeclaração.
+
+A busca combinará nome, situação da identificação, idade,
+características e localidade.
+
+2.11. Regra final de idade e evolução NI_ → I_
+
+Idade informada ou faixa etária estimada passou a ser obrigatória
+para o cadastro de uma pessoa.
+
+Foi descartada a modalidade final de cadastro "IDADE_NI".
+
+Foram definidos:
+- Nome sem prefixo: conhecido no cadastro inicial.
+- NI_: pessoa que permanece sem nome identificado.
+- I_: pessoa que entrou sem nome e foi identificada posteriormente.
+
+A mudança de NI_ para I_ ocorre no mesmo cadastro, preservando
+o código e o histórico.
+
+
+3. PROPÓSITO ATUAL DO PRODUTO
+
+Ajudar a cadastrar, localizar e acompanhar pessoas afetadas
+por desastres, reunindo informações dispersas em uma base local.
+
+A ferramenta deve:
+- Receber informações de diferentes operadores e fontes.
+- Organizar essas informações segundo uma ontologia mínima.
+- Relacionar buscas por desaparecidos com pessoas encontradas.
+- Apresentar possíveis correspondências.
+- Ajudar a distinguir homônimos e pessoas com características iguais.
+- Reunir registros referentes à mesma pessoa quando isso for confirmado.
+- Mostrar o histórico e a última localização conhecida.
+
+O principal resultado esperado é reduzir o tempo entre
+um relato de desaparecimento e a descoberta de informação útil
+sobre a pessoa procurada.
+
+O produto não garante, por si só, a identidade ou a localização
+atual de alguém. Apresenta o que foi registrado, com contexto.
+
+
+4. PRINCÍPIOS DE SIMPLICIDADE
+
+- Priorizar a utilidade operacional em campo.
+- Exigir o mínimo de preenchimento manual.
+- Aproveitar relatos livres e arquivos já produzidos.
+- Preencher automaticamente os metadados disponíveis.
+- Aceitar dados parciais recebidos e preservar suas fontes.
+- Concluir o cadastro da pessoa com idade informada ou faixa estimada.
+- Concentrar a revisão humana nas ambiguidades relevantes.
+- Não transformar toda entrada em um processo burocrático.
+- Não presumir que todas as pessoas terão nome ou documento.
+- Não exigir cadastro prévio do voluntário para que ele possa
+  começar a coletar informações fora da aplicação.
+
+A recepção de arquivos e a conclusão de um cadastro são etapas
+distintas. Uma mídia recebida pode aguardar processamento ou
+complementação sem que seu conteúdo seja descartado.
+
+
+5. ESCOPO INCLUÍDO E LIMITES
+
+Incluído:
+- Pessoas identificadas e não identificadas.
+- Relatos de desaparecimento.
+- Avistamentos, resgates e acolhimentos.
+- Registro de pessoas feridas ou em atendimento.
+- Localização e deslocamentos informados.
+- Descrições e fotos para apoiar a busca.
+- Correspondências, duplicidades e divergências.
+- Histórico de atualizações.
+- Operadores e locais como contexto da informação.
+
+Fora do primeiro escopo:
+- Gestão de estoques e suprimentos.
+- Planejamento logístico de materiais.
+- Prontuário clínico completo.
+- Diagnóstico ou decisão clínica pela IA.
+- Gestão de escalas e equipes.
+- Reconhecimento facial automático.
+- Sincronização entre vários servidores independentes.
+- Coleta estruturada no aplicativo do celular fora da rede.
+
+Condições como "ferida", "desacordada" ou "em atendimento" serão
+registradas conforme a informação recebida.
+
+
+6. CENÁRIO OPERACIONAL
+
+O cenário inicial terá:
+- Um laptop funcionando como servidor local.
+- Uma operação de resposta ao desastre.
+- Vários operadores, profissionais ou voluntários.
+- Várias tendas, hospitais, abrigos e outros locais.
+- Possibilidade de vários operadores no mesmo local.
+- Informações chegando em momentos diferentes.
+
+Um operador poderá:
+- Estar cadastrado antes de ir a campo.
+- Cadastrar-se quando retornar com informações.
+- Coletar dados em diferentes locais.
+- Registrar pessoas conhecidas ou desconhecidas.
+- Acrescentar informações sobre uma pessoa já cadastrada.
+
+A localidade pertence ao contexto de cada registro.
+Não será inferida permanentemente apenas pelo código do operador.
+
+
+7. ONTOLOGIA MÍNIMA
+
+A direção é manter um único grafo, com três entidades centrais.
+
+PESSOA
+Representa a pessoa mencionada nos registros.
+
+Pode possuir:
+- Nome informado.
+- Descrição.
+- Idade informada ou faixa estimada.
+- Características.
+- Fotos relacionadas.
+- Códigos e identificadores vinculados.
+- Histórico de identificação.
+
+REGISTRO
+Representa uma informação ou acontecimento sobre uma pessoa.
+
+Exemplos:
+- Relato de desaparecimento.
+- Avistamento.
+- Resgate.
+- Entrada em abrigo ou atendimento.
+- Saída.
+- Transferência.
+- Chegada ao destino.
+- Identificação posterior.
+- Correção de uma informação.
+
+LOCAL
+Representa uma tenda, hospital, abrigo, escola, ponto de referência
+ou outra localização relevante.
+
+Cada local terá uma referência própria para evitar confusão
+entre nomes parecidos.
+
+Relação central:
+Pessoa ← Registro → Local.
+
+Operação, operador, envio, fonte e anexo fornecem contexto de apoio.
+A representação técnica desses elementos ainda será detalhada.
+
+A referência do cadastro e os campos visíveis não substituem
+os dados estruturados do grafo.
+
+
+8. DISTINÇÕES IMPORTANTES NO MODELO
+
+Manter separados:
+
+- Cadastro de uma pessoa:
+  A ficha à qual se associam suas informações.
+
+- Registro de acontecimento:
+  Uma informação acrescentada ao histórico.
+
+- Envio:
+  O conjunto de dados ou arquivos recebido em uma transmissão.
+
+- Possível correspondência:
+  Uma hipótese de que dois registros tratam da mesma pessoa.
+
+- Vinculação confirmada:
+  Uma decisão registrada de que os cadastros se referem à mesma pessoa.
+
+Um envio pode gerar vários registros sobre pessoas diferentes.
+
+Um novo relato sobre alguém já cadastrado não exige um novo
+código de pessoa.
+
+Dois cadastros podem representar a mesma pessoa antes que
+essa correspondência seja percebida.
+
+Identidade, localização, situação da busca e condição relatada
+são informações distintas.
+
+
+9. PÁGINA RESPONSIVA DE CAPTURA
+
+A aplicação terá uma página de captura acessível pelo laptop
+e pelo navegador do celular.
+
+Meios de entrada:
+- Texto digitado.
+- Gravação de áudio pelo botão de microfone.
+- Anexo de um ou vários áudios.
+- Anexo de uma ou várias fotos.
+- Anexo de um ou vários vídeos.
+- Anexo de documentos de texto.
+
+A interface permitirá indicar o propósito:
+- "Estou procurando alguém".
+- "Tenho informações sobre alguém".
+
+O usuário poderá acrescentar uma orientação curta, por exemplo:
+"Atualização da tenda B2".
+
+O sistema deverá aproveitar:
+- Identidade do operador conectado.
+- Horário de recebimento.
+- Local ou contexto selecionado.
+- Arquivos associados ao envio.
+
+O local pré-selecionado poderá ser alterado.
+
+O microfone integrado no navegador do celular exigirá
+um contexto HTTPS reconhecido como seguro e permissão de uso.
+A preparação dessa conexão local precisará ser validada.
+
+
+10. INGESTÃO E PAPEL DA IA
+
+Fluxo conceitual:
+
+Receber dados e preservar originais
+→ extrair informações
+→ organizar segundo a ontologia
+→ criar ou acrescentar registros
+→ procurar possíveis correspondências
+→ disponibilizar resultados e pendências.
+
+A IA local terá duas funções principais:
+- Extrair entidades, atributos e relações.
+- Apoiar consultas em linguagem natural por meio de Cypher.
+
+As respostas deverão remeter aos registros que as sustentam.
+
+O recebimento de uma mídia não significa que seu conteúdo
+já foi processado ou compreendido.
+
+A capacidade de transcrever áudios, ler documentos e interpretar
+outras mídias dependerá dos componentes escolhidos e testados.
+
+O sistema preservará a diferença entre:
+- Conteúdo original.
+- Informação extraída.
+- Sugestão de correspondência.
+- Decisão humana registrada.
+
+A captura e a preservação de dados não devem depender de
+o processamento de IA terminar imediatamente.
+
+
+11. FONTES E PROVENIÊNCIA
+
+Aceitar:
+- Documentos oficiais.
+- Registros de profissionais.
+- Relatos de familiares.
+- Relatos de voluntários.
+- Notas e outras informações de campo.
+
+Informações não oficiais também podem ser úteis.
+
+Preservar, quando disponível:
+- Quem forneceu a informação.
+- Quem a inseriu na aplicação.
+- Arquivo ou relato original.
+- Local.
+- Horário do acontecimento.
+- Horário de recebimento.
+
+"Oficial" descreve a fonte.
+"Confirmado" descreve a situação de uma informação ou decisão.
+
+A classificação da fonte não será uma burocracia obrigatória
+para cada envio.
+
+
+12. POLÍTICA DE CÓDIGO DO CADASTRO
+
+Formato visível:
+
+OPERADOR-NÚMERO | NOME OU DESCRIÇÃO | IDADE OU FAIXA
+
+Exemplos:
+
+MARAX-001 | NI_LOIRA_OCULOS | 08A12
+MARAX-002 | ANA             | 10A
+MARAX-003 | NI_RUIVO        | 50A70
+
+OPERADOR
+- Código de cinco letras.
+- Atribuído pela aplicação.
+- Pode ser inspirado no nome do operador.
+- Sua disponibilidade será verificada antes da atribuição.
+- Permanece fixo após ser atribuído.
+
+NÚMERO
+- Sequência dos cadastros iniciais daquele operador.
+- Não é o número de todos os acontecimentos que ele registra.
+- Não será reutilizado para outra pessoa.
+
+A referência MARAX-001 permanece quando nome, descrição,
+idade ou localização recebem atualizações.
+
+A convenção é uniforme dentro da aplicação.
+Isso não significa que códigos curtos de instalações independentes
+sejam automaticamente únicos no mundo inteiro.
+
+O prefixo OP01 não aparecerá na referência visível da primeira versão.
+A identificação técnica interna e o contexto da operação serão
+definidos no planejamento de implementação.
+
+Cypher é a linguagem de consulta do grafo.
+A política de identificação é uma regra da aplicação.
+
+
+13. NOME, NI_ E I_
+
+CASO A — NOME CONHECIDO NO CADASTRO INICIAL
+
+MARAX-002 | ANA | 10A
+
+Registrar diretamente o nome e a idade informados.
+Não criar uma etapa rotineira para contestar a autodeclaração.
+
+A origem da informação permanece disponível no registro.
+
+
+CASO B — PESSOA SEM NOME IDENTIFICADO
+
+MARAX-001 | NI_LOIRA_OCULOS | 08A12
+
+NI_ significa que a pessoa permanece sem nome identificado.
+
+Após o prefixo, apresentar poucas características úteis.
+Essa descrição funciona como um nome provisório legível.
+
+A descrição completa e as fotos ficam na ficha.
+
+
+CASO C — IDENTIFICAÇÃO POSTERIOR
+
+Antes:
+MARAX-001 | NI_LOIRA_OCULOS | 08A12
+
+Depois:
+MARAX-001 | I_ANA | 10A
+
+I_ significa:
+"Esta pessoa entrou neste cadastro sem identificação
+e foi identificada posteriormente."
+
+A identificação pode ocorrer porque a própria pessoa passa
+a informar seu nome ou por uma correspondência confirmada.
+
+A mudança:
+- Atualiza o mesmo cadastro.
+- Preserva o código MARAX-001.
+- Preserva o nome provisório anterior.
+- Registra a origem e o momento da identificação.
+
+O prefixo I_ informa uma trajetória dentro do sistema.
+Não é uma certificação documental.
+
+Uma ANA e uma I_ANA podem ser pessoas diferentes.
+Nome, prefixo e idade iguais não comprovam identidade.
+
+A possível vinculação de dois cadastros deverá preservar
+os códigos e as origens de ambos.
+
+
+14. IDADE INFORMADA OU ESTIMADA
+
+Todo cadastro concluído de pessoa terá:
+- Idade informada; ou
+- Faixa etária estimada pelo profissional.
+
+Exemplos:
+
+10A   = idade informada de 10 anos.
+08A12 = idade estimada entre 8 e 12 anos.
+50A70 = idade estimada entre 50 e 70 anos.
+
+Não haverá a categoria final IDADE_NI.
+
+A faixa estimada poderá ser ampla.
+O objetivo é apoiar a busca de candidatos.
+
+Quando uma pessoa anteriormente desconhecida informar a idade,
+o cadastro poderá substituir a faixa pela idade informada,
+preservando a estimativa anterior no histórico.
+
+A IA não deverá inventar uma idade apenas para preencher
+um campo obrigatório.
+
+As faixas e a convenção detalhada de apresentação ainda serão
+definidas no planejamento.
+
+
+15. CARACTERÍSTICAS E ETNIA
+
+Características e etnia serão informações diferentes.
+
+Características úteis podem incluir:
+- Cor e aspecto dos cabelos.
+- Uso de óculos.
+- Estatura aproximada.
+- Constituição física descrita.
+- Roupas.
+- Outros sinais particulares informados.
+
+As características podem compor o nome provisório NI_.
+
+Exemplo:
+NI_LOIRA_OCULOS
+
+Etnia poderá ser registrada quando informada, com sua origem.
+Não será deduzida automaticamente da fotografia.
+
+Os dados completos permanecerão em campos próprios.
+A apresentação curta serve para leitura rápida e não substitui
+a descrição completa.
+
+
+16. BUSCA E FILTROS
+
+Permitir combinar:
+- Nome.
+- Código do cadastro.
+- Pessoas ainda não identificadas: NI_.
+- Pessoas identificadas posteriormente: I_.
+- Idade informada.
+- Uma ou várias faixas etárias.
+- Características.
+- Localidade.
+- Período.
+- Fotos disponíveis.
+
+A pesquisa por nome deve encontrar tanto ANA quanto I_ANA.
+
+A pesquisa por idade deve considerar sobreposição:
+- Buscar 10 anos pode incluir a estimativa 08A12.
+- Buscar 08A12 pode incluir uma pessoa com idade informada de 10 anos.
+
+O usuário poderá ampliar a pesquisa para faixas vizinhas.
+
+A galeria permitirá comparar candidatos visualmente.
+Seu acesso deverá ser destinado aos operadores autorizados,
+que poderão auxiliar familiares.
+
+A inexistência de resultado não comprova que a pessoa
+não tenha sido encontrada ou cadastrada.
+
+O primeiro escopo usa fotos como apoio à comparação humana,
+sem pressupor reconhecimento facial automático.
+
+
+17. CRUZAMENTO E RESOLUÇÃO DE SIMILARIDADE
+
+O sistema relacionará as duas pontas:
+- Relato de alguém desaparecido.
+- Registro de alguém encontrado ou acompanhado.
+
+A ordem de entrada não importa:
+- A pessoa encontrada pode chegar à base antes do relato de busca.
+- O relato de busca pode chegar antes da informação de localização.
+
+Novas informações poderão produzir novas sugestões
+para buscas já existentes.
+
+Comparar os dados disponíveis, como:
+- Nome e variações.
+- Idade ou faixa estimada.
+- Características.
+- Fotos para conferência humana.
+- Local e horário.
+- Contexto informado, como escola ou familiar.
+
+O sistema deverá mostrar:
+- Quais informações coincidem.
+- Quais divergem.
+- Quais estão ausentes.
+- Quais fontes sustentam a sugestão.
+
+A confiança da sugestão não deverá ser apresentada como certeza
+de identidade.
+
+O operador poderá decidir:
+- Mesma pessoa.
+- Pessoas diferentes.
+- Ainda não é possível concluir.
+
+A confirmação de identidade e o encerramento de uma busca
+são ações relacionadas, mas não equivalem a confirmar que
+a pessoa continua naquele local ou que está em segurança.
+
+
+18. TIPOS DE DUPLICIDADE E CONFLITO
+
+Distinguir:
+
+A. REPETIÇÃO DO MESMO ENVIO
+Uma transmissão foi repetida.
+Reconhecer o envio e evitar uma segunda cópia.
+
+B. RELATOS INDEPENDENTES SOBRE A MESMA PESSOA
+Dois profissionais registraram informações.
+Preservar ambos os relatos e suas origens.
+
+C. DOIS CADASTROS DA MESMA PESSOA
+Apresentar possível duplicidade.
+Após confirmação, vincular os históricos e preservar os códigos.
+
+D. PESSOAS DIFERENTES COM DADOS SEMELHANTES
+Manter separadas.
+Registrar a decisão quando uma sugestão for descartada.
+
+E. INFORMAÇÕES CONTRADITÓRIAS
+Preservar as fontes e apresentar a divergência.
+
+F. CORREÇÃO OU IDENTIFICAÇÃO POSTERIOR
+Atualizar o cadastro existente e registrar a alteração.
+
+O sistema deverá permitir desfazer uma vinculação incorreta,
+sem perder os registros originais.
+
+O objetivo é reduzir:
+- Duplicidades verdadeiras não percebidas.
+- Uniões incorretas entre pessoas diferentes.
+
+Não foi definido um limiar numérico automático de similaridade.
+
+
+19. COLETA ANTES DO CADASTRO DO OPERADOR
+
+Um cidadão ou voluntário poderá começar com anotações simples:
+
+1 — criança sem nome, faixa de 8 a 12 anos, descrição e foto.
+2 — João, 10 anos.
+3 — pessoa sem nome, faixa de 50 a 70 anos.
+
+Ao retornar:
+- O operador se apresenta.
+- O sistema recupera ou atribui seu código de cinco letras.
+- Os cadastros são associados ao operador e à sequência.
+
+Exemplo:
+MARAX-001
+MARAX-002
+MARAX-003
+
+Anotações e arquivos precisam conservar sua associação
+com o responsável e com o número anotado.
+
+O número "1" isolado não identifica uma pessoa em toda a operação.
+
+Continuar a sequência em novas coletas é a regra pretendida.
+O tratamento de sequências reiniciadas ou repetidas pelo mesmo
+operador ainda precisa ser fechado antes da implementação.
+
+A aplicação deverá confrontar a importação com os cadastros
+já existentes, sem sobrescrever silenciosamente um número usado.
+
+
+20. IDENTIFICAÇÃO FÍSICA EM CAMPO
+
+Foram consideradas pulseiras, etiquetas e outros marcadores
+para associar uma pessoa física a seus registros.
+
+A pré-distribuição obrigatória de códigos foi substituída
+pela possibilidade de cadastrar o operador após a coleta.
+
+Isso deixa um ponto operacional a resolver:
+- Um código atribuído no retorno ao laptop não identifica
+  retroativamente uma pessoa durante transferências anteriores.
+
+Quando já existir uma pulseira, código de hospital ou outra
+referência física, essa informação poderá ser associada à ficha,
+com identificação de sua origem.
+
+O procedimento definitivo de identificação física e transferência
+ainda não foi estabelecido.
+
+Não foi definida marcação corporal como procedimento do produto.
+
+
+21. LOCALIDADES E TRANSFERÊNCIAS
+
+Os registros poderão se referir a:
+- Tendas.
+- Hospitais.
+- Abrigos.
+- Escolas.
+- Áreas de resgate.
+- Outros locais ou pontos de referência.
+
+Distinguir, quando informado:
+- Local onde o operador recebeu o relato.
+- Local de origem ou resgate da pessoa.
+- Local onde ela foi vista.
+- Local de atendimento ou acolhimento.
+- Destino de uma transferência.
+- Local de chegada confirmada.
+
+A localidade não precisará aparecer no código legível.
+
+Um operador poderá produzir registros de diferentes locais.
+Vários operadores poderão registrar informações no mesmo local.
+
+Saída, transferência prevista e chegada serão acontecimentos
+distintos.
+
+
+22. HISTÓRICO E ORDEM DOS ACONTECIMENTOS
+
+Cada registro deverá preservar:
+- Conteúdo.
+- Autor.
+- Fonte.
+- Horário do acontecimento, quando conhecido.
+- Horário de recebimento.
+- Local relacionado.
+- Evidências.
+- Correções posteriores.
+
+A ordem de recebimento não determina a ordem dos fatos.
+
+Exemplo, após confirmação de identidade:
+
+Acontecimento                       Ocorreu   Recebido
+Desaparecimento relatado na tenda A  09h       12h
+Pessoa registrada na tenda B2       10h       11h45
+Chegada confirmada à tenda C        11h       11h15
+
+A aplicação apresenta a chegada à tenda C como a informação
+mais recente dessa sequência.
+
+O relato recebido às 12h permanece no histórico e não transforma
+automaticamente a pessoa em desaparecida novamente.
+
+Horários aproximados ou desconhecidos serão sinalizados.
+Relatos incompatíveis não serão resolvidos apenas escolhendo
+o último que chegou.
+
+A localização apresentada terá data, origem e situação
+de confirmação disponíveis.
+
+
+23. ARQUITETURA TÉCNICA CANDIDATA
+
+Componentes considerados:
+- Frontend web responsivo.
+- Python e FastAPI para o backend.
+- Uvicorn como servidor web da aplicação.
+- Relate by Neo4j como banco de grafo embarcado.
+- Modelo local e componentes auxiliares de processamento.
+- Armazenamento local dos arquivos originais.
+
+Uvicorn:
+- Recebe requisições dos navegadores.
+- Encaminha essas requisições à aplicação Python.
+- Não cria o Wi-Fi nem configura o firewall.
+
+Relate:
+- Armazena entidades e relações.
+- Permite consultas ao grafo com Cypher.
+- Não resolve sozinho a identidade das pessoas ou a sincronização.
+
+SQLite:
+- Foi considerado no início.
+- Ainda não tem uma necessidade definida.
+- Sua adoção deverá depender de uma função concreta.
+
+O modelo, o runtime de IA, o framework do frontend e as versões
+das dependências ainda não foram escolhidos.
+
+A orientação técnica é centralizar as gravações do Relate
+no serviço do laptop, com transações e tratamento de erros.
+
+Consultas geradas pela IA deverão ser validadas e limitadas
+às operações autorizadas pela aplicação.
+
+
+24. REDE LOCAL E PORTABILIDADE
+
+O laptop executará o servidor, o grafo e a IA.
+
+Os celulares acessarão a aplicação pelo navegador, usando
+o endereço local do laptop e a porta da aplicação.
+
+A conexão inicial será por Wi-Fi:
+- Hotspot compatível; ou
+- Roteador local.
+
+Bluetooth foi mencionado, mas não foi adotado como direção inicial.
+
+A operação não dependerá de acesso à internet.
+
+Será necessário validar:
+- Configuração da rede.
+- Acesso ao servidor.
+- Permissões de firewall.
+- HTTPS para recursos do navegador que o exigem.
+- Funcionamento nos dispositivos escolhidos.
+
+A distribuição por pendrive permanece como objetivo:
+- Executar a partir do dispositivo.
+- Ou copiar para o computador e executar localmente.
+
+Compatibilidade com qualquer computador ainda não está comprovada.
+Sistemas operacionais, requisitos mínimos, armazenamento,
+dependências empacotadas e desempenho precisam ser testados.
+
+"Sem dependências externas" significa operar sem serviços de nuvem
+ou internet, com os componentes necessários preparados localmente.
+
+
+25. CONFIABILIDADE E RESILIÊNCIA
+
+Requisitos de engenharia propostos para validação:
+
+- Preservar arquivos recebidos antes de considerá-los processados.
+- Confirmar o recebimento de envios.
+- Reconhecer retransmissões.
+- Retomar ou reapresentar trabalhos interrompidos.
+- Tratar gravações simultâneas.
+- Evitar sobrescritas silenciosas.
+- Preservar histórico e origem.
+- Registrar decisões de vinculação.
+- Permitir correções e desfazer associações incorretas.
+- Controlar o acesso às fichas e fotos.
+- Manter cópias recuperáveis do grafo e dos anexos.
+- Testar recuperação após interrupção do laptop.
+
+Um laptop é um ponto central de falha.
+O procedimento de contingência deve permitir continuar
+a coleta em anotações e arquivos enquanto ele estiver indisponível.
+
+A revisão de possíveis correspondências não deverá impedir
+o recebimento de novas informações.
+
+
+26. DIRETRIZ FUNCIONAL PARA O FRONTEND
+
+As funções centrais a representar são:
+
+CAPTURA
+Inserção rápida de texto, áudio e anexos, com contexto mínimo.
+
+BUSCA
+Nome, código, NI_, I_, idade, características e localidade.
+
+RESULTADOS
+Lista legível com referência, nome ou descrição, idade,
+local informado e fotos quando disponíveis.
+
+FICHA DA PESSOA
+Informações atuais, fontes e histórico de acontecimentos.
+
+CORRESPONDÊNCIAS
+Comparação de candidatos e registro da decisão.
+
+O grafo visual poderá ajudar a investigar relações.
+Não precisa ser a interface principal de trabalho.
+
+Na primeira versão, o celular envia dados diretamente ao servidor
+enquanto está conectado. Um botão de sincronização offline
+não é necessário para esse modo de uso.
+
+Layout, identidade visual, navegação detalhada e componentes
+serão definidos em um plano posterior.
+
+
+27. PRIMEIRA ENTREGA E EVOLUÇÃO FUTURA
+
+PRIMEIRA ENTREGA PRETENDIDA
+
+- Aplicação local no laptop.
+- Página responsiva de captura.
+- Acesso por celular conectado à rede local.
+- Cadastro de conhecidos e desconhecidos.
+- Política de referência e prefixos NI_ e I_.
+- Idade informada ou faixa estimada.
+- Preservação e ingestão de relatos e anexos.
+- Busca com filtros e fotos.
+- Possíveis correspondências.
+- Vinculação revisável de cadastros.
+- Histórico e última localização conhecida.
+
+O processamento automático de cada tipo de mídia deverá ser
+dimensionado conforme a viabilidade do hardware e dos modelos.
+
+FORA DA REDE NA PRIMEIRA VERSÃO
+
+O operador poderá produzir fotos, áudios, vídeos e notas
+com os recursos habituais do aparelho.
+
+Ao retornar, enviará esses materiais pela página de captura.
+Esse fluxo é envio manual de dados coletados.
+
+EVOLUÇÃO PARA O PITCH
+
+- Aplicativo preparado para coleta estruturada sem conexão.
+- Armazenamento local no celular.
+- Envio posterior ao laptop.
+- Confirmação e retomada da sincronização.
+- Prevenção de duplicação de transmissões.
+
+Essa evolução deverá ser apresentada como futura,
+sem alegar que já está implementada.
+
+
+28. DEMONSTRAÇÃO PRINCIPAL
+
+1. Registrar uma criança sem nome no local C3.
+2. Associar descrição, foto e faixa etária estimada.
+3. Exibir:
+   MARAX-001 | NI_LOIRA_OCULOS | 08A12
+4. Receber um relato de desaparecimento.
+5. Buscar por nome, idade, características e local.
+6. Apresentar possíveis candidatos.
+7. Registrar a identificação.
+8. Atualizar o mesmo cadastro:
+   MARAX-001 | I_ANA | 10A
+9. Preservar o código, o histórico e os registros anteriores.
+10. Mostrar a última informação de localização.
+
+Também demonstrar uma outra pessoa:
+MARAX-002 | ANA | 10A
+
+Ela informou seu nome no primeiro cadastro e continua separada
+da primeira Ana, apesar de ser homônima.
+
+
+29. VALIDAÇÕES NECESSÁRIAS ANTES DA IMPLEMENTAÇÃO COMPLETA
+
+Validar cenários como:
+- Duas pessoas diferentes com mesmo nome e idade.
+- Crianças parecidas em locais diferentes.
+- Mesma pessoa cadastrada por dois operadores.
+- Vários operadores no mesmo local.
+- Operador que começa a coletar antes de ser cadastrado.
+- Reinício ou repetição de sua numeração de campo.
+- Pessoa que passa de NI_ para I_.
+- Reenvio do mesmo material.
+- Relatos independentes sobre o mesmo acontecimento.
+- Informações recebidas fora de ordem.
+- Transferência sem chegada confirmada.
+- Vinculação incorreta que precisa ser desfeita.
+- Queda de conexão durante o envio.
+- Reinício do laptop durante processamento.
+- Recuperação conjunta do banco e dos anexos.
+
+A avaliação das correspondências deve considerar tanto
+as pessoas que o sistema deixou de relacionar quanto
+as pessoas diferentes que sugeriu relacionar.
+
+
+30. PONTOS AINDA EM ABERTO
+
+- Nome definitivo do produto.
+- Base original e amostras de dados para mapear à ontologia.
+- Campos finais, relações e regras de validação.
+- Detalhamento dos identificadores técnicos internos.
+- Tratamento de sequências reiniciadas pelo mesmo operador.
+- Identificação física de pessoas durante a coleta e transferências.
+- Convenções finais das idades e descrições curtas.
+- Critérios de busca e ordenação das correspondências.
+- Fluxo exato de revisão e desfazimento de vínculos.
+- Modelos locais e componentes para cada mídia.
+- Requisitos mínimos e sistemas operacionais suportados.
+- Empacotamento e execução por pendrive.
+- Preparação de HTTPS e Wi-Fi local.
+- Procedimentos de backup e recuperação.
+- Layout e navegação detalhados.
+- Arquitetura da coleta offline futura.
+
+Não foi fornecida nesta conversa uma base original concreta.
+O mapeamento definitivo dos dados para a ontologia dependerá
+da inspeção dessa base.
+
+O próximo trabalho será derivar os planos de implementação
+e de frontend a partir deste contexto, fechando essas decisões
+sem ampliar desnecessariamente o escopo.

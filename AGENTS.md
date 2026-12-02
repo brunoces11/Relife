@@ -1,0 +1,31 @@
+# Contexto do projeto
+
+O arquivo `CONCEITO_RELIFE.TXT`, na raiz do projeto, contém o contexto geral e o escopo do projeto.
+
+## Versionamento do front-end (obrigatório)
+
+Siga esta regra sem perguntar ao usuário. Ela vale para toda sessão nova e para toda modificação no front-end.
+
+Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `index_v2.html` e assim por diante). Nunca duplique pastas, o projeto ou arquivos que não foram editados.
+
+1. **Antes de qualquer mudança**, liste os arquivos `index_v*.html` da página e escolha o de maior número, comparando numericamente (`v10` vem depois de `v9`). É sempre nessa versão que se trabalha. Enquanto não houver nenhum, a versão atual é o `index.html` original. Cada página tem sua própria sequência: o painel na raiz e o style guide em `style-guide/`.
+2. **Mudança estrutural**: copie só o HTML atual para `index_v{X+1}.html`, na mesma pasta, e aplique a mudança só na cópia. A nova versão vira a atual.
+   - Se a mudança exigir editar `app.js` ou `styles.css`, que são compartilhados por todas as versões, duplique também só esse arquivo, com o mesmo sufixo (`app_vX.js`, `styles_vX.css`), e faça só a nova versão do HTML apontar para ele.
+   - Arquivos novos que a mudança exigir ficam em pasta própria (por exemplo, `target-mode/`), sem copiar o resto do projeto.
+   - Estrutural é: página ou rota nova, removida ou renomeada; seção, componente, modal ou fluxo novo; funcionalidade JS nova; mudança no menu ou na navegação; reorganização ou remoção de blocos; mudança de identidade (nome, logo, slogan).
+3. **Mudança cosmética**: edite a própria versão atual, sem criar arquivo.
+   - Cosmética é: tamanho, cor, espaçamento, alinhamento, ajuste de texto, ou correção pequena dentro do que a versão já tem.
+   - Na dúvida: se a mudança adiciona, remove ou reorganiza elementos, ou muda comportamento, é estrutural. Se só muda a aparência ou o texto de algo que já existe, é cosmética.
+4. **Nunca edite versões anteriores.** Elas ficam como histórico. Depois que o `index_v1.html` existir, isso inclui o `index.html` original.
+5. **Ao terminar**, diga ao usuário qual arquivo foi editado ou criado e passe o link. Quando houver versão nova, avise assim: "Modificação feita e gerado arquivo novo: versão vX+1", com o link.
+6. **Ao criar uma versão nova**, acrescente uma linha ao histórico abaixo, dizendo de qual versão ela deriva e o que mudou.
+
+### Histórico de versões
+
+- `index.html`: painel original.
+- `index_v1.html`: derivada do `index.html`; carrega o Target Mode (JavaScript e CSS puros em `target-mode/`, cópia da referência standalone da skill `target-mode`) uma vez no `<head>`, ativado por Ctrl + Shift + H. Depois, moldura removida (`<style>` no próprio HTML): o app ocupa a tela inteira, sem margem, borda, cantos nem sombra.
+- `index_v2.html`: derivada do `index_v1.html`; variação cromática mais neutra e adulta em `styles_v2.css` (cópia do `styles.css`): base branca e cinza neutro, azul `#336d99` como primária, toques de vermelho `#c65d55` (Localidade) e verde `#4f8a70` (Dados de campo), com fundos pastel de cada cor. Depois, acima de 760px, o sidebar fica fixo na altura da tela (`position:sticky`), a `.sidebar-content` rola sozinha quando não cabe, e o perfil (`.profile-wrap`) fica sempre visível no rodapé, fora dessa rolagem.
+- `index_v3.html`: derivada do `index_v2.html` (mesmo `styles_v2.css`); usa `app_v3.js` (cópia do `app.js`), sem a faixa superior `.topline` ("ESPAÇO DE TRABALHO", "Visão geral da operação" e "Interface demonstrativa") e sem o rodapé `.footnote` ("Uma informação pode fazer a diferença." e "RELIFE ● INTERFACE CONCEITUAL").
+- `index_v4.html`: derivada do `index_v3.html` (mesmo `styles_v2.css`); usa `app_v4.js` (cópia do `app_v3.js`), sem o cabeçalho do painel `.panel-header` ("PAINEL PRINCIPAL", "Juntos, fica mais fácil encontrar.", subtítulo e etiqueta "VISÃO GERAL").
+- `index_v5.html`: derivada do `index_v4.html`; usa `app_v5.js`, remove o bloco `.panel-bottom` e reduz em 15% a altura das abas e do botão de exportação. Depois, títulos das abas 2px maiores e em negrito (13px; 12px até 1050px).
+- `index_v6.html`: derivada do `index_v5.html`; logo com tipografia mais forte e maior, assinatura mais próxima e cruz vermelha com sombreamento e volume. Depois, `#workspace` sem altura fixa (`flex:none;min-height:0`), com altura definida pelo conteúdo; a `.command-bar` continua no rodapé (`margin-top:auto`, com 17px mínimos abaixo do workspace acima de 760px); e `.steps` com 20px de espaço acima do card de boas-vindas.
