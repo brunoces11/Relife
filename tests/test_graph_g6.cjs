@@ -49,12 +49,12 @@ window.fetch = async function(url, options) {
     {id: 'e2', type: 'AT_LOCATION', source: 'r', target: 'l'}
   ] : [], truncated: window.scenario === 'truncated', limits: {records_or_people:100, nodes:300, edges:300}})};
 };
-</script><script src="/graph/graph_v14.js"></script></body></html>`;
+</script><script src="/graph/graph_v15.js"></script></body></html>`;
 
 async function main() {
   const files = new Map([
     ['/graph/graph_v14.css', 'graph/graph_v14.css'],
-    ['/graph/graph_v14.js', 'graph/graph_v14.js'],
+    ['/graph/graph_v15.js', 'graph/graph_v15.js'],
     ['/graph/g6-5.1.1.min.js', 'graph/g6-5.1.1.min.js'],
   ]);
   const server = http.createServer((req, res) => {
@@ -113,12 +113,16 @@ async function main() {
       const detail = () => q('[data-graph-detail]')?.textContent || '';
       const refresh = async scenario => {
         window.scenario = scenario;
-        q('[data-graph-refresh]').click();
+        window.dispatchEvent(new Event('focus'));
         await until(() => status() && !status().includes('Carregando'), 'refresh timed out: ' + scenario);
       };
       check(window.G6 && typeof G6.Graph === 'function', 'G6 library unavailable');
       RelifeGraph.mount(q('#root'));
       await until(() => status().includes('3 nó(s)'), 'graph did not render: ' + status());
+      check(!q('.relife-graph > h1') && !q('.relife-graph > button'), 'selected title or refresh button still visible');
+      check(!q('.relife-graph > p:not([data-graph-limit])'), 'selected notices still visible');
+      check(q('[data-graph-status]').classList.contains('sr-only'), 'success status remains visible');
+      check(q('[data-graph-list]') && q('[data-graph-detail]'), 'unselected graph details were removed');
       check(q('[data-graph-canvas] canvas'), 'G6 canvas missing');
       const canvasCount = q('[data-graph-canvas]').querySelectorAll('canvas').length;
       const positions = ['p', 'r', 'l'].map(id => window.testGraph.getElementPosition(id));
@@ -149,7 +153,7 @@ async function main() {
         check(q('[data-graph-canvas]').querySelectorAll('canvas').length === canvasCount, 'canvas count changed on remount');
       }
       window.scenario = 'pending';
-      q('[data-graph-refresh]').click();
+      window.dispatchEvent(new Event('focus'));
       RelifeGraph.unmount();
       window.scenario = 'normal';
       RelifeGraph.mount(q('#root'));
@@ -280,7 +284,7 @@ async function main() {
         }
         q('[data-tab="grafo"]').click();
         await wait(() => q('[data-graph-status]')?.textContent.includes('3 nó(s)'), 'final graph did not render');
-        return 'OK: FastAPI + Relate isolado + dashboard v14 + navegação Graph/tabela';
+        return 'OK: FastAPI + Relate isolado + dashboard v15 + navegação Graph/tabela';
       })()`;
       const appResult = await command('Runtime.evaluate', {expression: appTest, awaitPromise: true, returnByValue: true});
       if (appResult.exceptionDetails) throw new Error(appResult.exceptionDetails.exception?.description || appResult.exceptionDetails.text);
