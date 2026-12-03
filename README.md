@@ -35,6 +35,8 @@ Open [How it works](http://localhost:4173/#intro) from the left menu for the sug
 
 The **Dashboard** includes a data assistant with suggested questions about missing-person reports, field records, registered locations, and forensic referrals. It computes answers from the local exercise records and explicitly does not use a generative AI model. The **Local map** overlays selectable report locations and record summaries on the schematic map; markers represent locations stated in reports, not confirmed current positions.
 
+**ADD → Supply** opens a lightweight inventory form for recording an item, quantity, unit, and storage location. Entries are stored in the local Relate database and can be viewed in the same dialog; this MVP records stock entries but does not yet track receipts, distributions, or stock movements. Supply stays within the existing navigation and does not add a top-level tab.
+
 | Time | Show | Say |
 | --- | --- | --- |
 | 0:00–0:20 | Conform, case RL-1042 | “A family knows who is missing. A shelter knows who arrived. Their records each hold part of the picture.” |

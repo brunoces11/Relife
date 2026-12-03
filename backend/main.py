@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from backend.config import Settings
 from backend.contracts import (CorrectPerson, ExistingPersonRecord, IdentifyPerson, OperatorCreate,
-                               SubmissionKey, parse_submission_payload, submission_fingerprint)
+                               SubmissionKey, SupplyInput, parse_submission_payload, submission_fingerprint)
 from backend import attachments, repository
 from backend.storage import Storage
 
@@ -147,6 +147,16 @@ async def map_records(request: Request):
 @app.get("/api/locations")
 async def locations(request: Request):
     return await execute(request, repository.list_locations)
+
+
+@app.get("/api/supplies")
+async def supplies(request: Request):
+    return await execute(request, repository.list_supplies)
+
+
+@app.post("/api/supplies", status_code=201)
+async def create_supply(request: Request, body: SupplyInput):
+    return await execute(request, lambda conn: repository.create_supply(conn, body))
 
 
 @app.post("/api/submissions", status_code=201)

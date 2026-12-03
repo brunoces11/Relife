@@ -162,6 +162,75 @@
   cursor: pointer;
 }
 .assistant-form button:disabled { opacity: .55; cursor: wait; }
+.supply-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(86vh, 760px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #dfe7df;
+  border-radius: 14px;
+  background: #fff;
+  color: #253342;
+  box-shadow: 0 20px 70px #162b3550;
+}
+.supply-dialog::backdrop { background: #172a35a8; backdrop-filter: blur(2px); }
+.supply-dialog-content { padding: 22px; }
+.supply-dialog-header,.supply-inventory-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.supply-dialog-header { padding-bottom: 16px; border-bottom: 1px solid #e8ece8; }
+.supply-dialog-header h2 { margin: 3px 0; font-size: 21px; }
+.supply-dialog-header p { color: #64736a; font-size: 12px; }
+.supply-dialog-header > button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e0e7e1;
+  border-radius: 50%;
+  background: #fff;
+  color: #42554b;
+  font-size: 22px;
+  cursor: pointer;
+}
+.supply-form { display: grid; gap: 12px; padding: 17px 0 20px; }
+.supply-form label { display: grid; gap: 6px; color: #405248; font-size: 11px; font-weight: 700; }
+.supply-form input,.supply-form select {
+  width: 100%;
+  min-height: 39px;
+  padding: 8px 10px;
+  border: 1px solid #dfe5df;
+  border-radius: 7px;
+  background: #fff;
+  color: #253342;
+  font: inherit;
+  font-size: 12px;
+}
+.supply-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.supply-submit {
+  min-height: 40px;
+  border: 0;
+  border-radius: 7px;
+  background: #336d99;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.supply-submit:disabled { opacity: .55; cursor: wait; }
+.supply-feedback { margin: 0; color: #a54539; font-size: 11px; line-height: 1.5; }
+.supply-inventory { padding-top: 16px; border-top: 1px solid #e8ece8; }
+.supply-inventory-heading { align-items: center; }
+.supply-inventory-heading h3 { margin: 0; font-size: 13px; }
+.supply-inventory-heading > span { color: #64736a; font-size: 10px; }
+.supply-list { display: grid; gap: 8px; max-height: 230px; margin: 12px 0 0; padding: 0; overflow: auto; list-style: none; }
+.supply-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 11px; border: 1px solid #e7ebe7; border-radius: 8px; background: #f8faf8; }
+.supply-item-details { display: grid; gap: 3px; min-width: 0; }
+.supply-item-details strong { overflow-wrap: anywhere; color: #34443d; font-size: 12px; }
+.supply-item-details small { overflow-wrap: anywhere; color: #738078; font-size: 10px; }
+.supply-item-quantity { flex: none; color: #28577b; font-size: 12px; font-weight: 700; }
+.supply-empty { margin: 13px 0 0; color: #738078; font-size: 11px; }
 @media(max-width:620px) {
   .assistant-header { align-items: flex-start; flex-wrap: wrap; padding: 13px; }
   .assistant-status { margin-left: 52px; }
@@ -171,4 +240,5 @@
   .assistant-source-note { margin-top: 3px; }
   .assistant-messages { min-height: 250px; max-height: 45vh; padding: 13px; }
   .assistant-message { max-width: 96%; }
+  .supply-dialog-content { padding: 16px; }
 }

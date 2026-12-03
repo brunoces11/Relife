@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from backend.contracts import (AgeChange, Attachment, IdentifyPerson,
                                InitialSubmission, Location, Operator, Person, Record,
-                               Submission, identify_person)
+                               Submission, Supply, SupplyInput, identify_person)
 
 
 class DomainError(Exception):
@@ -363,6 +363,20 @@ def table_people(conn, query, identity, location, page, limit):
 def list_locations(conn):
     rows = conn.execute("MATCH (l:Location) RETURN properties(l) AS props").data()
     return [_model(Location, row["props"]) for row in rows]
+
+
+def list_supplies(conn):
+    rows = conn.execute("MATCH (s:Supply) RETURN properties(s) AS props").data()
+    items = [_model(Supply, row["props"]) for row in rows]
+    return sorted(items, key=lambda item: (item.created_at, str(item.id)), reverse=True)
+
+
+def create_supply(conn, request: SupplyInput):
+    def work():
+        item = Supply(id=uuid4(), created_at=datetime.now(timezone.utc), **request.model_dump())
+        _create(conn, "Supply", _props(item))
+        return item
+    return _transaction(conn, work)
 
 
 def person_details(conn, person_id):

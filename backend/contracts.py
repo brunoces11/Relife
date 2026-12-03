@@ -175,6 +175,18 @@ class Location(LocationInput):
     revision: Revision = 1
 
 
+class SupplyInput(Contract):
+    item: ShortText
+    quantity: Annotated[float, Field(gt=0, allow_inf_nan=False)]
+    unit: Literal["un", "kg", "L", "caixa", "kit", "pacote"]
+    location: ShortText
+
+
+class Supply(SupplyInput):
+    id: UUID
+    created_at: AwareDatetime
+
+
 class RecordInput(Contract):
     content: Text
     occurred_at: AwareDatetime | None = None

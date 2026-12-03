@@ -7,6 +7,7 @@
     person: '<circle cx="12" cy="8" r="3.2"/><path d="M5.5 19c.6-3 2.8-4.6 6.5-4.6s5.9 1.6 6.5 4.6"/>',
     pin: '<path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/>',
     file: '<path d="M6 3.5h8l4 4V20H6zM14 3.5V8h4M9 12h6M9 15.5h6"/>',
+    package: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.7 7.5 4.2 7.5-4.2M12 12v9M8 5.2l8 4.5"/>',
     grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
     map: '<path d="m3.5 6 5.5-2 6 2 5.5-2v14L15 20l-6-2-5.5 2zM9 4v14M15 6v14"/>',
     graph: '<circle cx="5.5" cy="7" r="2"/><circle cx="18" cy="5.5" r="2"/><circle cx="12.5" cy="18" r="2"/><path d="m7.5 6.8 8.5-1M6.8 8.6l4.5 7.8M17.1 7.3l-3.8 8.8"/>',
@@ -40,6 +41,7 @@
             <button class="add-button" type="button" data-action="Professional"><span class="add-icon">${icon('person')}</span><span>Professional</span>${icon('plus', 'add-plus')}</button>
             <button class="add-button" type="button" data-action="Location"><span class="add-icon">${icon('pin')}</span><span>Location</span>${icon('plus', 'add-plus')}</button>
             <button class="add-button" type="button" data-action="Field data"><span class="add-icon">${icon('file')}</span><span>Field data</span>${icon('plus', 'add-plus')}</button>
+            <button class="add-button" type="button" data-action="Supply"><span class="add-icon">${icon('package')}</span><span>Supply</span>${icon('plus', 'add-plus')}</button>
           </div>
           <div class="sidebar-note"><span class="note-symbol">✳</span><p>Information that brings people closer.</p></div>
         </div>
@@ -219,8 +221,100 @@
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !menu.hidden) { closeMenu(); profile.focus(); } });
   let toastTimer;
   function notify(message) { const toast = document.querySelector('.toast'); toast.textContent = message; toast.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, 4500); }
+  const supplyDialog = document.createElement('dialog');
+  supplyDialog.className = 'supply-dialog';
+  supplyDialog.setAttribute('aria-labelledby', 'supply-title');
+  supplyDialog.innerHTML = `
+    <div class="supply-dialog-content">
+      <header class="supply-dialog-header"><div><span class="assistant-eyebrow">RELIFE · OPERAÇÃO</span><h2 id="supply-title">Supplies</h2><p>Registre itens e onde estão armazenados.</p></div><button type="button" data-supply-close aria-label="Fechar">×</button></header>
+      <form class="supply-form" data-supply-form>
+        <label>Item<input name="item" maxlength="100" required placeholder="Ex.: água potável"></label>
+        <div class="supply-form-row"><label>Quantidade<input name="quantity" type="number" min="0.01" step="any" required placeholder="0"></label>
+          <label>Unidade<select name="unit" required><option value="un">unidade</option><option value="kg">kg</option><option value="L">litro (L)</option><option value="caixa">caixa</option><option value="kit">kit</option><option value="pacote">pacote</option></select></label></div>
+        <label>Local de armazenamento<input name="location" maxlength="100" required placeholder="Ex.: abrigo central"></label>
+        <p class="supply-feedback" data-supply-error role="alert" hidden></p>
+        <button class="supply-submit" type="submit">Registrar item</button>
+      </form>
+      <section class="supply-inventory" aria-labelledby="supply-inventory-title"><div class="supply-inventory-heading"><h3 id="supply-inventory-title">Itens registrados</h3><span data-supply-status aria-live="polite">Carregando…</span></div><p class="supply-empty" data-supply-empty hidden>Nenhum item registrado ainda.</p><ul class="supply-list" data-supply-list></ul></section>
+    </div>`;
+  document.body.append(supplyDialog);
+  let supplyItems = [];
+  function renderSupplyItems() {
+    const list = supplyDialog.querySelector('[data-supply-list]');
+    const empty = supplyDialog.querySelector('[data-supply-empty]');
+    list.replaceChildren();
+    empty.hidden = supplyItems.length > 0;
+    for (const item of supplyItems) {
+      const row = document.createElement('li');
+      const details = document.createElement('div');
+      details.className = 'supply-item-details';
+      const name = document.createElement('strong');
+      name.textContent = item.item;
+      const location = document.createElement('small');
+      location.textContent = item.location;
+      const quantity = document.createElement('span');
+      quantity.className = 'supply-item-quantity';
+      quantity.textContent = `${Number(item.quantity).toLocaleString('pt-BR', {maximumFractionDigits: 2})} ${item.unit}`;
+      details.append(name, location);
+      row.append(details, quantity);
+      list.append(row);
+    }
+    supplyDialog.querySelector('[data-supply-status]').textContent = `${supplyItems.length} ${supplyItems.length === 1 ? 'item' : 'itens'}`;
+  }
+  async function loadSupplyItems() {
+    const response = await fetch('/api/supplies', {cache: 'no-store'});
+    if (!response.ok) throw new Error(`Supply request failed: ${response.status}`);
+    const items = await response.json();
+    if (!Array.isArray(items)) throw new TypeError('Invalid supply response');
+    supplyItems = items;
+    renderSupplyItems();
+  }
+  async function openSupplyDialog() {
+    supplyDialog.showModal();
+    supplyDialog.querySelector('[data-supply-error]').hidden = true;
+    try {
+      await loadSupplyItems();
+    } catch (error) {
+      supplyDialog.querySelector('[data-supply-status]').textContent = 'Dados indisponíveis';
+      const message = supplyDialog.querySelector('[data-supply-error]');
+      message.textContent = 'Não foi possível carregar os itens. Verifique a conexão e tente novamente.';
+      message.hidden = false;
+      console.error('Falha ao carregar o inventário de suprimentos:', error);
+    }
+  }
+  supplyDialog.querySelector('[data-supply-close]').addEventListener('click', () => supplyDialog.close());
+  supplyDialog.querySelector('[data-supply-form]').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const submit = form.querySelector('[type="submit"]');
+    const feedback = supplyDialog.querySelector('[data-supply-error]');
+    feedback.hidden = true;
+    submit.disabled = true;
+    const body = Object.fromEntries(new FormData(form));
+    body.quantity = Number(body.quantity);
+    try {
+      const response = await fetch('/api/supplies', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
+      if (!response.ok) throw new Error(`Supply creation failed: ${response.status}`);
+      const item = await response.json();
+      supplyItems.unshift(item);
+      renderSupplyItems();
+      form.reset();
+    } catch (error) {
+      feedback.textContent = 'Não foi possível registrar o item. Verifique a conexão e tente novamente.';
+      feedback.hidden = false;
+      console.error('Falha ao registrar suprimento:', error);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  supplyDialog.addEventListener('close', () => document.querySelector('[data-action="Supply"]')?.focus());
   document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
     if (button.dataset.action === 'Field data') window.open('/import', '_blank', 'noopener');
+    else if (button.dataset.action === 'Supply') openSupplyDialog();
     else notify(`${button.dataset.action}: functionality is not implemented yet.`);
   }));
   function selectTab(id, caseId) {

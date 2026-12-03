@@ -51,6 +51,7 @@ def test_routes_and_static_allowlist(configured):
         assert "<span>RELIFE<small>connect to find</small></span>" in client.get("/app_v23.js").text
         assert "/conform-demo/?" in client.get("/app_v23.js").text
         assert "How it works" in client.get("/app_v23.js").text
+        assert 'data-action="Supply"' in client.get("/app_v23.js").text
         assert "RL-1055" in client.get("/relife-intro.js").text
         assert client.get("/relife-intro.css").status_code == 200
         assert 'Cadastro de demonstração' in client.get("/import").text
@@ -62,6 +63,32 @@ def test_routes_and_static_allowlist(configured):
         for path in ("/AGENTS.md", "/.env", "/data/graph.rl", "/import-page/index.html",
                      "/backend/config.py", "/index_v5.html", "/target-mode/../AGENTS.md"):
             assert client.get(path).status_code == 404
+
+
+def test_supply_create_and_list(configured):
+    with TestClient(app) as client:
+        assert client.get("/api/supplies").json() == []
+        created = client.post("/api/supplies", json={
+            "item": "Água potável",
+            "quantity": 12,
+            "unit": "caixa",
+            "location": "Abrigo Central",
+        })
+        assert created.status_code == 201
+        assert created.json()["item"] == "Água potável"
+        assert created.json()["quantity"] == 12
+        assert created.json()["location"] == "Abrigo Central"
+        assert client.get("/api/supplies").json() == [created.json()]
+
+        assert client.post("/api/supplies", json={
+            "item": "Cobertor", "quantity": 0, "unit": "un", "location": "Abrigo Central",
+        }).status_code == 422
+        assert client.post("/api/supplies", json={
+            "item": "Cobertor", "quantity": 2, "unit": "palete", "location": "Abrigo Central",
+        }).status_code == 422
+
+    with TestClient(app) as client:
+        assert client.get("/api/supplies").json() == [created.json()]
 
 
 def test_failure_is_visible_and_does_not_expose_details(configured, monkeypatch):
