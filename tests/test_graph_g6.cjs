@@ -49,12 +49,12 @@ window.fetch = async function(url, options) {
     {id: 'e2', type: 'AT_LOCATION', source: 'r', target: 'l'}
   ] : [], truncated: window.scenario === 'truncated', limits: {records_or_people:100, nodes:300, edges:300}})};
 };
-</script><script src="/graph/graph_v17.js"></script></body></html>`;
+</script><script src="/graph/graph_v19.js"></script></body></html>`;
 
 async function main() {
   const files = new Map([
     ['/graph/graph_v14.css', 'graph/graph_v14.css'],
-    ['/graph/graph_v17.js', 'graph/graph_v17.js'],
+    ['/graph/graph_v19.js', 'graph/graph_v19.js'],
     ['/graph/g6-5.1.1.min.js', 'graph/g6-5.1.1.min.js'],
   ]);
   const server = http.createServer((req, res) => {
@@ -163,6 +163,7 @@ async function main() {
     const response = await command('Runtime.evaluate', {expression, awaitPromise: true, returnByValue: true});
     if (response.exceptionDetails) throw new Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text);
     console.log(response.result.value);
+    await delay(1500);
     const coordinates = await command('Runtime.evaluate', {returnByValue: true,
       expression: `(() => {const positions = Object.fromEntries(['p','r','l'].map(id => [id, testGraph.getElementPosition(id)])); const view = Object.fromEntries(Object.entries(positions).map(([id, pos]) => [id, testGraph.getViewportByCanvas(pos)])); const p = view.p;
         const r = document.querySelector('[data-graph-canvas]').getBoundingClientRect();
@@ -186,7 +187,8 @@ async function main() {
     const donutRadius = 27 * coordinates.result.value.zoom * 0.76;
     for (const [index, expected, value] of [[0, 'Referência', 'Pessoa fictícia'], [1, 'Código', 'COD-001'], [2, 'Revisão', '3']]) {
       const angle = (index + 0.5) * 2 * Math.PI / 3;
-      await click(x + Math.sin(angle) * donutRadius, y - Math.cos(angle) * donutRadius);
+      const currentPoint = (await command('Runtime.evaluate', {expression: `(() => {const pos=testGraph.getViewportByCanvas(testGraph.getElementPosition('p')); const rect=document.querySelector('[data-graph-canvas]').getBoundingClientRect(); return {x:rect.x+pos[0],y:rect.y+pos[1],zoom:testGraph.getZoom()}})()`, returnByValue:true})).result.value;
+      await click(currentPoint.x + Math.sin(angle) * 27 * currentPoint.zoom * 0.76, currentPoint.y - Math.cos(angle) * 27 * currentPoint.zoom * 0.76);
       const popup = await command('Runtime.evaluate', {expression: `(() => {const p = document.querySelector('[data-graph-popup]'); return {hidden:p.hidden, title:p.querySelector('[data-popup-title]').textContent, value:p.querySelector('[data-popup-value]').textContent, events:window.testEventLog.slice(-2)}})()`, returnByValue: true});
       assert.deepEqual([popup.result.value.hidden, popup.result.value.title, popup.result.value.value], [false, expected, value], `donut slice ${index}: ${JSON.stringify(popup.result.value)}`);
     }
@@ -196,18 +198,22 @@ async function main() {
     await command('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, ...selectedPoint});
     for (let step = 1; step <= 10; step++) {
       await command('Input.dispatchMouseEvent', {type: 'mouseMoved', button: 'left', buttons: 1, x: selectedPoint.x + dragDirection * step * 12, y: selectedPoint.y});
+      await delay(40);
     }
     await command('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, x: selectedPoint.x + dragDirection * 120, y: selectedPoint.y});
     await delay(100);
-    const moved = await command('Runtime.evaluate', {expression: `(() => {const p = testGraph.getElementPosition('p'); return {position: p, p: testGraph.getViewportByCanvas(p), r: testGraph.getViewportByCanvas(testGraph.getElementPosition('r'))}})()`, returnByValue: true});
+    const moved = await command('Runtime.evaluate', {expression: `(() => {const p = testGraph.getElementPosition('p'); return {position: p, neighbor: testGraph.getElementPosition('r'), p: testGraph.getViewportByCanvas(p), r: testGraph.getViewportByCanvas(testGraph.getElementPosition('r'))}})()`, returnByValue: true});
     const geometry = moved.result.value;
     assert.ok(Math.abs(geometry.position[0] - coordinates.result.value.positions.p[0]) > 5, 'dragging the person did not move the node');
-    console.log('OK: arrastar o nó atualizou sua posição');
+    assert.ok(Math.hypot(geometry.neighbor[0] - coordinates.result.value.positions.r[0], geometry.neighbor[1] - coordinates.result.value.positions.r[1]) > 2, 'dragging did not move the connected node');
+    console.log('OK: arrastar o nó atualizou sua posição e a do vizinho');
+    await delay(3000);
+    const stable = (await command('Runtime.evaluate', {expression: `(() => ({p:testGraph.getViewportByCanvas(testGraph.getElementPosition('p')), r:testGraph.getViewportByCanvas(testGraph.getElementPosition('r'))}))()`, returnByValue:true})).result.value;
     const {rect} = coordinates.result.value;
     let edgeHit;
     for (const fraction of [0.5, 0.4, 0.6, 0.3, 0.7]) {
-      const px = rect.x + geometry.p[0] * (1 - fraction) + geometry.r[0] * fraction;
-      const py = rect.y + geometry.p[1] * (1 - fraction) + geometry.r[1] * fraction;
+      const px = rect.x + stable.p[0] * (1 - fraction) + stable.r[0] * fraction;
+      const py = rect.y + stable.p[1] * (1 - fraction) + stable.r[1] * fraction;
       edgeHit = await click(px, py);
       if (edgeHit.events.some(event => event.name === 'edge:click' && event.id === 'e1')) break;
     }
@@ -277,7 +283,7 @@ async function main() {
         }
         q('[data-tab="grafo"]').click();
         await wait(() => q('[data-graph-status]')?.textContent.includes('4 nó(s)'), 'final graph did not render');
-        return 'OK: FastAPI + Relate isolado + dashboard v17 + navegação Graph/tabela';
+        return 'OK: FastAPI + Relate isolado + dashboard v19 + navegação Graph/tabela';
       })()`;
       const appResult = await command('Runtime.evaluate', {expression: appTest, awaitPromise: true, returnByValue: true});
       if (appResult.exceptionDetails) throw new Error(appResult.exceptionDetails.exception?.description || appResult.exceptionDetails.text);

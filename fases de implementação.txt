@@ -1,0 +1,207 @@
+PLANO DE IMPLEMENTAÇÃO — RELIFE
+
+1. OBJETIVO E MODO DE EXECUÇÃO
+
+Este arquivo reúne as fases da demo online RELIFE. A intenção é iniciar um único chat coordenador, definir nele uma meta para implementar toda a lista e deixar o trabalho avançar automaticamente, uma fase por vez, até a conclusão ou um bloqueio real. O usuário não precisa criar manualmente um chat para cada etapa.
+
+Regra desejada de isolamento: o coordenador deve criar automaticamente um chat de execução separado para cada fase, com apenas aquela fase como tarefa de implementação. O coordenador envia as instruções comuns e o escopo da fase, aguarda, analisa os resultados, confere evidências e só depois inicia a próxima. Cada chat recebe contexto novo; todos trabalham sequencialmente no mesmo diretório do projeto, preservando as alterações anteriores. O coordenador pode solicitar ao mesmo chat da fase correções necessárias para concluí-la. A criação de chats, sua continuidade e eventual comunicação dependem das ferramentas e permissões disponíveis no momento; uma meta por si só não garante esses recursos.
+
+Se a criação automática de chats isolados não estiver disponível, falhar ou não puder ser retomada com segurança, o coordenador deve registrar a situação e solicitar orientação. Não substituir silenciosamente o requisito de um chat por fase por execução de todas as fases em um único chat. Não disparar várias fases simultaneamente. Não afirmar autonomia ilimitada: encerramento do aplicativo, suspensão do computador, desconexão, limites de uso, permissões e falhas podem interromper o processo. Não marcar a meta como concluída enquanto houver requisito obrigatório pendente.
+
+O plano é uma referência para futura execução. Sua criação não inicia a implementação, não cria a meta, não instala programas e não autoriza operações destrutivas. A execução futura dependerá de uma instrução explícita do usuário para implementar este plano. A autorização futura não substitui confirmação específica exigida para ações destrutivas ou de risco não autorizado.
+
+2. ESCOPO E DECISÕES VIGENTES
+
+- Aplicação demonstrativa online, acessível por URL, formulário público e sem autenticação ou filtro de acesso. Visitantes podem cadastrar e alterar dados de demonstração.
+- Usar apenas dados fictícios na demonstração e sinalizar que o ambiente é público; cadastros, edições e anexos são acessíveis aos visitantes conforme as funcionalidades implementadas. Não alegar que dados reais estão protegidos por controle de acesso inexistente.
+- Backend e Relate by Neo4j no mesmo servidor; o navegador acessa os dados estruturados pelo backend, não pelo banco diretamente.
+- Relate é a fonte de verdade dos dados operacionais estruturados. Graph e Tabular data são visualizações dos mesmos dados, sem banco ou armazenamento operacional paralelo. SQLite fora desta etapa.
+- Arquivos originais em pasta central configurável, por exemplo data/, fora da exposição estática; metadados e vínculos no grafo. Nomes gerados pelo servidor, como MARAX-001_1.jpg e MARAX-001_2.jpg, com sequência por pessoa e sem sobrescrita.
+- Frontend atual em HTML, CSS e JavaScript. Stack candidata: Python, FastAPI, Uvicorn, Pydantic, pacote relate-db, upload multipart, Cytoscape.js e Google Maps JavaScript API. Confirmar versões e compatibilidade; a escolha de implementação não garante que a instalação ou a publicação sejam viáveis.
+- A versão observada ao redigir era index_v6.html, com app_v5.js e styles_v2.css. Antes de qualquer alteração futura, descobrir novamente a versão numérica mais alta; ela pode ter mudado.
+- O pedido posterior da demo online e pública prevalece sobre trechos antigos do CONCEITO_RELIFE.TXT que pressupõem somente rede local, operação offline ou acesso autenticado. As demais regras pertinentes do conceito permanecem referência.
+- Fora da entrega: modelo de IA, transcrição, OCR, reconhecimento facial, sincronização offline, gestão clínica, fusão automática e exclusão definitiva de cadastros. Gravação de áudio no navegador e múltiplas pessoas por envio também ficam para evolução; permitir anexar tipos adequados de fotos, áudios, vídeos e documentos conforme os limites testados.
+
+3. REGRAS COMUNS, PASSAGEM ENTRE FASES E PERSISTÊNCIA DO ESTADO
+
+Antes de cada fase, ler AGENTS.md, CONCEITO_RELIFE.TXT, este plano e o resultado verificado da etapa anterior. Examinar o código e o estado real do Git; todos os arquivos podem estar sem rastreamento, o que não autoriza apagar, sobrescrever ou considerar alterações descartáveis. Identificar eventuais instruções adicionais do projeto.
+
+Respeitar integralmente o versionamento do frontend: antes de mudanças verificar numericamente a versão mais recente, nunca editar o histórico anterior, copiar apenas os arquivos necessários quando a alteração for estrutural e registrar a origem e a mudança no histórico exigido pelo AGENTS.md. Preservar o style guide e os demais comportamentos fora do alvo. Não criar documentação, planos ou relatórios adicionais para registrar progresso.
+
+Cada fase tem uma única sessão executora. Ao terminá-la, essa sessão apresenta ao coordenador: status, arquivos efetivamente alterados, versões, contratos, testes com resultados, limitações e bloqueios. O coordenador deve examinar as evidências, verificar o estado do projeto e solicitar correções ao mesmo chat quando necessário. Uma declaração de sucesso não substitui testes. Não avançar se uma dependência estiver incompleta. Em caso de falha externa ou falta de acesso, registrar o bloqueio; somente executar trabalho independente que respeite a ordem e não antecipe uma fase dependente. No presente plano, manter estritamente a ordem 1 a 12.
+
+Para permitir retomada, o coordenador pode atualizar SOMENTE a seção 4 deste próprio arquivo com status, data, identificador do chat, evidências objetivas, arquivos e próximo passo. Não modificar os requisitos ou inventar evidências ao atualizar o estado. Antes de retomar, comparar esse registro com o projeto e os resultados disponíveis. Se não houver evidência suficiente de conclusão, revalidar. Não armazenar segredos, dados pessoais ou caminhos com credenciais no plano.
+
+Status permitidos: PENDENTE, EM ANDAMENTO, CONCLUÍDA ou BLOQUEADA. CONCLUÍDA exige os critérios da fase cumpridos. Execução parcial por falta de credencial não é conclusão. Uma interrupção durante uma fase não autoriza iniciar outra sessão concorrente para a mesma fase sem antes confirmar o estado da anterior.
+
+Não fazer commit ou push, salvo autorização aplicável e explícita do usuário ou do AGENTS.md. Não publicar, modificar serviços externos, remover arquivos, volumes, containers ou dados existentes sem autorização adequada ao impacto. Nunca usar nem recomendar docker compose com --remove-orphans em VPS; não usar --force-recreate indiscriminadamente. Segredos fora do Git e de saídas públicas. Não utilizar dados reais nos testes ou na demo pública.
+
+4. CONTROLE DE EXECUÇÃO
+
+Estado inicial: plano preparado; nenhuma fase iniciada.
+
+Fase 01 — PENDENTE
+Fase 02 — PENDENTE
+Fase 03 — PENDENTE
+Fase 04 — PENDENTE
+Fase 05 — PENDENTE
+Fase 06 — PENDENTE
+Fase 07 — PENDENTE
+Fase 08 — PENDENTE
+Fase 09 — PENDENTE
+Fase 10 — PENDENTE
+Fase 11 — PENDENTE
+Fase 12 — PENDENTE
+
+5. FASES DE IMPLEMENTAÇÃO
+
+FASE 01 — MANIFESTOS E STACK
+Dependência: nenhuma. Objetivo: definir dependências mínimas reproduzíveis.
+
+1. Examinar o projeto e os ambientes de desenvolvimento e destino, na medida em que forem conhecidos. Escolher versão de Python compatível com todos os pacotes.
+2. Criar requirements.txt na raiz para FastAPI, Uvicorn, Pydantic, configurações por ambiente, python-multipart e relate-db; fixar versões após validação de compatibilidade e instalação. Incluir outras bibliotecas apenas se necessárias.
+3. Criar requirements-dev.txt para testes com pytest e httpx, ou justificar tecnicamente uma alternativa mínima.
+4. Identificar em comentários do manifesto as dependências externas ao pip: Python, Cytoscape.js e Google Maps JavaScript API. requirements.txt não instala automaticamente navegador, serviços externos nem biblioteca JavaScript.
+5. Definir para Cytoscape uma distribuição versionada adequada, respeitando licença. Definir Google Maps como integração no navegador, configurada posteriormente; não inventar chave ou habilitar serviços extras.
+6. Registrar na conversa as escolhas e as limitações de plataforma e versão.
+
+Conclusão: manifestos válidos, nomes e versões verificados, dependências Python diferenciadas de componentes externos e ambiente indicado. Não implementar backend ou interface nesta fase.
+
+FASE 02 — INSTALAÇÃO E BACKEND BÁSICO
+Dependência: fase 01 concluída. Objetivo: instalar a stack e comprovar persistência.
+
+1. Criar ambiente virtual isolado, instalar os manifestos e verificar conflitos e compatibilidade. Não instalar ou alterar globalmente o sistema sem necessidade e autorização aplicável.
+2. Criar estrutura mínima FastAPI, com configuração por ambiente e exemplo sem segredos. Configurar inicialização e encerramento controlados do Relate em disco, com durabilidade explicitamente verificada.
+3. Respeitar a afinidade da conexão Relate à thread que a abriu: utilizar proprietário dedicado e acesso serializado adequado à versão testada. Um processo proprietário de escrita; não presumir suporte a múltiplos workers de escrita.
+4. Implementar saúde da aplicação e prontidão do armazenamento, sem vazar caminhos ou segredos. Falha de conexão não pode criar silenciosamente um banco alternativo.
+5. Servir explicitamente a versão atual do painel em /; preparar o roteamento exato /import para a fase 06. Expor somente recursos estáticos necessários, nunca toda a raiz ou data/.
+6. Em armazenamento de teste isolado, gravar, reiniciar o processo e consultar o dado; não usar uma base existente para experiências destrutivas.
+
+Conclusão: ambiente instalado, servidor inicia e encerra, painel permanece acessível e persistência após reinício comprovada; falhas são visíveis.
+
+FASE 03 — MODELO, IDENTIFICADORES E CONTRATOS
+Dependência: fase 02 concluída. Objetivo: contratos compartilhados entre backend, interface e visualizações.
+
+1. Definir modelos validados de Pessoa, Registro de acontecimento, Local, Operador, Envio e Anexo, com Pessoa ← Registro → Local e fonte/proveniência quando disponível.
+2. Separar ID técnico imutável, código legível e referência de apresentação. O código de pessoa permanece estável. Formato de apresentação: OPERADOR-NÚMERO | NOME OU DESCRIÇÃO | IDADE OU FAIXA.
+3. Operador sem login: atribuir código de cinco letras pelo servidor, verificar disponibilidade e identificá-lo como informação declarada, não identidade autenticada. Reutilização por identificador explícito, não pela igualdade de nome. A sequência identifica cadastros iniciais por operador e não deve ser reutilizada.
+4. No cadastro concluído exigir idade informada ou faixa estimada; validar limites coerentes e não inventar idade. Nome inicial conhecido sem prefixo; pessoa sem nome com NI_ e poucas características úteis; identificação posterior I_ no mesmo cadastro, preservando código, histórico, fonte e momento.
+5. Manter horários de acontecimento e recebimento separados. Não inferir local atual nem identidade apenas pelo recebimento mais recente.
+6. Definir contrato de submissão multipart com campo payload JSON validado e anexos opcionais; a primeira entrega admite uma pessoa e um registro inicial por envio. Relatos sobre pessoa existente são registros separados. Esta é uma simplificação da demo, não alteração do conceito de que um envio futuro pode envolver mais pessoas.
+7. Especificar chave de idempotência, tratamento de reenvio com conteúdo diferente, erros, formato dos identificadores e controle de revisão para edição concorrente. Testar as regras de domínio.
+
+Conclusão: contratos e modelos implementados e testados; casos conhecido, NI_ e I_ coerentes; decisões ainda não estabelecidas são tratadas explicitamente, sem alegar que dados inexistentes foram mapeados.
+
+FASE 04 — PERSISTÊNCIA E API ESTRUTURADA
+Dependência: fase 03 concluída. Objetivo: cadastrar, consultar e atualizar dados no Relate.
+
+1. Implementar repositório, transações e consultas parametrizadas. Aplicar apenas restrições e índices suportados e testados pela versão instalada.
+2. Atribuir operadores, sequências e códigos no servidor, garantindo exclusividade sob concorrência, sem reaproveitar códigos.
+3. Criar pessoa, acontecimento inicial e local/contexto; permitir acrescentar acontecimentos, corrigir dados e identificar posteriormente preservando fontes e histórico.
+4. Implementar chave idempotente para criação: mesma chave e mesmo conteúdo retornam o resultado apropriado; mesma chave com conteúdo diferente gera conflito claro. Tratar transação e erro sem duplicidade.
+5. Implementar controle de revisão para impedir sobrescrita silenciosa em edições concorrentes.
+6. Contratos sugeridos, ajustáveis se necessário e documentados na resposta da fase: POST /api/operators; GET /api/locations; POST /api/submissions; GET /api/people; GET /api/people/{id}; PATCH /api/people/{id}; POST /api/people/{id}/records. Não substituir o contrato multipart por outro incompatível com a fase 03.
+7. Nesta fase validar submissões sem anexos; arquivos serão implementados na fase 05. Falhas não devem ser reportadas como sucesso.
+
+Conclusão: dados sobrevivem ao reinício; envios repetidos não duplicam, códigos simultâneos são únicos, homônimos permanecem separados, NI_ evolui para I_ no mesmo cadastro e histórico persiste.
+
+FASE 05 — ANEXOS E RECUPERAÇÃO
+Dependência: fase 04 concluída. Objetivo: preservar uploads e vínculos de modo recuperável.
+
+1. Definir formatos suportados, quantidades e limites práticos de tamanho; validar no servidor extensão, conteúdo e tipo informado, sem confiar no nome do cliente. Tratar anexos como conteúdo inerte.
+2. Receber por streaming com limites; usar área temporária controlada dentro do armazenamento central, não diretamente exposta. Preservar originais sem afirmar conversão ou recompressão ao renomear.
+3. Alocar nomes MARAX-001_1.jpg, MARAX-001_2.jpg etc., com código da pessoa, extensão verificada, sequência única por pessoa, criação sem sobrescrita e tratamento de concorrência.
+4. Armazenar no Relate ID, nome original seguro para apresentação, nome interno, tipo, tamanho, checksum, estado e vínculos com pessoa e acontecimento. Servir pelo ID do anexo, sem aceitar caminhos arbitrários.
+5. Não supor uma transação atômica entre disco e grafo. Definir estados de preparação, conclusão e falha no grafo; implementar protocolo recuperável e idempotente para quedas entre gravação, renomeação e commit. Reconciliar pendências após reinício, preservando dados e sem apagar material cuja propriedade seja incerta.
+6. Garantir que um reenvio do mesmo envio não duplique arquivos nem registro; garantir que o sucesso só seja confirmado depois da finalização verificável.
+
+Conclusão: nomes, vínculos e reenvios corretos; testes isolados de falhas no disco, banco e reinício comprovam recuperação ou falha explícita sem falso sucesso.
+
+FASE 06 — PÁGINA RESPONSIVA /import
+Dependência: fase 05 concluída. Objetivo: criar interface de captura compatível com os contratos.
+
+1. Criar a página e seus recursos em pasta própria e disponibilizar GET /import, inclusive acesso direto. Preservar identidade visual existente.
+2. Priorizar celular e tablet, com uso também em desktop; organizar grupos curtos de propósito do relato, pessoa, acontecimento/local, arquivos, revisão e envio. Usar subitens condicionais apenas quando necessários.
+3. Permitir nome conhecido ou descrição, idade informada ou faixa estimada, identificação simples de operador sem login, informações de local, contexto, fonte e horário quando disponíveis.
+4. Mostrar prévia de referência enquanto preenche; esclarecer que o número definitivo é atribuído pelo servidor. A prévia não cria cadastro a cada tecla; salvar ocorre na submissão.
+5. Permitir selecionar, visualizar quando adequado e retirar fotos e outros arquivos antes do envio. Não apresentar sucesso fictício.
+6. Adicionar validações e mensagens acessíveis, navegação por teclado e toque, estados de carregamento e erro e preservação do preenchimento em falha. Identificar ambiente público de demonstração.
+7. Verificar em larguras representativas de celular, tablet e desktop; sem rolagem horizontal indevida.
+
+Conclusão: interface responsiva acessível, campos e prévia coerentes com os contratos, pronta para integração; não alegar gravação ainda se não estiver integrada.
+
+FASE 07 — FIELD DATA E SUBMISSÃO INTEGRADA
+Dependência: fase 06 concluída. Objetivo: ligar painel, formulário e backend.
+
+1. Redescobrir a versão atual e aplicar o versionamento obrigatório. Alterar somente a ação do botão Field data do sidebar; preservar demais itens e impedir que o antigo aviso de função não implementada seja exibido para esse botão.
+2. Abrir a rota exata /import em nova aba como resultado do clique; manter a aba original utilizável e permitir acesso direto.
+3. Integrar o formulário ao contrato multipart, enviar payload e anexos, gerar uma chave por envio lógico e mantê-la em tentativas de resultado desconhecido. Novo cadastro usa nova chave.
+4. Tratar validações, falhas de rede e upload e duplo clique. Manter dados preenchidos e permitir tentativa segura; nunca confirmar sucesso antes da finalização do backend.
+5. Exibir código definitivo, referência e resumo retornados pelo servidor e oferecer comando explícito para iniciar outro cadastro.
+
+Conclusão: o alvo abre /import em nova aba; envio real cria pessoa, acontecimento e anexos consultáveis; repetição não duplica; demais controles continuam funcionando.
+
+FASE 08 — TABULAR DATA E EDIÇÃO
+Dependência: fase 07 concluída. Objetivo: consultar e editar os registros públicos reais.
+
+1. Substituir somente o conteúdo demonstrativo de Tabular data; consultar o backend e exibir código, nome ou descrição, idade/faixa, situação e local com contexto.
+2. Implementar paginação e filtros básicos no servidor, detalhes, histórico e anexos. Atualizar após gravação e ao retornar foco para visualizar cadastros feitos em outra aba.
+3. Permitir correção dos campos previstos e inclusão de acontecimentos; identificação posterior deve atualizar a mesma pessoa com histórico. Informar conflito de revisão e não sobrescrever alteração concorrente silenciosamente.
+4. Não adicionar login, exclusão definitiva, banco de tabela ou persistência operacional em localStorage. Não exibir última localização como certeza quando faltar contexto temporal.
+
+Conclusão: cadastro do formulário aparece na tabela; edição e histórico persistem após atualizar; anexos continuam vinculados e conflito concorrente é tratado.
+
+FASE 09 — GRAPH
+Dependência: fase 08 concluída. Objetivo: visualizar relações do mesmo grafo.
+
+1. Integrar Cytoscape.js versionado e disponibilizar projeção visual pelo backend, usando os mesmos identificadores e regras de consulta.
+2. Representar Pessoa, Registro e Local e suas relações; limitar nós e relações com aviso de truncamento. Permitir seleção e detalhes.
+3. Tratar carregamento, ausência de dados e falha; reconsultar ao entrar ou atualizar a aba e liberar instâncias ao sair.
+4. Não criar persistência separada nem edição livre que ignore regras do backend; não implementar correspondência automática.
+
+Conclusão: pessoa cadastrada aparece em Graph e Tabular data com mesmos IDs; alteração refletida após consulta; navegação repetida não acumula instâncias.
+
+FASE 10 — GOOGLE MAPS E LOCAIS
+Dependência: fase 09 concluída; integração real exige credencial e configuração válidas.
+
+1. Integrar Maps JavaScript API sob demanda, com chave configurada por ambiente e restrita por domínio e API. A chave de navegador não é segredo como credencial de servidor; não incorporar chaves privadas no código.
+2. Não ativar Places, Routes, Geocoding ou outros serviços sem necessidade concreta e autorização aplicável; considerar custos e quotas. Não inventar chave nem domínio.
+3. Permitir local por texto e ponto no mapa opcional. Usar localização do dispositivo somente após ação e permissão; não confundir localização do operador com a pessoa.
+4. Salvar coordenadas e contexto no Relate via backend; mostrar marcadores da aba Local map ligados aos mesmos registros, com origem e horário disponíveis.
+5. Falta de chave, rejeição de geolocalização ou falha do mapa não deve impedir o cadastro textual. Para concluir esta fase, demonstrar carregamento e persistência reais com credencial válida; sem ela, marcar BLOQUEADA ou parcialmente implementada, sem declarar sucesso.
+
+Conclusão: mapa funcional com chave válida, coordenadas persistem, contexto está correto e demais fluxos continuam utilizáveis quando o mapa falha.
+
+FASE 11 — VALIDAÇÃO INTEGRADA
+Dependência: fase 10 concluída. Objetivo: verificar o fluxo completo e recuperação.
+
+Usar armazenamento e dados fictícios isolados; não apagar dados existentes. Testar: cadastro conhecido e NI_ com faixa; evolução para I_; homônimos; cadastros simultâneos; mesmo envio repetido e chave igual com conteúdo diferente; anexos múltiplos e sua sequência; arquivos inválidos e limites; falha de banco e disco; interrupção durante finalização; reinício e reconciliação; edição concorrente; acontecimentos fora de ordem; consistência entre import, tabela, grafo e mapa; tamanhos de tela; versões históricas preservadas.
+
+Verificar também que conteúdo enviado não executa como HTML/script, caminhos não escapam da área permitida, consultas usam parâmetros e banco, segredos e raiz do projeto não são expostos como recursos estáticos. Corrigir falhas confirmadas dentro do escopo, com testes pertinentes e sem criar redundâncias.
+
+Conclusão: resultados reproduzíveis com evidências, sem falhas críticas abertas nos fluxos obrigatórios; limitações remanescentes registradas objetivamente.
+
+FASE 12 — PUBLICAÇÃO E RECUPERAÇÃO
+Dependência: fase 11 concluída; exige servidor, domínio e acessos autorizados. Objetivo: disponibilizar a demo por URL com dados duráveis.
+
+1. Preparar implantação reproduzível, versões compatíveis, backend e Relate no mesmo servidor e um único processo proprietário de escrita. Persistir grafo e anexos fora da camada descartável do aplicativo.
+2. Configurar HTTPS, roteamento de /, /import e /api/, portas necessárias, limites de upload/recursos e variáveis sem segredos no Git; sem acrescentar login. Isolar a demo e usar apenas dados fictícios.
+3. Preparar backup consistente do grafo e anexos, com procedimento de restauração conjunta; testar restauração em ambiente isolado sem substituir dados existentes.
+4. Realizar publicação somente com destino e acessos autorizados, preservando outros serviços e dados. Respeitar proibição de --remove-orphans e demais regras do AGENTS.md.
+5. Testar URL em celular e desktop: nova aba, cadastro, edição, anexos, grafo, tabela e mapa. Reiniciar a aplicação e verificar persistência; relatar URL e evidências.
+
+Conclusão: URL pública HTTPS validada, fluxos reais funcionando, persistência após reinício e restauração comprovadas. Sem acesso, domínio ou credenciais, marcar BLOQUEADA e relatar o necessário; preparação local não equivale à publicação.
+
+6. CONDIÇÃO FINAL DA META
+
+Concluir apenas quando todas as fases estiverem CONCLUÍDAS com evidências e a publicação estiver efetivamente validada. Se surgir impedimento que exija decisão, credencial, acesso ou autorização específica, explicar o que foi feito, qual condição bloqueia e o que falta; não alegar conclusão e não contornar restrições. Ao retomar, verificar este controle e o projeto antes de continuar. Apresentar na conversa um resumo final com fases, testes, arquivos, URL quando existente e pendências.
+
+7. REFERÊNCIAS PARA VERIFICAÇÃO FUTURA
+
+- Meta no Codex: https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex
+- Seleção de modelos: https://developers.openai.com/api/docs/guides/model-selection
+- Relate para Python e conexão por thread: https://relatedb.ai/docs/guides/embed/python/
+- Persistência e durabilidade do Relate: https://relatedb.ai/docs/guides/operate/durability-modes/
+- Formulários e arquivos no FastAPI: https://fastapi.tiangolo.com/tutorial/request-forms-and-files/
+- Google Maps JavaScript API: https://developers.google.com/maps/documentation/javascript/get-api-key
+- Cytoscape.js: https://js.cytoscape.org/

@@ -29,6 +29,17 @@ ASSETS = {
     "/maps/maps_v2.js": "maps/maps_v2.js",
     "/maps/maps_v3.js": "maps/maps_v3.js",
     "/maps/view.js": "maps/view.js",
+    "/maps/demo_v18.js": "maps/demo_v18.js",
+    "/maps/demo_v18.css": "maps/demo_v18.css",
+    "/maps/satelite_demo_v18.jpg": "maps/satelite_demo_v18.jpg",
+    "/maps/demo_v20.js": "maps/demo_v20.js",
+    "/maps/demo_v20.css": "maps/demo_v20.css",
+    "/maps/satelite_demo_v20.jpg": "maps/satelite_demo_v20.jpg",
+    "/maps/satelite_expandida_v20.png": "maps/satelite_expandida_v20.png",
+    "/maps/mapa_expandido_v20.png": "maps/mapa_expandido_v20.png",
+    "/maps/mapa_simples_v20.png": "maps/mapa_simples_v20.png",
+    "/maps/satelite_vertical_v20.png": "maps/satelite_vertical_v20.png",
+    "/maps/mapa_vertical_v20.png": "maps/mapa_vertical_v20.png",
     "/maps/picker.js": "maps/picker.js",
     "/maps/picker_v2.js": "maps/picker_v2.js",
     "/maps/maps.css": "maps/maps.css",
@@ -39,6 +50,7 @@ ASSETS = {
     "/graph/graph_v15.js": "graph/graph_v15.js",
     "/graph/graph_v16.js": "graph/graph_v16.js",
     "/graph/graph_v17.js": "graph/graph_v17.js",
+    "/graph/graph_v19.js": "graph/graph_v19.js",
     "/graph/graph_v14.css": "graph/graph_v14.css",
     "/graph/g6-5.1.1.min.js": "graph/g6-5.1.1.min.js",
     "/graph/cytoscape-3.34.3.min.js": "graph/cytoscape-3.34.3.min.js",
@@ -239,7 +251,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v17.html")
+    return FileResponse(ROOT / "index_v21.html")
 
 
 @app.get("/import", include_in_schema=False)

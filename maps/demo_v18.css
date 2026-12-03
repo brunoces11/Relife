@@ -1,0 +1,47 @@
+#app > .app-frame > .main-area > #workspace.workspace:has(> .relife-map) {
+  padding: 12px;
+  overflow: hidden;
+}
+
+.relife-map {
+  position: relative;
+  height: clamp(360px, calc(100vh - 155px), 900px);
+  overflow: hidden;
+  background: #a9b3a0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.relife-map.is-dragging { cursor: grabbing; }
+.relife-map__image {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.relife-map__controls {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 2px 8px #0004;
+}
+.relife-map__controls button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: #fff;
+  color: #414a50;
+  font-size: 25px;
+  line-height: 1;
+}
+.relife-map__controls button + button { border-top: 1px solid #e2e5e7; }
+.relife-map__controls button:hover { background: #f1f3f4; }
+.relife-map__controls button:disabled { color: #b9bec1; cursor: default; }
+.relife-map__controls button:focus-visible { outline-offset: -3px; }
+@media (max-width: 760px) {
+  .relife-map { height: clamp(360px, calc(100vh - 300px), 650px); }
+}

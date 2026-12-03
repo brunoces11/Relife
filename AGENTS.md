@@ -69,3 +69,11 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v16.html`: derivada de `index_v15.html`; usa `graph/graph_v16.js` para ocultar o controle da lista e remover o painel de detalhes do grafo.
 
 - `index_v17.html`: derivada de `index_v16.html`; usa `graph/graph_v17.js` para aplicar forças configuráveis e destacar o donut no grafo com operadores.
+
+- `index_v18.html`: derivada de `index_v17.html`; apresenta na aba Local map uma imagem fictícia de satélite com arraste e zoom simulados, preservando a implementação anterior do mapa.
+
+- `index_v19.html`: derivada de `index_v18.html`; usa `graph/graph_v19.js` para arraste com simulação de forças em tempo real.
+
+- `index_v20.html`: derivada de `index_v19.html`; ajusta as margens e os cantos do mapa simulado e usa uma vista de satélite fictícia mais ampla.
+
+- `index_v21.html`: derivada de `index_v20.html`; restaura a aba ativa e as posições de rolagem após atualizar a página.

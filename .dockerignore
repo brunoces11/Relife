@@ -5,6 +5,7 @@
 !index_v10.html
 !index_v12.html
 !index_v17.html
+!index_v21.html
 !styles_v2.css
 !styles.css
 !app.js
@@ -29,6 +30,9 @@
 !graph/*.js
 !graph/*.css
 !graph/CYTOSCAPE-LICENSE.txt
+!graph/g6-5.1.1.LICENSE
 !maps/
 !maps/*.js
 !maps/*.css
+!maps/*.jpg
+!maps/*.png
