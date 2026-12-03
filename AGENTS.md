@@ -1,6 +1,6 @@
 # Contexto do projeto
 
-O arquivo `CONCEITO_RELIFE.TXT`, na raiz do projeto, contém o contexto geral e o escopo do projeto.
+O arquivo `CONCEITO_RELIFE.TXT`, na raiz do projeto, é a referência principal para o conceito e o escopo da aplicação. Consulte-o e respeite especialmente a ontologia e as regras de código, identificação e nomenclatura das pessoas ao analisar ou implementar funcionalidades relacionadas.
 
 ## Commit e push automáticos (full push commit obrigatório)
 

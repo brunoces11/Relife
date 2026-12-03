@@ -45,7 +45,8 @@ Foi discutida a possibilidade de usar um único grafo com módulos
 e visualizações diferentes, compartilhando pessoas e locais.
 
 Posteriormente, a retirada dos suprimentos simplificou o domínio.
-A direção atual é um único grafo para pessoas, registros e locais.
+A direção atual é um único grafo com pessoas assistidas, operadores,
+ações e locais como seus quatro tipos principais de nó.
 
 2.3. Redução do escopo
 
@@ -238,50 +239,69 @@ Não será inferida permanentemente apenas pelo código do operador.
 
 7. ONTOLOGIA MÍNIMA
 
-A direção é manter um único grafo, com três entidades centrais.
+A direção é um único grafo com quatro tipos principais de nó:
 
-PESSOA
-Representa a pessoa mencionada nos registros.
+PESSOA ASSISTIDA
+Pessoa que é alvo da aplicação: procurada, encontrada, resgatada,
+ferida, acolhida, em atendimento ou falecida. Sua ficha pode reunir
+nome ou descrição, idade ou faixa estimada, características, fotos,
+identificadores e histórico.
 
-Pode possuir:
-- Nome informado.
-- Descrição.
-- Idade informada ou faixa estimada.
-- Características.
-- Fotos relacionadas.
-- Códigos e identificadores vinculados.
-- Histórico de identificação.
+OPERADOR
+Pessoa que atua na operação, como médico, enfermeiro, bombeiro ou
+voluntário. Pode realizar uma ação ou registrar uma informação.
+Quem registra e quem executa uma ação podem ser pessoas diferentes.
 
-REGISTRO
-Representa uma informação ou acontecimento sobre uma pessoa.
-
-Exemplos:
-- Relato de desaparecimento.
-- Avistamento.
-- Resgate.
-- Entrada em abrigo ou atendimento.
-- Saída.
-- Transferência.
-- Chegada ao destino.
-- Identificação posterior.
-- Correção de uma informação.
+AÇÃO
+Algo feito ou observado em relação a uma pessoa assistida, como
+avistamento, resgate, atendimento, transferência ou alta. Cada ação
+pode integrar o histórico da pessoa, com data, local e fonte quando
+conhecidos. Avistar alguém é a ação de vê-la.
 
 LOCAL
-Representa uma tenda, hospital, abrigo, escola, ponto de referência
-ou outra localização relevante.
+Tenda, hospital, abrigo, escola ou outro lugar relevante. Cada local
+terá uma referência própria para distinguir nomes parecidos.
 
-Cada local terá uma referência própria para evitar confusão
-entre nomes parecidos.
+Relações conceituais, conforme a informação disponível:
+Operador → realizou ou registrou → Ação → refere-se a → Pessoa assistida.
+Ação → ocorreu em → Local.
+Uma transferência pode ter local de saída e destino diferentes;
+o destino não comprova a chegada.
 
-Relação central:
-Pessoa ← Registro → Local.
+Operador e pessoa assistida são categorias distintas. A mesma pessoa
+pode exercer ambos os papéis, por exemplo, se um bombeiro for ferido;
+seus nós podem ser vinculados quando isso for confirmado.
 
-Operação, operador, envio, fonte e anexo fornecem contexto de apoio.
-A representação técnica desses elementos ainda será detalhada.
+Relatos, fontes, envios e anexos preservam o contexto e a origem das
+informações. Nem todo relato comprova que uma ação ocorreu, nem que
+um operador conhecido a executou. Sua representação técnica e os
+nomes definitivos das relações ainda serão detalhados.
 
-A referência do cadastro e os campos visíveis não substituem
-os dados estruturados do grafo.
+EXEMPLOS DE NÓS E RELAÇÕES
 
+[Operadora: MARAX — Maria, voluntária] → realizou → [Ação: Avistamento]
+[Ação: Avistamento] → de → [Pessoa assistida: MARAX-001]
+[Ação: Avistamento] → ocorreu em → [Local: Escola Central]
+
+[Operador: João, bombeiro] → realizou → [Ação: Resgate]
+[Ação: Resgate] → de → [Pessoa assistida: MARAX-001]
+[Ação: Resgate] → ocorreu em → [Local: Escola Central]
+
+[Operadora: Carla, enfermeira] → realizou → [Ação: Atendimento]
+[Ação: Atendimento] → para → [Pessoa assistida: MARAX-001]
+[Ação: Atendimento] → ocorreu em → [Local: Tenda B2]
+
+[Operador: Pedro, enfermeiro] → acompanhou → [Ação: Transferência]
+[Ação: Transferência] → de → [Pessoa assistida: MARAX-001]
+[Ação: Transferência] → saiu de → [Local: Tenda B2]
+[Ação: Transferência] → teve como destino → [Local: Hospital Central]
+
+[Operadora: Sofia, médica] → concedeu → [Ação: Alta]
+[Ação: Alta] → para → [Pessoa assistida: MARAX-002]
+[Ação: Alta] → ocorreu em → [Local: Hospital Central]
+
+A referência do cadastro e os campos visíveis não substituem os dados
+estruturados do grafo. Os exemplos são ilustrativos, não dados reais.
 
 8. DISTINÇÕES IMPORTANTES NO MODELO
 
@@ -290,8 +310,13 @@ Manter separados:
 - Cadastro de uma pessoa:
   A ficha à qual se associam suas informações.
 
-- Registro de acontecimento:
-  Uma informação acrescentada ao histórico.
+- Ação:
+  Algo feito ou observado em relação à pessoa assistida, que pode
+  integrar seu histórico.
+
+- Registro de informação:
+  Um relato ou atualização preservado com sua origem; pode descrever
+  uma ação, sem por si só comprovar que ela ocorreu.
 
 - Envio:
   O conjunto de dados ou arquivos recebido em uma transmissão.
@@ -414,9 +439,9 @@ OPERADOR-NÚMERO | NOME OU DESCRIÇÃO | IDADE OU FAIXA
 
 Exemplos:
 
-MARAX-001 | NI_LOIRA_OCULOS | 08A12
-MARAX-002 | ANA             | 10A
-MARAX-003 | NI_RUIVO        | 50A70
+MARAX-001 | NI_LOIRA_OCULOS_CABELO_CURTO_BLUSA_AZUL | 08A12
+MARAX-002 | ANA JÚLIA                               | 10A
+MARAX-003 | NI_RUIVO                                | 50A70
 
 OPERADOR
 - Código de cinco letras.
@@ -449,7 +474,7 @@ A política de identificação é uma regra da aplicação.
 
 CASO A — NOME CONHECIDO NO CADASTRO INICIAL
 
-MARAX-002 | ANA | 10A
+MARAX-002 | ANA JÚLIA | 10A
 
 Registrar diretamente o nome e a idade informados.
 Não criar uma etapa rotineira para contestar a autodeclaração.
@@ -459,12 +484,12 @@ A origem da informação permanece disponível no registro.
 
 CASO B — PESSOA SEM NOME IDENTIFICADO
 
-MARAX-001 | NI_LOIRA_OCULOS | 08A12
+MARAX-001 | NI_LOIRA_OCULOS_CABELO_CURTO_BLUSA_AZUL | 08A12
 
 NI_ significa que a pessoa permanece sem nome identificado.
 
-Após o prefixo, apresentar poucas características úteis.
-Essa descrição funciona como um nome provisório legível.
+Após o prefixo, apresentar características úteis em uma descrição
+provisória legível; a quantidade não é fixa.
 
 A descrição completa e as fotos ficam na ficha.
 
@@ -472,10 +497,10 @@ A descrição completa e as fotos ficam na ficha.
 CASO C — IDENTIFICAÇÃO POSTERIOR
 
 Antes:
-MARAX-001 | NI_LOIRA_OCULOS | 08A12
+MARAX-001 | NI_LOIRA_OCULOS_CABELO_CURTO_BLUSA_AZUL | 08A12
 
 Depois:
-MARAX-001 | I_ANA | 10A
+MARAX-001 | I_ANA JÚLIA | 10A
 
 I_ significa:
 "Esta pessoa entrou neste cadastro sem identificação
@@ -493,8 +518,10 @@ A mudança:
 O prefixo I_ informa uma trajetória dentro do sistema.
 Não é uma certificação documental.
 
-Uma ANA e uma I_ANA podem ser pessoas diferentes.
-Nome, prefixo e idade iguais não comprovam identidade.
+Os dois exemplos com MARAX-001 representam a mesma pessoa antes e
+depois de ser identificada como Ana Júlia. MARAX-002 representa outra
+Ana Júlia, que informou nome e idade já no cadastro inicial e foi
+cadastrada pela operadora MARAX. Nome e idade iguais não comprovam que sejam a mesma pessoa.
 
 A possível vinculação de dois cadastros deverá preservar
 os códigos e as origens de ambos.
@@ -543,7 +570,7 @@ Características úteis podem incluir:
 As características podem compor o nome provisório NI_.
 
 Exemplo:
-NI_LOIRA_OCULOS
+NI_LOIRA_OCULOS_CABELO_CURTO_BLUSA_AZUL
 
 Etnia poderá ser registrada quando informada, com sua origem.
 Não será deduzida automaticamente da fotografia.
@@ -567,7 +594,7 @@ Permitir combinar:
 - Período.
 - Fotos disponíveis.
 
-A pesquisa por nome deve encontrar tanto ANA quanto I_ANA.
+A pesquisa por nome deve encontrar tanto ANA JÚLIA quanto I_ANA JÚLIA.
 
 A pesquisa por idade deve considerar sobreposição:
 - Buscar 10 anos pode incluir a estimativa 08A12.
@@ -667,7 +694,7 @@ Não foi definido um limiar numérico automático de similaridade.
 Um cidadão ou voluntário poderá começar com anotações simples:
 
 1 — criança sem nome, faixa de 8 a 12 anos, descrição e foto.
-2 — João, 10 anos.
+2 — Ana Júlia, 10 anos.
 3 — pessoa sem nome, faixa de 50 a 70 anos.
 
 Ao retornar:
@@ -946,21 +973,21 @@ sem alegar que já está implementada.
 1. Registrar uma criança sem nome no local C3.
 2. Associar descrição, foto e faixa etária estimada.
 3. Exibir:
-   MARAX-001 | NI_LOIRA_OCULOS | 08A12
+   MARAX-001 | NI_LOIRA_OCULOS_CABELO_CURTO_BLUSA_AZUL | 08A12
 4. Receber um relato de desaparecimento.
 5. Buscar por nome, idade, características e local.
 6. Apresentar possíveis candidatos.
 7. Registrar a identificação.
 8. Atualizar o mesmo cadastro:
-   MARAX-001 | I_ANA | 10A
+   MARAX-001 | I_ANA JÚLIA | 10A
 9. Preservar o código, o histórico e os registros anteriores.
 10. Mostrar a última informação de localização.
 
-Também demonstrar uma outra pessoa:
-MARAX-002 | ANA | 10A
+Também demonstrar outra pessoa:
+MARAX-002 | ANA JÚLIA | 10A
 
 Ela informou seu nome no primeiro cadastro e continua separada
-da primeira Ana, apesar de ser homônima.
+da primeira Ana Júlia, apesar de ter o mesmo nome e a mesma idade.
 
 
 29. VALIDAÇÕES NECESSÁRIAS ANTES DA IMPLEMENTAÇÃO COMPLETA
