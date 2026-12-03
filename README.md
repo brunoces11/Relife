@@ -1,0 +1,81 @@
+# RELIFE · Conform review build
+
+This local review build extends the original RELIFE dashboard from commit `7cac26c`. Open **Conform** in the original navigation to explore an English-language disaster-response exercise. Conform uses sample records and keeps the review history in the current browser.
+
+## Start the integrated application
+
+Use Python 3.14 from the repository root. The review archive includes the built Conform assets. To rebuild them, run the commands under [Develop Conform](#develop-conform).
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+On macOS or Linux:
+
+```bash
+python -m scripts.seed_demo --database data/relife-demo.rl
+RELIFE_DATABASE_PATH="$PWD/data/relife-demo.rl" python -m uvicorn backend.main:app --port 4173
+```
+
+In PowerShell:
+
+```powershell
+python -m scripts.seed_demo --database data/relife-demo.rl
+$env:RELIFE_DATABASE_PATH = Join-Path (Get-Location) 'data/relife-demo.rl'
+python -m uvicorn backend.main:app --port 4173
+```
+
+Open [RELIFE → Conform](http://localhost:4173/#conform). For a quick offline walkthrough, serve the bundled exercise directly with `python -m http.server 4173 --directory conform/dist` and open [the standalone exercise](http://localhost:4173/#conform).
+
+## Introduction
+
+Open [How it works](http://localhost:4173/#intro) from the left menu for the suggested team roles, the workflow from report to decision, and the graph terminology. The guide is available in English and Portuguese. Its example opens RL-1055 directly in Conform.
+
+## Two-minute hackathon walkthrough
+
+The **Dashboard** includes a data assistant with suggested questions about missing-person reports, field records, registered locations, and forensic referrals. It computes answers from the local exercise records and explicitly does not use a generative AI model. The **Local map** overlays selectable report locations and record summaries on the schematic map; markers represent locations stated in reports, not confirmed current positions.
+
+| Time | Show | Say |
+| --- | --- | --- |
+| 0:00–0:20 | Conform, case RL-1042 | “A family knows who is missing. A shelter knows who arrived. Their records each hold part of the picture.” |
+| 0:20–0:45 | Evidence graph and operations map | “Relate connects the family report, a green backpack, an age range, and a recorded transfer from rescue to shelter.” |
+| 0:45–1:10 | NI-028 and the Cypher query | “Here are the two sources and their photographs. The query returns the shared evidence behind the lead, and the team can inspect each signal.” |
+| 1:10–1:35 | NI-031, then Record decision | “This case also has an apparent match, but the wristband is inconsistent. Conform blocks referral and asks the reviewer to obtain the original record.” |
+| 1:35–2:00 | Review history | “The team leaves an auditable decision and a concrete next check.” |
+
+The seeded exercise has 20 missing-person reports, 24 field records (including 3 forensic records), 8 georeferenced sites and 3 transfer routes. The original **Tabular data** and **Graph** views read the seeded local database. The **Conform** exercise uses the same scenario data and a separate in-browser graph. The seed can be run again against the demo database without duplicating submissions.
+
+- **RL-1046** shows how a shared scarf can lead to two records, one blocked by a conflicting intake time.
+- **RL-1048** shows evidence connecting a rescue post to a second shelter.
+- **RL-1049** shows a transfer-destination conflict, and **RL-1052** shows the forensic pathway.
+- **RL-1045** and **RL-1056** show cases without leads. RL-1056 retains an uncorroborated clue about a helmet.
+- **RL-1054** has two plausible leads. A distinctive sleeve repair gives one more support than the shared raincoat alone.
+- **RL-1055** contrasts a stronger lead supported by the evacuation manifest with a blocked lead whose equipment serial number differs.
+- **RL-1057** shows why a field sighting and a forensic referral need review through different channels.
+
+## Developer handoff
+
+- `index_v23.html` and `app_v23.js` connect the guide and exercise to the existing dashboard. The original logo, tagline, dashboard, graph, import page, and tabular views remain in place.
+- The dashboard assistant and interactive local map read `/api/map-records`; assistant answers are deterministic counts from the exercise data, and map markers are reported locations rather than live tracking.
+- `conform/src/engine.js` builds the graph and queries shared signals through Relate by Neo4j 1.5.0, embedded as WebAssembly. `conform/src/demo-data.json` supplies the same exercise records to the browser and local database seeder.
+- The Conform exercise uses AntV G6 to display relationships and Leaflet to draw a search-area polygon, markers, and a transfer route. Geographic coordinates use WGS 84. The basemap and operational points are schematic exercise data.
+- The deterministic triage rules rank and explain leads, flag contradictions, and suggest what to verify next. Review events are written as `REVIEWED` relations in Relate and reconstructed from browser storage when the page reloads.
+- The exercise contains synthetic records and two synthetic images of a personal item. The forensic track keeps post-mortem imagery out of the demonstration and models referral to specialists. Formal identification belongs to the responsible authority. Field deployment would require protected records, institutional audit, and validation on authorized exercises.
+
+### Develop Conform
+
+```bash
+cd conform
+npm ci
+npm run build
+npm test
+```
+
+Use Node.js 22 or later. Rebuild before restarting the integrated application if the output folder was absent at startup.
+
+### Method references
+
+- [Relate in the browser](https://relatedb.ai/docs/guides/embed/browser/)
+- [AntV G6 examples](https://g6.antv.antgroup.com/en/examples/)
+- [Leaflet](https://leafletjs.com/reference.html)
+- [Disaster victim identification and reconciliation](https://www.interpol.int/How-we-work/Forensics/Disaster-Victim-Identification-DVI)

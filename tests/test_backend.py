@@ -47,12 +47,17 @@ def test_routes_and_static_allowlist(configured):
     with TestClient(app) as client:
         assert client.get("/health").json() == {"status": "ok"}
         assert client.get("/ready").json() == {"status": "ready"}
-        assert 'src="./app_v10.js"' in client.get("/").text
+        assert 'src="./app_v23.js?revision=' in client.get("/").text
+        assert "<span>RELIFE<small>connect to find</small></span>" in client.get("/app_v23.js").text
+        assert "/conform-demo/?" in client.get("/app_v23.js").text
+        assert "How it works" in client.get("/app_v23.js").text
+        assert "RL-1055" in client.get("/relife-intro.js").text
+        assert client.get("/relife-intro.css").status_code == 200
         assert 'Cadastro de demonstração' in client.get("/import").text
         for path in ("/styles_v2.css", "/app_v5.js", "/app_v7.js", "/target-mode/target-mode.css",
                      "/target-mode/target-mode.js", "/style-guide/", "/styles.css", "/app.js",
                      "/import-assets/styles.css", "/import-assets/app.js", "/import-assets/app_v1.js",
-                     "/app_v8.js", "/tabular/tabular.js", "/tabular/tabular.css"):
+                     "/app_v8.js", "/tabular/tabular.js", "/tabular/tabular.css", "/assistant.css"):
             assert client.get(path).status_code == 200
         for path in ("/AGENTS.md", "/.env", "/data/graph.rl", "/import-page/index.html",
                      "/backend/config.py", "/index_v5.html", "/target-mode/../AGENTS.md"):

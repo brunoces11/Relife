@@ -8,6 +8,7 @@ import anyio
 from fastapi import FastAPI, HTTPException, Query, Request
 from typing import Literal
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from backend.config import Settings
@@ -20,11 +21,16 @@ from backend.storage import Storage
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
     "/styles_v2.css": "styles_v2.css",
+    "/assistant.css": "assistant.css",
     "/app_v5.js": "app_v5.js",
     "/app_v7.js": "app_v7.js",
     "/app_v8.js": "app_v8.js",
     "/app_v9.js": "app_v9.js",
     "/app_v10.js": "app_v10.js",
+    "/app_v22.js": "app_v22.js",
+    "/app_v23.js": "app_v23.js",
+    "/relife-intro.js": "relife-intro.js",
+    "/relife-intro.css": "relife-intro.css",
     "/maps/maps.js": "maps/maps.js",
     "/maps/maps_v2.js": "maps/maps_v2.js",
     "/maps/maps_v3.js": "maps/maps_v3.js",
@@ -251,7 +257,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v21.html")
+    return FileResponse(ROOT / "index_v23.html")
 
 
 @app.get("/import", include_in_schema=False)
@@ -267,3 +273,8 @@ def asset_endpoint(file: str):
 
 for route, file in ASSETS.items():
     app.add_api_route(route, asset_endpoint(file), methods=["GET"], include_in_schema=False)
+
+
+conform_dist = ROOT / "conform" / "dist"
+if (conform_dist / "index.html").is_file():
+    app.mount("/conform-demo", StaticFiles(directory=conform_dist, html=True), name="conform-demo")

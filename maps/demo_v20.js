@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  let cleanup;
+  let cleanup, requestController;
   const preferencesKey = 'relife.map.demo.v20.preferences';
   const preferences = {view: 'satellite', opacity: {satellite: 100, map: 100}};
   try {
@@ -20,13 +20,18 @@
   function unmount() {
     cleanup?.();
     cleanup = null;
+    requestController?.abort();
+    requestController = null;
   }
 
   function mount(container) {
     unmount();
-    container.innerHTML = `<section class="relife-map" aria-label="Simulated satellite map" tabindex="0">
+    container.innerHTML = `<section class="relife-map" aria-label="Mapa esquemático de locais informados em relatos" tabindex="0">
       <img class="relife-map__image" data-layer="satellite" src="./maps/satelite_vertical_v20.png" alt="" draggable="false">
       <img class="relife-map__image" data-layer="map" src="./maps/mapa_vertical_v20.png" alt="" draggable="false" hidden>
+      <div class="relife-map__markers" data-map-markers aria-label="Locais registrados"></div>
+      <div class="relife-map__notice"><strong>Mapa de relatos</strong><span>Os pontos mostram locais informados nos registros, não a posição atual confirmada das pessoas.</span><small data-map-status role="status">Carregando registros…</small><button type="button" class="relife-map__open" data-map-open>Explorar locais</button><button type="button" class="relife-map__retry" data-map-retry hidden>Tentar novamente</button></div>
+      <aside class="relife-map__detail" aria-label="Detalhes dos locais" hidden><div class="relife-map__detail-heading"><div><h2 data-map-title>Locais registrados</h2><p data-map-summary>Carregando dados locais…</p></div><button type="button" data-map-clear aria-label="Fechar detalhes" hidden>×</button></div><div class="relife-map__detail-list" data-map-list></div><button type="button" class="relife-map__browse" data-map-browse hidden>Ver lista de locais</button></aside>
       <div class="relife-map__toolbar">
         <div class="relife-map__controls relife-map__views" role="group" aria-label="Map view">
           <button type="button" data-view="satellite" aria-label="Satellite view" title="Satellite view" aria-pressed="true" aria-expanded="false" aria-controls="map-opacity-control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h6v6H4zM14 15h6v6h-6zM14 3l7 7-3 3-7-7zM3 14l7 7 3-3-7-7zM9 9l6 6M15 9l-3 3"/></svg></button>
@@ -50,9 +55,177 @@
     const opacityInput = opacityControl.querySelector('input');
     const zoomIn = map.querySelector('[data-zoom="in"]');
     const zoomOut = map.querySelector('[data-zoom="out"]');
+    const markerLayer = map.querySelector('[data-map-markers]');
+    const status = map.querySelector('[data-map-status]');
+    const panelTitle = map.querySelector('[data-map-title]');
+    const panelSummary = map.querySelector('[data-map-summary]');
+    const panelList = map.querySelector('[data-map-list]');
+    const clearSelection = map.querySelector('[data-map-clear]');
+    const browseSites = map.querySelector('[data-map-browse]');
+    const detailPanel = map.querySelector('.relife-map__detail');
+    const openDetails = map.querySelector('[data-map-open]');
+    const retryButton = map.querySelector('[data-map-retry]');
     let zoom = 0.85, x = 0, y = 0, drag = null;
     let activeView = preferences.view;
     const opacity = preferences.opacity;
+    let groups = [];
+    let selectedGroup = null;
+    let showAllSites = false;
+    let showPanel = false;
+
+    const categoryLabels = {
+      'Missing-person report': 'Desaparecimento',
+      'Located-person report': 'Atendimento',
+      'Forensic referral': 'Pericial',
+    };
+    const makeGroupSummary = group => {
+      const categories = [
+        ['Missing-person report', 'relato de desaparecimento', 'relatos de desaparecimento'],
+        ['Located-person report', 'atendimento', 'atendimentos'],
+        ['Forensic referral', 'encaminhamento pericial', 'encaminhamentos periciais'],
+      ];
+      const parts = categories.map(([type, singular, plural]) => {
+        const count = group.counts[type] ?? 0;
+        return count ? `${count} ${count === 1 ? singular : plural}` : '';
+      }).filter(Boolean);
+      return `${group.items.length} registros${parts.length ? ` · ${parts.join(' · ')}` : ''}`;
+    };
+    function renderPanel(group = null, showList = false) {
+      selectedGroup = group;
+      showAllSites = !group && showList;
+      detailPanel.hidden = !showPanel;
+      clearSelection.hidden = !group;
+      browseSites.hidden = Boolean(group);
+      browseSites.textContent = showAllSites ? 'Ocultar lista de locais' : 'Ver lista de locais';
+      panelTitle.textContent = group ? group.name : 'Locais registrados';
+      panelSummary.textContent = group
+        ? makeGroupSummary(group)
+        : `${groups.length} locais · ${groups.reduce((total, item) => total + item.items.length, 0)} registros. Selecione um ponto para ver o contexto.`;
+      panelList.replaceChildren();
+      if (!group) {
+        if (!showAllSites) return;
+        for (const item of groups) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'relife-map__site-row';
+          button.dataset.siteKey = item.key;
+          const name = document.createElement('strong');
+          name.textContent = item.name;
+          const summary = document.createElement('small');
+          summary.textContent = makeGroupSummary(item);
+          button.append(name, summary);
+          panelList.append(button);
+        }
+        return;
+      }
+      for (const item of group.items.slice(0, 8)) {
+        const row = document.createElement('article');
+        row.className = 'relife-map__record-row';
+        const code = document.createElement('strong');
+        code.textContent = item.reference.split(' | ')[0];
+        const classification = document.createElement('span');
+        const type = item.record?.source?.classification ?? '';
+        classification.textContent = categoryLabels[type] ?? 'Registro de campo';
+        const context = document.createElement('small');
+        context.textContent = item.record?.location_context || 'Contexto não informado';
+        row.append(code, classification, context);
+        panelList.append(row);
+      }
+      if (group.items.length > 8) {
+        const more = document.createElement('small');
+        more.className = 'relife-map__more';
+        more.textContent = `E mais ${group.items.length - 8} registros neste local.`;
+        panelList.append(more);
+      }
+    }
+    function selectGroup(group) {
+      showPanel = true;
+      renderPanel(group);
+      markerLayer.querySelectorAll('[data-site-key]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.siteKey === group.key));
+      });
+    }
+    function addMarkers(items) {
+      const byLocation = new Map();
+      for (const item of items) {
+        const location = item.location;
+        if (!location || !Number.isFinite(location.latitude) || !Number.isFinite(location.longitude)) continue;
+        const key = `${location.description}|${location.latitude}|${location.longitude}`;
+        if (!byLocation.has(key)) {
+          byLocation.set(key, {
+            key, name: location.description || 'Local sem descrição',
+            latitude: location.latitude, longitude: location.longitude, items: [], counts: {},
+          });
+        }
+        const group = byLocation.get(key);
+        group.items.push(item);
+        const classification = item.record?.source?.classification ?? '';
+        group.counts[classification] = (group.counts[classification] ?? 0) + 1;
+      }
+      groups = [...byLocation.values()].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      markerLayer.replaceChildren();
+      if (!groups.length) {
+        status.textContent = 'Nenhum relato com coordenadas para exibir.';
+        panelSummary.textContent = 'Ainda não há locais registrados com coordenadas.';
+        return;
+      }
+      const minLat = Math.min(...groups.map(group => group.latitude));
+      const maxLat = Math.max(...groups.map(group => group.latitude));
+      const minLng = Math.min(...groups.map(group => group.longitude));
+      const maxLng = Math.max(...groups.map(group => group.longitude));
+      const spreadLat = maxLat - minLat || 1;
+      const spreadLng = maxLng - minLng || 1;
+      for (const group of groups) {
+        const horizontal = 12 + ((group.longitude - minLng) / spreadLng) * 76;
+        const vertical = 12 + ((maxLat - group.latitude) / spreadLat) * 76;
+        const marker = document.createElement('button');
+        marker.type = 'button';
+        marker.className = 'relife-map__marker';
+        marker.dataset.siteKey = group.key;
+        marker.style.left = `${horizontal}%`;
+        marker.style.top = `${vertical}%`;
+        marker.setAttribute('aria-label', `${group.name}: ${makeGroupSummary(group)}`);
+        marker.setAttribute('aria-pressed', 'false');
+        const count = document.createElement('span');
+        count.textContent = String(group.items.length);
+        marker.append(count);
+        markerLayer.append(marker);
+      }
+      status.textContent = `${groups.length} locais e ${items.length} registros com coordenadas.`;
+      renderPanel();
+    }
+    async function loadRecords() {
+      requestController?.abort();
+      const controller = new AbortController();
+      requestController = controller;
+      status.textContent = 'Consultando relatos locais…';
+      try {
+        const response = await fetch('/api/map-records', {cache: 'no-store', signal: controller.signal});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!Array.isArray(data.items)) throw new Error('Formato de relatos inesperado');
+        if (!map.isConnected || requestController !== controller) return;
+        retryButton.hidden = true;
+        addMarkers(data.items);
+        if (data.truncated) status.textContent = `Exibindo os primeiros ${data.limit} relatos. ${groups.length} locais no conjunto carregado.`;
+      } catch (error) {
+        if (error.name === 'AbortError' || !map.isConnected || requestController !== controller) return;
+        status.textContent = 'Não foi possível carregar os locais. Tente novamente.';
+        retryButton.hidden = false;
+        showPanel = true;
+        detailPanel.hidden = false;
+        panelTitle.textContent = 'Dados indisponíveis';
+        panelSummary.textContent = 'Não foi possível consultar os registros do mapa.';
+        panelList.replaceChildren();
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'relife-map__retry';
+        retry.dataset.mapRetry = '';
+        retry.textContent = 'Tentar novamente';
+        panelList.append(retry);
+        console.error('Falha ao carregar registros para o mapa RELIFE:', error);
+      }
+    }
 
     function render() {
       if (!image.naturalWidth || !image.naturalHeight) return;
@@ -69,6 +242,10 @@
         layer.style.left = `${width / 2 + x}px`;
         layer.style.top = `${height / 2 + y}px`;
       }
+      markerLayer.style.width = `${width * zoom}px`;
+      markerLayer.style.height = `${height * zoom}px`;
+      markerLayer.style.left = `${width / 2 + x}px`;
+      markerLayer.style.top = `${height / 2 + y}px`;
       zoomIn.disabled = zoom >= 1.6;
       zoomOut.disabled = zoom <= 0.75;
     }
@@ -118,7 +295,7 @@
       changeZoom(event.deltaY < 0 ? 0.2 : -0.2);
     }, {passive: false});
     map.addEventListener('pointerdown', event => {
-      if (event.target.closest('button, [data-opacity-control]') || !event.isPrimary || event.button !== 0) return;
+      if (event.target.closest('button, [data-opacity-control], .relife-map__notice, .relife-map__detail') || !event.isPrimary || event.button !== 0) return;
       drag = {id: event.pointerId, x: event.clientX, y: event.clientY};
       map.setPointerCapture(event.pointerId);
       map.classList.add('is-dragging');
@@ -149,11 +326,38 @@
       event.preventDefault();
       render();
     });
+    markerLayer.addEventListener('click', event => {
+      const marker = event.target.closest('[data-site-key]');
+      if (!marker) return;
+      const group = groups.find(item => item.key === marker.dataset.siteKey);
+      if (group) selectGroup(group);
+    });
+    panelList.addEventListener('click', event => {
+      const row = event.target.closest('[data-site-key]');
+      if (!row) return;
+      const group = groups.find(item => item.key === row.dataset.siteKey);
+      if (group) selectGroup(group);
+    });
+    clearSelection.addEventListener('click', () => {
+      showPanel = false;
+      renderPanel();
+      markerLayer.querySelectorAll('[data-site-key]').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    });
+    openDetails.addEventListener('click', () => {
+      showPanel = true;
+      renderPanel(null, true);
+    });
+    retryButton.addEventListener('click', loadRecords);
+    browseSites.addEventListener('click', () => renderPanel(null, !showAllSites));
+    panelList.addEventListener('click', event => {
+      if (event.target.closest('[data-map-retry]')) loadRecords();
+    });
     image.addEventListener('load', render);
     const observer = new ResizeObserver(render);
     observer.observe(map);
     render();
     cleanup = () => observer.disconnect();
+    loadRecords();
   }
 
   window.RelifeMap = {mount, unmount};

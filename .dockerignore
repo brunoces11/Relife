@@ -6,6 +6,8 @@
 !index_v12.html
 !index_v17.html
 !index_v21.html
+!index_v22.html
+!index_v23.html
 !styles_v2.css
 !styles.css
 !app.js
@@ -14,6 +16,10 @@
 !app_v8.js
 !app_v9.js
 !app_v10.js
+!app_v22.js
+!app_v23.js
+!relife-intro.js
+!relife-intro.css
 !import-page/
 !import-page/*.html
 !import-page/*.js
@@ -36,3 +42,7 @@
 !maps/*.css
 !maps/*.jpg
 !maps/*.png
+
+!conform/
+!conform/dist/
+!conform/dist/**

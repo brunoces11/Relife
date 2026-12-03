@@ -1,0 +1,38 @@
+.intro-nav { display:grid; gap:8px; margin-bottom:22px; }
+.intro-nav-link { display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid #d9e4ef; border-radius:13px; color:var(--primary-dark); background:#f7faff; font-weight:700; line-height:1.3; }
+.intro-nav-link:hover,.intro-nav-link[aria-current="page"] { background:var(--blue-soft); }
+.intro-page { color:var(--ink); display:grid; gap:16px; }
+.intro-banner { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; background:linear-gradient(120deg,#e8f0f8,#f4f8fb); border-radius:14px; padding:21px 22px; }
+.intro-page h1 { font-size:clamp(24px,4vw,34px); line-height:1.14; letter-spacing:-.035em; }
+.intro-page h2 { font-size:19px; line-height:1.25; }
+.intro-page h3,.intro-roles dt { font-size:14px; font-weight:750; margin:0; }
+.intro-page p,.intro-page dd,.intro-page td { color:#435468; font-size:14px; line-height:1.55; }
+.intro-banner p { margin-top:7px; max-width:56ch; }
+.intro-language { display:flex; gap:4px; border:1px solid #d6e2ee; padding:3px; border-radius:9px; background:#fff; flex:none; }
+.intro-language button { border:0; border-radius:6px; padding:4px 7px; color:var(--primary-dark); background:transparent; font:inherit; font-size:12px; }
+.intro-language button[aria-pressed="true"] { background:var(--blue-soft); font-weight:750; }
+.intro-grid { display:grid; grid-template-columns:1.2fr .8fr; gap:14px; }
+.intro-panel { border:1px solid #e0e7ef; border-radius:13px; padding:17px 19px; }
+.intro-flow { list-style:none; counter-reset:intro-flow; display:grid; gap:11px; padding:0; margin:13px 0 0; }
+.intro-flow li { position:relative; padding-left:34px; counter-increment:intro-flow; }
+.intro-flow li::before { content:counter(intro-flow); display:grid; place-items:center; width:23px; height:23px; border-radius:50%; background:var(--blue-soft); color:var(--primary-dark); font-weight:800; position:absolute; left:0; top:0; }
+.intro-flow p,.intro-roles dd { margin:2px 0 0; }
+.intro-roles { display:grid; gap:8px; margin:10px 0 0; }
+.intro-roles div { border-bottom:1px solid #edf0f5; padding:0 0 7px; }
+.intro-roles div:last-child { border-bottom:0; padding:0; }
+.intro-example { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:15px 18px; border:1px solid #d7e7e1; border-radius:13px; background:#eff7f3; }
+.intro-example p,.intro-ontology p { margin-top:6px; }
+.intro-example-link { display:inline-flex; justify-content:center; padding:8px 11px; border-radius:8px; color:#fff; background:var(--primary-dark); font-weight:750; white-space:nowrap; }
+.intro-example-link:hover { background:#1c4464; }
+.intro-pattern { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:7px; margin:12px 0; }
+.intro-pattern > span { padding:5px 8px; border-radius:7px; background:#edf3f9; color:var(--primary-dark); font-size:13px; font-weight:750; }
+.intro-pattern > span:nth-of-type(2) { color:#3e6352; background:#eaf4ee; }
+.intro-pattern small { color:#435468; }
+.intro-ontology table { width:100%; border-collapse:collapse; text-align:left; }
+.intro-ontology th,.intro-ontology td { padding:7px 9px; border-top:1px solid #e6ebf2; vertical-align:top; }
+.intro-ontology th { color:var(--ink); font-size:13px; }
+.intro-ontology .intro-schema-note { margin-top:11px; }
+@media (max-width:700px) {
+  .intro-grid { grid-template-columns:1fr; }
+  .intro-banner,.intro-example { flex-direction:column; align-items:flex-start; }
+}

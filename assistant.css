@@ -1,0 +1,174 @@
+.workspace.dashboard-workspace {
+  display: flex;
+  flex-direction: column;
+}
+.main-area.dashboard-mode > .command-bar { display: none; }
+.dashboard-workspace > .assistant-panel {
+  order: -1;
+  width: 100%;
+  flex: none;
+}
+.assistant-panel {
+  margin: 22px 0 4px;
+  overflow: hidden;
+  border: 1px solid #e1e6df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 6px #1a3c2710;
+}
+.assistant-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e8ece8;
+}
+.assistant-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 10px;
+  background: #e8f1f3;
+  color: #336d99;
+}
+.assistant-eyebrow {
+  display: block;
+  color: #5e7d79;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.assistant-header h2 { margin: 2px 0; color: #253342; font-size: 17px; }
+.assistant-header p { color: #64736a; font-size: 11px; }
+.assistant-status {
+  margin-left: auto;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #edf5ef;
+  color: #24765f;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.assistant-status::before {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #218a6b;
+  content: "";
+  vertical-align: 1px;
+}
+.assistant-status.is-error { background: #fff0ed; color: #a54539; }
+.assistant-status.is-error::before { background: #cf5e50; }
+.assistant-layout {
+  display: grid;
+  grid-template-columns: minmax(210px, 30%) minmax(0, 1fr);
+  min-height: 380px;
+}
+.assistant-prompts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 17px 14px;
+  border-right: 1px solid #e8ece8;
+  background: #f8faf8;
+}
+.assistant-prompts h3 { margin: 0 0 4px; color: #34443d; font-size: 12px; }
+.assistant-prompts > button {
+  padding: 9px 10px;
+  border: 1px solid #e0e7e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #3d5148;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.assistant-prompts > button:hover,.assistant-prompts > button:focus-visible {
+  border-color: #9ab9ac;
+  background: #f0f7f1;
+}
+.assistant-source-note {
+  margin-top: auto;
+  padding-top: 12px;
+  color: #738078;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.assistant-chat { display: flex; min-width: 0; flex-direction: column; }
+.assistant-messages {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 11px;
+  overflow-y: auto;
+  padding: 17px;
+}
+.assistant-message {
+  max-width: min(88%, 650px);
+  padding: 10px 12px;
+  border: 1px solid #e7ebe7;
+  border-radius: 10px 10px 10px 3px;
+  background: #f8faf8;
+  color: #33423a;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.assistant-message.user {
+  align-self: flex-end;
+  border-color: #d7e5ed;
+  border-radius: 10px 10px 3px;
+  background: #edf4f8;
+}
+.assistant-message strong { display: block; margin-bottom: 3px; color: #28577b; font-size: 10px; }
+.assistant-message p { margin: 0; }
+.assistant-message small { display: block; margin-top: 7px; color: #738078; font-size: 9px; }
+.assistant-error { margin: auto; padding: 18px; color: #a54539; font-size: 12px; }
+.assistant-form {
+  display: flex;
+  gap: 8px;
+  padding: 11px 13px;
+  border-top: 1px solid #e8ece8;
+}
+.assistant-form input {
+  min-width: 0;
+  flex: 1;
+  padding: 9px 11px;
+  border: 1px solid #dfe5df;
+  border-radius: 7px;
+  color: #253342;
+  font: inherit;
+  font-size: 11px;
+}
+.assistant-form button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 7px;
+  background: #336d99;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.assistant-form button:disabled { opacity: .55; cursor: wait; }
+@media(max-width:620px) {
+  .assistant-header { align-items: flex-start; flex-wrap: wrap; padding: 13px; }
+  .assistant-status { margin-left: 52px; }
+  .assistant-layout { grid-template-columns: 1fr; }
+  .assistant-prompts { border-right: 0; border-bottom: 1px solid #e8ece8; }
+  .assistant-prompts > button { padding: 8px; }
+  .assistant-source-note { margin-top: 3px; }
+  .assistant-messages { min-height: 250px; max-height: 45vh; padding: 13px; }
+  .assistant-message { max-width: 96%; }
+}
