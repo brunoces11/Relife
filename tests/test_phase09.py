@@ -12,9 +12,9 @@ def test_current_dashboard_serves_g6_and_keeps_legacy_assets(monkeypatch, tmp_pa
         page = client.get('/')
         assert page.status_code == 200
         assert '/graph/g6-5.1.1.min.js' in page.text
-        assert '/graph/graph_v16.js' in page.text
+        assert '/graph/graph_v17.js' in page.text
         assert 'cytoscape' not in page.text.lower()
-        for asset in ('/graph/g6-5.1.1.min.js', '/graph/graph_v13.js', '/graph/graph_v14.js', '/graph/graph_v15.js', '/graph/graph_v16.js', '/graph/graph_v14.css',
+        for asset in ('/graph/g6-5.1.1.min.js', '/graph/graph_v13.js', '/graph/graph_v14.js', '/graph/graph_v15.js', '/graph/graph_v16.js', '/graph/graph_v17.js', '/graph/graph_v14.css',
                       '/graph/graph.js', '/graph/cytoscape-3.34.3.min.js'):
             assert client.get(asset).status_code == 200
 
@@ -39,7 +39,8 @@ def test_graph_matches_table_and_refreshes_after_edit(monkeypatch, tmp_path):
         location_id = table['items'][0]['location']['id']
         assert nodes[location_id]['type'] == 'location'
         assert {(edge['source'], edge['target'], edge['type']) for edge in graph['edges']} == {
-            (person_id, record_id, 'HAS_RECORD'), (record_id, location_id, 'AT_LOCATION')}
+            (person_id, record_id, 'HAS_RECORD'), (record_id, location_id, 'AT_LOCATION'), (operator['id'], person_id, 'REGISTERED'),
+            (operator['id'], record_id, 'AUTHORED')}
         assert nodes[record_id]['details']['Relato'] == '<img src=x onerror=alert(1)>'
         edit = {'expected_revision': 1, 'identification': {'name': 'ANA', 'identified_at': '2026-02-01T10:00:00Z',
                 'source': {'supplied_by': 'Fonte fictícia'}, 'operator_id': operator['id']}}
@@ -71,6 +72,6 @@ def test_graph_truncation(monkeypatch, tmp_path):
             assert response.status_code == 201, response.text
         graph = client.get('/api/graph').json()
         assert graph['truncated']
-        assert len(graph['nodes']) == 300 and len(graph['edges']) == 200
+        assert len(graph['nodes']) == 301 and len(graph['edges']) == 400
         assert len({node['id'] for node in graph['nodes']}) == len(graph['nodes'])
         assert client.get('/api/people/table').json()['total'] == 101

@@ -245,7 +245,7 @@ def list_people(conn):
 
 def graph_projection(conn):
     """Projeção limitada das relações persistidas, sem armazenar uma cópia do grafo."""
-    row_limit, edge_limit = 100, 300
+    row_limit, edge_limit = 100, 600
     rows = conn.execute(
         "MATCH (p:Person) OPTIONAL MATCH (p)-[:HAS_RECORD]->(r:Record) "
         "OPTIONAL MATCH (r)-[:AT_LOCATION]->(l:Location) "
@@ -279,6 +279,27 @@ def graph_projection(conn):
                                   "details": {"Local": location.description}}
             edges.append({"id": f"AT_LOCATION:{record_id}:{location_id}", "source": record_id,
                           "target": location_id, "type": "AT_LOCATION"})
+    person_ids = [identifier for identifier, node in nodes.items() if node["type"] == "person"]
+    for target_label, relationship, ids in (("Person", "REGISTERED", person_ids),
+                                            ("Record", "AUTHORED", record_ids)):
+        if not ids:
+            continue
+        relationships = conn.execute(
+            f"MATCH (o:Operator)-[:{relationship}]->(target:{target_label}) "
+            "WHERE target.id IN $ids RETURN properties(o) AS operator, target.id AS target "
+            "ORDER BY o.id, target.id LIMIT $limit",
+            {"ids": ids, "limit": edge_limit - len(edges) + 1}).data()
+        if len(relationships) > edge_limit - len(edges):
+            truncated = True
+        for row in relationships[:edge_limit - len(edges)]:
+            operator_data = dict(row["operator"])
+            operator_data.pop("next_sequence", None)
+            operator = _model(Operator, operator_data)
+            operator_id = str(operator.id)
+            nodes[operator_id] = {"id": operator_id, "type": "operator", "label": operator.declared_name,
+                                  "details": {"Código": operator.code, "Nome": operator.declared_name}}
+            edges.append({"id": f"{relationship}:{operator_id}:{row['target']}", "source": operator_id,
+                          "target": row["target"], "type": relationship})
     if record_ids:
         corrections = conn.execute(
             "MATCH (a:Record)-[:CORRECTS]->(b:Record) "
@@ -291,7 +312,7 @@ def graph_projection(conn):
             edges.append({"id": f"CORRECTS:{row['source']}:{row['target']}",
                           "source": row["source"], "target": row["target"], "type": "CORRECTS"})
     return {"nodes": list(nodes.values()), "edges": edges, "truncated": truncated,
-            "limits": {"records_or_people": row_limit, "nodes": row_limit * 3, "edges": edge_limit}}
+            "limits": {"records_or_people": row_limit, "nodes": row_limit * 5, "edges": edge_limit}}
 
 
 def map_records(conn):

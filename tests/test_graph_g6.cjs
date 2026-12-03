@@ -49,12 +49,12 @@ window.fetch = async function(url, options) {
     {id: 'e2', type: 'AT_LOCATION', source: 'r', target: 'l'}
   ] : [], truncated: window.scenario === 'truncated', limits: {records_or_people:100, nodes:300, edges:300}})};
 };
-</script><script src="/graph/graph_v16.js"></script></body></html>`;
+</script><script src="/graph/graph_v17.js"></script></body></html>`;
 
 async function main() {
   const files = new Map([
     ['/graph/graph_v14.css', 'graph/graph_v14.css'],
-    ['/graph/graph_v16.js', 'graph/graph_v16.js'],
+    ['/graph/graph_v17.js', 'graph/graph_v17.js'],
     ['/graph/g6-5.1.1.min.js', 'graph/g6-5.1.1.min.js'],
   ]);
   const server = http.createServer((req, res) => {
@@ -191,12 +191,13 @@ async function main() {
       assert.deepEqual([popup.result.value.hidden, popup.result.value.title, popup.result.value.value], [false, expected, value], `donut slice ${index}: ${JSON.stringify(popup.result.value)}`);
     }
     console.log('OK: cada fatia do donut abriu os dados correspondentes');
+    const dragDirection = coordinates.result.value.view.p[0] < coordinates.result.value.view.r[0] ? -1 : 1;
     await command('Input.dispatchMouseEvent', {type: 'mouseMoved', ...selectedPoint});
     await command('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, ...selectedPoint});
     for (let step = 1; step <= 10; step++) {
-      await command('Input.dispatchMouseEvent', {type: 'mouseMoved', button: 'left', buttons: 1, x: selectedPoint.x + step * 12, y: selectedPoint.y});
+      await command('Input.dispatchMouseEvent', {type: 'mouseMoved', button: 'left', buttons: 1, x: selectedPoint.x + dragDirection * step * 12, y: selectedPoint.y});
     }
-    await command('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, x: selectedPoint.x + 120, y: selectedPoint.y});
+    await command('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, x: selectedPoint.x + dragDirection * 120, y: selectedPoint.y});
     await delay(100);
     const moved = await command('Runtime.evaluate', {expression: `(() => {const p = testGraph.getElementPosition('p'); return {position: p, p: testGraph.getViewportByCanvas(p), r: testGraph.getViewportByCanvas(testGraph.getElementPosition('r'))}})()`, returnByValue: true});
     const geometry = moved.result.value;
@@ -244,7 +245,7 @@ async function main() {
       const submission = await fetch(base + '/api/submissions', {method: 'POST', headers: {'Idempotency-Key': 'g6-browser-fictitious-0001'}, body: form});
       assert.equal(submission.status, 201, `fictitious submission failed: ${await submission.text()}`);
       const projection = await (await fetch(base + '/api/graph')).json();
-      assert.equal(projection.nodes.length, 3); assert.equal(projection.edges.length, 2);
+      assert.equal(projection.nodes.length, 4); assert.equal(projection.edges.length, 4);
       await command('Emulation.setDeviceMetricsOverride', {width: 1440, height: 900, deviceScaleFactor: 1, mobile: false});
       await command('Page.navigate', {url: base + '/'});
       let appReady = false;
@@ -262,21 +263,21 @@ async function main() {
         const q = s => document.querySelector(s);
         check(window.G6 && !window.cytoscape, 'current dashboard did not use G6 exclusively');
         q('[data-tab="grafo"]').click();
-        await wait(() => q('[data-graph-status]')?.textContent.includes('3 nó(s)'), 'G6 dashboard did not render');
-        check(q('[data-graph-list]').children.length === 5, 'real database projection did not reach graph');
+        await wait(() => q('[data-graph-status]')?.textContent.includes('4 nó(s)'), 'G6 dashboard did not render');
+        check(q('[data-graph-list]').children.length === 8, 'real database projection did not reach graph');
         check(q('[data-graph-canvas] canvas'), 'G6 canvas absent from dashboard');
         check(q('.relife-graph summary').hidden && !q('[data-graph-detail]'), 'selected controls remain visible');
         q('[data-tab="dados"]').click();
         await wait(() => q('#table-results')?.textContent.includes('ANA FICTICIA'), 'same person absent from table');
         for (let i=0;i<3;i++) {
           q('[data-tab="grafo"]').click();
-          await wait(() => q('[data-graph-status]')?.textContent.includes('3 nó(s)'), 'graph did not remount');
+          await wait(() => q('[data-graph-status]')?.textContent.includes('4 nó(s)'), 'graph did not remount');
           q('[data-tab="dados"]').click();
           await wait(() => q('#table-results')?.textContent.includes('ANA FICTICIA'), 'table did not remount');
         }
         q('[data-tab="grafo"]').click();
-        await wait(() => q('[data-graph-status]')?.textContent.includes('3 nó(s)'), 'final graph did not render');
-        return 'OK: FastAPI + Relate isolado + dashboard v16 + navegação Graph/tabela';
+        await wait(() => q('[data-graph-status]')?.textContent.includes('4 nó(s)'), 'final graph did not render');
+        return 'OK: FastAPI + Relate isolado + dashboard v17 + navegação Graph/tabela';
       })()`;
       const appResult = await command('Runtime.evaluate', {expression: appTest, awaitPromise: true, returnByValue: true});
       if (appResult.exceptionDetails) throw new Error(appResult.exceptionDetails.exception?.description || appResult.exceptionDetails.text);

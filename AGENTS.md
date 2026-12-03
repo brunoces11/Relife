@@ -67,3 +67,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v15.html`: derivada de `index_v14.html`; usa `graph/graph_v15.js` para remover o título, os avisos, o botão e a contagem selecionados da aba Graph.
 
 - `index_v16.html`: derivada de `index_v15.html`; usa `graph/graph_v16.js` para ocultar o controle da lista e remover o painel de detalhes do grafo.
+
+- `index_v17.html`: derivada de `index_v16.html`; usa `graph/graph_v17.js` para aplicar forças configuráveis e destacar o donut no grafo com operadores.
