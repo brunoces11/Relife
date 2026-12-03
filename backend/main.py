@@ -37,6 +37,7 @@ ASSETS = {
     "/graph/graph_v13.js": "graph/graph_v13.js",
     "/graph/graph_v14.js": "graph/graph_v14.js",
     "/graph/graph_v15.js": "graph/graph_v15.js",
+    "/graph/graph_v16.js": "graph/graph_v16.js",
     "/graph/graph_v14.css": "graph/graph_v14.css",
     "/graph/g6-5.1.1.min.js": "graph/g6-5.1.1.min.js",
     "/graph/cytoscape-3.34.3.min.js": "graph/cytoscape-3.34.3.min.js",
@@ -237,7 +238,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v15.html")
+    return FileResponse(ROOT / "index_v16.html")
 
 
 @app.get("/import", include_in_schema=False)

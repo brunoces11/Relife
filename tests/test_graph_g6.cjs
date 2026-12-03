@@ -49,12 +49,12 @@ window.fetch = async function(url, options) {
     {id: 'e2', type: 'AT_LOCATION', source: 'r', target: 'l'}
   ] : [], truncated: window.scenario === 'truncated', limits: {records_or_people:100, nodes:300, edges:300}})};
 };
-</script><script src="/graph/graph_v15.js"></script></body></html>`;
+</script><script src="/graph/graph_v16.js"></script></body></html>`;
 
 async function main() {
   const files = new Map([
     ['/graph/graph_v14.css', 'graph/graph_v14.css'],
-    ['/graph/graph_v15.js', 'graph/graph_v15.js'],
+    ['/graph/graph_v16.js', 'graph/graph_v16.js'],
     ['/graph/g6-5.1.1.min.js', 'graph/g6-5.1.1.min.js'],
   ]);
   const server = http.createServer((req, res) => {
@@ -110,7 +110,6 @@ async function main() {
       const until = async (fn, message) => {for (let i = 0; i < 200; i++) {if (fn()) return; await pause(50)} throw new Error(message)};
       const q = s => document.querySelector(s);
       const status = () => q('[data-graph-status]')?.textContent || '';
-      const detail = () => q('[data-graph-detail]')?.textContent || '';
       const refresh = async scenario => {
         window.scenario = scenario;
         window.dispatchEvent(new Event('focus'));
@@ -122,7 +121,7 @@ async function main() {
       check(!q('.relife-graph > h1') && !q('.relife-graph > button'), 'selected title or refresh button still visible');
       check(!q('.relife-graph > p:not([data-graph-limit])'), 'selected notices still visible');
       check(q('[data-graph-status]').classList.contains('sr-only'), 'success status remains visible');
-      check(q('[data-graph-list]') && q('[data-graph-detail]'), 'unselected graph details were removed');
+      check(q('.relife-graph summary').hidden && q('[data-graph-list]') && !q('[data-graph-detail]'), 'selected controls remain visible');
       check(q('[data-graph-canvas] canvas'), 'G6 canvas missing');
       const canvasCount = q('[data-graph-canvas]').querySelectorAll('canvas').length;
       const positions = ['p', 'r', 'l'].map(id => window.testGraph.getElementPosition(id));
@@ -131,13 +130,8 @@ async function main() {
           'nodes overlap in the initial layout');
       }
       check(q('[data-graph-list]').children.length === 5, 'nodes and edges missing from list');
-      q('[data-graph-list]').children[1].click();
-      check(detail().includes('<img src=x onerror=alert(1)>'), 'record details are missing');
-      check(!q('[data-graph-detail] img'), 'record details interpreted as HTML');
       window.testEvents['node:click']({target: {id: 'p'}});
-      check(detail().includes('Pessoa fictícia'), 'node click details missing');
       window.testEvents['edge:click']({target: {id: 'e2'}});
-      check(detail().includes('Origem: r') && detail().includes('Destino: l'), 'edge click details missing');
       await refresh('truncated');
       check(q('[data-graph-limit]').textContent.includes('300 nós'), 'limit warning missing');
       await refresh('empty');
@@ -164,7 +158,7 @@ async function main() {
       const before = window.requests;
       window.dispatchEvent(new Event('focus'));
       await until(() => window.requests > before && status().includes('3 nó(s)'), 'focus reload failed');
-      return 'OK: G6 canvas, details, selection, limits, errors, refresh, focus and mount/unmount';
+      return 'OK: G6 canvas, selection, limits, errors, refresh, focus and mount/unmount';
     })()`;
     const response = await command('Runtime.evaluate', {expression, awaitPromise: true, returnByValue: true});
     if (response.exceptionDetails) throw new Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text);
@@ -179,15 +173,15 @@ async function main() {
       await command('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, x, y});
       await command('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, x, y});
       await delay(50);
-      return (await command('Runtime.evaluate', {expression: `({detail: document.querySelector('[data-graph-detail]').textContent, events: window.testEventLog})`, returnByValue: true})).result.value;
+      return (await command('Runtime.evaluate', {expression: `({events: window.testEventLog})`, returnByValue: true})).result.value;
     };
     const {x, y} = coordinates.result.value;
     let clicked, selectedPoint;
     for (const [dx, dy] of [[0,0], [0,-20], [-20,0], [20,0], [0,20], [-20,-20], [20,-20], [-20,20], [20,20]]) {
       clicked = await click(x + dx, y + dy);
-      if (clicked.detail.includes('Pessoa fictícia')) {selectedPoint = {x: x + dx, y: y + dy}; break;}
+      if (clicked.events.some(event => event.name === 'node:click' && event.id === 'p')) {selectedPoint = {x: x + dx, y: y + dy}; break;}
     }
-    assert.match(clicked.detail, /Pessoa fictícia/, `a real mouse click did not select the person node (${JSON.stringify(coordinates.result.value)}, ${JSON.stringify(clicked.events)})`);
+    assert.ok(clicked.events.some(event => event.name === 'node:click' && event.id === 'p'), `a real mouse click did not select the person node (${JSON.stringify(coordinates.result.value)}, ${JSON.stringify(clicked.events)})`);
     console.log('OK: click real no nó selecionou a pessoa');
     const donutRadius = 27 * coordinates.result.value.zoom * 0.76;
     for (const [index, expected, value] of [[0, 'Referência', 'Pessoa fictícia'], [1, 'Código', 'COD-001'], [2, 'Revisão', '3']]) {
@@ -214,9 +208,9 @@ async function main() {
       const px = rect.x + geometry.p[0] * (1 - fraction) + geometry.r[0] * fraction;
       const py = rect.y + geometry.p[1] * (1 - fraction) + geometry.r[1] * fraction;
       edgeHit = await click(px, py);
-      if (edgeHit.detail.includes('Origem: p') && edgeHit.detail.includes('Destino: r')) break;
+      if (edgeHit.events.some(event => event.name === 'edge:click' && event.id === 'e1')) break;
     }
-    assert.ok(edgeHit.detail.includes('Origem: p') && edgeHit.detail.includes('Destino: r'), `a real mouse click did not select the edge: ${JSON.stringify(edgeHit.events)}`);
+    assert.ok(edgeHit.events.some(event => event.name === 'edge:click' && event.id === 'e1'), `a real mouse click did not select the edge: ${JSON.stringify(edgeHit.events)}`);
     console.log('OK: click real na relação selecionou a aresta');
     if (process.argv.includes('--real-app')) {
       const dbDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'relife-g6-data-'));
@@ -271,9 +265,7 @@ async function main() {
         await wait(() => q('[data-graph-status]')?.textContent.includes('3 nó(s)'), 'G6 dashboard did not render');
         check(q('[data-graph-list]').children.length === 5, 'real database projection did not reach graph');
         check(q('[data-graph-canvas] canvas'), 'G6 canvas absent from dashboard');
-        const personButton = [...q('[data-graph-list]').children].find(b => b.textContent.includes('ANA FICTICIA'));
-        check(personButton, 'fictitious person absent in graph list'); personButton.click();
-        check(q('[data-graph-detail]').textContent.includes('ANA FICTICIA'), 'real person details absent');
+        check(q('.relife-graph summary').hidden && !q('[data-graph-detail]'), 'selected controls remain visible');
         q('[data-tab="dados"]').click();
         await wait(() => q('#table-results')?.textContent.includes('ANA FICTICIA'), 'same person absent from table');
         for (let i=0;i<3;i++) {
@@ -284,7 +276,7 @@ async function main() {
         }
         q('[data-tab="grafo"]').click();
         await wait(() => q('[data-graph-status]')?.textContent.includes('3 nó(s)'), 'final graph did not render');
-        return 'OK: FastAPI + Relate isolado + dashboard v15 + navegação Graph/tabela';
+        return 'OK: FastAPI + Relate isolado + dashboard v16 + navegação Graph/tabela';
       })()`;
       const appResult = await command('Runtime.evaluate', {expression: appTest, awaitPromise: true, returnByValue: true});
       if (appResult.exceptionDetails) throw new Error(appResult.exceptionDetails.exception?.description || appResult.exceptionDetails.text);
