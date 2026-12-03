@@ -4,6 +4,7 @@
 !backend/*.py
 !index_v10.html
 !index_v12.html
+!index_v17.html
 !styles_v2.css
 !styles.css
 !app.js
