@@ -41,6 +41,7 @@ ASSETS = {
     "/maps/demo_v20.js": "maps/demo_v20.js",
     "/maps/demo_v24.js": "maps/demo_v24.js",
     "/maps/demo_v25.js": "maps/demo_v25.js",
+    "/maps/demo_v26.js": "maps/demo_v26.js",
     "/maps/demo_v25.css": "maps/demo_v25.css",
     "/maps/inundacao_simulada_v25.png": "maps/inundacao_simulada_v25.png",
     "/maps/demo_v20.css": "maps/demo_v20.css",
@@ -271,7 +272,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v25.html")
+    return FileResponse(ROOT / "index_v26.html")
 
 
 @app.get("/import", include_in_schema=False)
