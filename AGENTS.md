@@ -83,3 +83,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v25.html`: derivada do `index_v24.html`; adiciona carregamento simulado de imagens de inundação e controles para suas camadas no mapa.
 
 - `index_v26.html`: derivada do `index_v25.html`; remove os dois elementos selecionados do painel de detalhes do mapa.
+
+- `index_v27.html`: derivada do `index_v26.html`; usa `maps/demo_v27.js` para carregar duas imagens simuladas de degradação em sequência.
