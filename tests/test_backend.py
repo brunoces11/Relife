@@ -49,6 +49,8 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/ready").json() == {"status": "ready"}
         assert 'src="./operators/operators_v34.js"' in client.get("/").text
         assert 'src="./app_v39.js"' in client.get("/").text
+        assert 'src="./people-dashboard/people_v45.js"' in client.get("/").text
+        assert client.get("/people-dashboard/people_v45.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.css").status_code == 200
         assert 'src="./chat-sidebar/chat-sidebar_v36.js"' in client.get("/").text

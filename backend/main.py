@@ -14,12 +14,13 @@ from pydantic import ValidationError
 from backend.config import Settings
 from backend.contracts import (CorrectPerson, ExistingPersonRecord, IdentifyPerson, OperatorCreate,
                                SubmissionKey, SupplyInput, parse_submission_payload, submission_fingerprint)
-from backend import attachments, repository
+from backend import attachments, dashboard_demo, repository
 from backend.storage import Storage
 
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/people-dashboard/people_v45.js": "people-dashboard/people_v45.js",
     "/people-dashboard/people_v44.js": "people-dashboard/people_v44.js",
     "/people-dashboard/portraits/women-42.jpg": "people-dashboard/portraits/women-42.jpg",
     "/people-dashboard/portraits/women-78.jpg": "people-dashboard/portraits/women-78.jpg",
@@ -155,6 +156,7 @@ async def lifespan(app: FastAPI):
     app.state.storage = storage
     app.state.google_maps_api_key = settings.google_maps_api_key.strip()
     try:
+        await storage.run(dashboard_demo.ensure_dataset)
         directory = settings.attachments_path or settings.database_path.parent / "attachments"
         directory.mkdir(parents=True, exist_ok=True)
         (directory / ".pending").mkdir(exist_ok=True)
@@ -282,6 +284,11 @@ async def get_attachment(request: Request, attachment_id: UUID):
                         content_disposition_type="attachment", headers={"X-Content-Type-Options": "nosniff"})
 
 
+@app.get("/api/dashboard/people")
+async def dashboard_people(request: Request):
+    return await execute(request, dashboard_demo.read_dataset)
+
+
 @app.get("/api/people")
 async def people(request: Request):
     items = await execute(request, repository.list_people)
@@ -345,7 +352,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v44.html")
+    return FileResponse(ROOT / "index_v45.html")
 
 
 @app.get("/import", include_in_schema=False)

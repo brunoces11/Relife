@@ -120,3 +120,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v43.html`: derivada do `index_v42.html`; apresenta oito colunas responsivas e aproxima a grade da coluna de dados sem rolagem horizontal.
 
 - `index_v44.html`: derivada do `index_v43.html`; usa `people-dashboard/people_v44.js` e 33 retratos locais distintos na prévia, substituindo todas as fotos de operadores na grade de pessoas assistidas.
+
+- `index_v45.html`: derivada do `index_v44.html`; carrega o Dashboard pela API com os 22 últimos exemplos persistidos no Relate, sem prévia estática antes da resposta e sem misturar exemplos aos cadastros da operação.
