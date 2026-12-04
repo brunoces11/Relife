@@ -79,3 +79,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v21.html`: derivada de `index_v20.html`; restaura a aba ativa e as posições de rolagem após atualizar a página.
 
 - `index_v24.html`: derivada do `index_v23.html`; usa `maps/demo_v24.js` para remover o aviso selecionado do mapa.
+
+- `index_v25.html`: derivada do `index_v24.html`; adiciona carregamento simulado de imagens de inundação e controles para suas camadas no mapa.
