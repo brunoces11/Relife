@@ -20,6 +20,9 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/app_v29.js": "app_v29.js",
+    "/operators/operators.js": "operators/operators.js",
+    "/operators/operators.css": "operators/operators.css",
     "/chat-sidebar/chat-sidebar.css": "chat-sidebar/chat-sidebar.css",
     "/chat-sidebar/chat-sidebar.js": "chat-sidebar/chat-sidebar.js",
     "/styles_v2.css": "styles_v2.css",
@@ -141,6 +144,11 @@ def present_person(person):
 @app.post("/api/operators", status_code=201)
 async def create_operator(request: Request, body: OperatorCreate):
     return await execute(request, lambda conn: repository.create_operator(conn, body))
+
+
+@app.get("/api/operators")
+async def list_operators(request: Request):
+    return await execute(request, repository.list_operators)
 
 
 @app.get("/api/maps/config")
@@ -277,7 +285,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v28.html")
+    return FileResponse(ROOT / "index_v29.html")
 
 
 @app.get("/import", include_in_schema=False)

@@ -149,6 +149,10 @@ class Source(Contract):
 
 class OperatorCreate(Contract):
     declared_name: ShortText
+    role: ShortText | None = None
+    location: ShortText | None = None
+    email: Annotated[str, Field(min_length=3, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")] | None = None
+    phone: Annotated[str, Field(min_length=3, max_length=30, pattern=r"^[+0-9 ()-]+$")] | None = None
 
 
 class Operator(Contract):
@@ -156,6 +160,11 @@ class Operator(Contract):
     code: OperatorCode
     declared_name: ShortText
     revision: Revision = 1
+    role: ShortText | None = None
+    location: ShortText | None = None
+    email: Annotated[str, Field(min_length=3, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")] | None = None
+    phone: Annotated[str, Field(min_length=3, max_length=30, pattern=r"^[+0-9 ()-]+$")] | None = None
+    created_at: AwareDatetime | None = None
 
 
 class LocationInput(Contract):

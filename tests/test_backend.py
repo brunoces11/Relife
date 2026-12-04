@@ -47,7 +47,7 @@ def test_routes_and_static_allowlist(configured):
     with TestClient(app) as client:
         assert client.get("/health").json() == {"status": "ok"}
         assert client.get("/ready").json() == {"status": "ready"}
-        assert 'src="./app_v23.js?revision=' in client.get("/").text
+        assert 'src="./app_v29.js"' in client.get("/").text
         assert "<span>RELIFE<small>connect to find</small></span>" in client.get("/app_v23.js").text
         assert "/conform-demo/?" in client.get("/app_v23.js").text
         assert "How it works" in client.get("/app_v23.js").text

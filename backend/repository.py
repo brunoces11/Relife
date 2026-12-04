@@ -4,6 +4,7 @@ import json
 import re
 import secrets
 import string
+import unicodedata
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -90,15 +91,27 @@ def _transaction(conn, operation):
 
 def create_operator(conn, request):
     def work():
-        for _ in range(1000):
-            code = "".join(secrets.choice(string.ascii_uppercase) for _ in range(5))
+        letters = re.sub(r"[^A-Z]", "", unicodedata.normalize("NFKD", request.declared_name).encode("ascii", "ignore").decode().upper())
+        for attempt in range(1000):
+            prefix = letters[:5] if attempt == 0 else letters[:min(3 if attempt < 30 else 1, len(letters))]
+            code = prefix + "".join(secrets.choice(string.ascii_uppercase) for _ in range(5 - len(prefix)))
             rows = conn.execute("MATCH (n:Operator {code: $code}) RETURN n.id AS id", {"code": code}).data()
             if not rows:
-                operator = Operator(id=uuid4(), code=code, declared_name=request.declared_name)
+                operator = Operator(id=uuid4(), code=code, **request.model_dump(), created_at=datetime.now(timezone.utc))
                 _create(conn, "Operator", {**_props(operator), "next_sequence": 1})
                 return operator
         raise DomainError("operator_code_unavailable", 503)
     return _transaction(conn, work)
+
+
+def list_operators(conn):
+    rows = conn.execute("MATCH (n:Operator) RETURN properties(n) AS props").data()
+    result = []
+    for row in rows:
+        props = dict(row["props"])
+        props.pop("next_sequence", None)
+        result.append(_model(Operator, props))
+    return sorted(result, key=lambda item: (item.declared_name.casefold(), item.code))
 
 
 def _operator(conn, identifier):

@@ -181,10 +181,10 @@ def test_data_and_idempotency_survive_restart(monkeypatch, tmp_path):
 
 
 def test_conflicting_edits_and_operator_code_collision(client, monkeypatch):
-    letters = iter("AAAAA" + "AAAAA" + "BBBBB")
+    letters = iter("AA")
     monkeypatch.setattr(repository.secrets, "choice", lambda _: next(letters))
     first, second = operator(client), operator(client)
-    assert (first["code"], second["code"]) == ("AAAAA", "BBBBB")
+    assert (first["code"], second["code"]) == ("PESSO", "PESAA")
     response = submit(client, payload(first["id"]), "edit-concurrency-key-01")
     path = "/api/people/" + response.json()["person_id"]
     body = {"expected_revision": 1, "identification": {"name": "ANA", "identified_at": "2026-01-02T12:00:00Z",
@@ -194,6 +194,28 @@ def test_conflicting_edits_and_operator_code_collision(client, monkeypatch):
     assert sorted(r.status_code for r in results) == [200, 409]
     assert client.get(path).json()["person"]["revision"] == 2
     assert len(client.get(path).json()["previous_revisions"]) == 1
+
+
+def test_operator_directory_and_legacy_records(client):
+    from uuid import uuid4
+
+    legacy_id = str(uuid4())
+    def create_legacy(conn):
+        repository._create(conn, "Operator", {"id": legacy_id, "code": "OLDOP",
+                           "declared_name": "Antigo", "revision": 1, "next_sequence": 3})
+    asyncio.run(client.app.state.storage.run(create_legacy))
+    payload = {"declared_name": "Ána Silva", "role": "Volunteer", "location": "Shelter",
+               "email": "ana@example.org", "phone": "+55 11 1234-5678"}
+    response = client.post('/api/operators', json=payload)
+    assert response.status_code == 201
+    created = response.json()
+    assert created['code'] == 'ANASI'
+    assert created['created_at'] and created['role'] == 'Volunteer'
+    items = client.get('/api/operators').json()
+    assert len(items) == 2
+    assert next(item for item in items if item['id'] == legacy_id)['created_at'] is None
+    assert next(item for item in items if item['id'] == created['id'])['email'] == payload['email']
+    assert client.post('/api/operators', json={'declared_name': 'Ana', 'phone': '123;456'}).status_code == 422
 
 
 def test_transaction_failure_rolls_back_and_does_not_commit_if_rollback_fails():

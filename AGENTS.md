@@ -87,3 +87,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v27.html`: derivada do `index_v26.html`; usa `maps/demo_v27.js` para carregar duas imagens simuladas de degradação em sequência.
 
 - `index_v28.html`: derivada do `index_v27.html`; adiciona painel direito de chat simulado, recolhível e redimensionável, com recursos em `chat-sidebar/`.
+
+- `index_v29.html`: derivada do `index_v28.html`; usa `app_v29.js` e recursos em `operators/` para cadastrar e consultar operadores.
