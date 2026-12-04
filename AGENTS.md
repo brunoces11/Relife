@@ -89,3 +89,34 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v28.html`: derivada do `index_v27.html`; adiciona painel direito de chat simulado, recolhível e redimensionável, com recursos em `chat-sidebar/`.
 
 - `index_v29.html`: derivada do `index_v28.html`; usa `app_v29.js` e recursos em `operators/` para cadastrar e consultar operadores.
+
+- `index_v30.html`: derivada do `index_v29.html`; remove a barra de mensagem principal e reduz em 40% a largura compactada do chat direito.
+
+- `index_v31.html`: derivada do `index_v30.html`; apresenta exemplos fictícios e uma tela preenchida para adicionar operadores, usando recursos versionados em `operators/`.
+
+- `index_v32.html`: derivada do `index_v31.html`; amplia o botão de fechar do modal de operadores e permite fechá-lo ao clicar fora.
+
+- `index_v33.html`: derivada do `index_v32.html`; apresenta operadores em linhas compactas, com avatares quadrados, duas linhas de texto e atualização imediata após cadastro.
+
+- `index_v34.html`: derivada do `index_v33.html`; amplia os avatares e simula a inclusão de operadores na sessão do navegador, sem aviso quando o serviço está indisponível.
+
+- `index_v35.html`: derivada do `index_v34.html`; usa `app_v35.js` para adicionar um botão que expande o chat na barra lateral esquerda.
+
+- `index_v36.html`: derivada do `index_v35.html`; destaca o botão de chat quando o painel está aberto e ajusta o ícone e o título do cabeçalho.
+
+- `index_v37.html`: derivada do `index_v36.html`; usa `app_v37.js` para destacar Chat, How it works e Supply com azul mais suave enquanto estiverem ativos.
+
+- `index_v38.html`: derivada do `index_v37.html`; remove o destaque de Supply e destaca How it works somente após sua seleção.
+
+
+- `index_v39.html`: derivada do `index_v38.html`; usa `app_v39.js` e recursos em `people-dashboard/` para apresentar o painel de monitoramento de pessoas.
+
+- `index_v40.html`: derivada do `index_v39.html`; simplifica o painel de pessoas e apresenta avatares de 56 px em uma grade com 60% da largura útil.
+
+- `index_v41.html`: derivada do `index_v40.html`; simplifica o cabeçalho da grade e exibe células de 50 px, com prévia ilustrativa quando não há cadastros disponíveis.
+
+- `index_v42.html`: derivada do `index_v41.html`; amplia avatares, renomeia o painel e apresenta mais exemplos e indicadores simulados.
+
+- `index_v43.html`: derivada do `index_v42.html`; apresenta oito colunas responsivas e aproxima a grade da coluna de dados sem rolagem horizontal.
+
+- `index_v44.html`: derivada do `index_v43.html`; usa `people-dashboard/people_v44.js` e 33 retratos locais distintos na prévia, substituindo todas as fotos de operadores na grade de pessoas assistidas.

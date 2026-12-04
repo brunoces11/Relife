@@ -1,0 +1,34 @@
+.people-dashboard{color:#253545;max-width:1500px;margin:0 auto}
+.people-dashboard *{box-sizing:border-box}
+.people-heading,.people-section-heading,.people-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.people-heading{margin-bottom:16px}
+.people-heading h1{font-size:30px;letter-spacing:-.04em;margin:5px 0 3px}
+.people-heading p,.people-section-heading p{font-size:13px;color:#738294;margin:0}
+.people-eyebrow{font-size:10px;font-weight:800;letter-spacing:.13em;color:#7390a6}
+.people-refresh,.people-pager button{border:1px solid #dbe5ed;background:#fff;color:#345b78;border-radius:9px;padding:9px 14px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.people-refresh:hover,.people-pager button:hover:not(:disabled){background:#edf5fb}
+.people-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}
+.people-section-heading h2,.people-detail h2,.people-metrics h2{font-size:17px;letter-spacing:-.02em;margin:4px 0}
+.people-gallery,.people-detail,.people-metrics{min-width:0}
+.people-grid{display:grid;grid-template-columns:repeat(auto-fill,50px);gap:7px;margin-top:16px}
+.people-tile{appearance:none;width:50px;height:50px;border:2px solid transparent;border-radius:8px;background:#eaf1f5;display:grid;place-items:center;color:#8ca3b3;padding:9px;cursor:pointer}
+.people-tile:nth-child(4n+2){background:#e8f1ef;color:#8daaa1}.people-tile:nth-child(4n+3){background:#f2eeec;color:#af9b92}.people-tile:nth-child(4n){background:#e9eef6;color:#94a3ba}
+.people-tile:hover{border-color:#a6c5d9}.people-tile.is-selected{border-color:#336d99;box-shadow:0 0 0 2px #d6e8f4}
+.people-tile:focus-visible,.people-refresh:focus-visible,.people-pager button:focus-visible{outline:3px solid #6b9fbe;outline-offset:2px}
+.people-tile svg,.people-profile-avatar svg{width:100%;height:100%;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.people-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;color:#728294;font-size:12px}
+.people-pager[hidden]{display:none}.people-pager button:disabled{opacity:.45;cursor:default}
+.people-overview{display:grid;gap:22px}
+.people-detail{border:1px solid #dce7ee;border-radius:16px;background:linear-gradient(135deg,#f7fbfd,#fff);padding:22px;min-height:260px}
+.people-detail-heading{border-bottom:1px solid #e5edf2;padding-bottom:13px;margin-bottom:19px}
+.people-placeholder{color:#778b9b;font-size:13px;line-height:1.6;margin:24px 0}
+.people-profile{display:flex;gap:21px;align-items:flex-start}
+.people-profile-avatar{width:122px;aspect-ratio:1;flex:none;display:grid;place-items:center;background:#e5eff5;color:#90a8b8;border-radius:12px;padding:21px}
+.people-profile-main{min-width:0;flex:1}.people-profile-main h3{margin:8px 0 3px;font-size:20px;overflow-wrap:anywhere}.people-profile-main>p{margin:0;color:#7b8c9a;font-size:12px}
+.people-identity{display:inline-block;border-radius:20px;background:#e4f1f7;color:#417492;font-size:10px;font-weight:700;padding:5px 9px}
+.people-profile dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:19px 0 0}.people-profile dl div{min-width:0}.people-profile dt{font-size:11px;color:#8a99a6;margin-bottom:4px}.people-profile dd{font-size:12px;font-weight:700;margin:0;overflow-wrap:anywhere}
+.people-photo-note,.people-metrics-note{font-size:11px;line-height:1.55;color:#8595a1;margin:17px 0 0}
+.people-metrics{border:1px solid #e2eaf0;border-radius:16px;padding:22px}.people-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;margin-top:13px}.people-metric-grid div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #edf1f4;font-size:13px;color:#607487}.people-metric-grid strong{font-size:19px;color:#315d7c}
+@media(max-width:760px){.people-layout{grid-template-columns:1fr;gap:20px}}
+@media(max-width:600px){.people-heading h1{font-size:26px}.people-profile{flex-direction:column}.people-profile-avatar{width:100px}.people-metric-grid{grid-template-columns:1fr}.people-detail,.people-metrics{padding:17px}}
+.people-tile.has-photo,.people-profile-avatar.has-photo{padding:0;overflow:hidden}.people-tile img,.people-profile-avatar img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}.people-preview-note{font-size:11px;color:#8493a0;margin:12px 0 0}.people-preview-note[hidden]{display:none}

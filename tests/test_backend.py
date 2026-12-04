@@ -47,7 +47,13 @@ def test_routes_and_static_allowlist(configured):
     with TestClient(app) as client:
         assert client.get("/health").json() == {"status": "ok"}
         assert client.get("/ready").json() == {"status": "ready"}
-        assert 'src="./app_v29.js"' in client.get("/").text
+        assert 'src="./operators/operators_v34.js"' in client.get("/").text
+        assert 'src="./app_v39.js"' in client.get("/").text
+        assert client.get("/people-dashboard/people_v42.js").status_code == 200
+        assert client.get("/people-dashboard/people_v42.css").status_code == 200
+        assert 'src="./chat-sidebar/chat-sidebar_v36.js"' in client.get("/").text
+        assert 'class="command-bar"' not in client.get("/app_v30.js").text
+        assert 'const collapsedWidth = 32.4;' in client.get("/chat-sidebar/chat-sidebar_v30.js").text
         assert "<span>RELIFE<small>connect to find</small></span>" in client.get("/app_v23.js").text
         assert "/conform-demo/?" in client.get("/app_v23.js").text
         assert "How it works" in client.get("/app_v23.js").text
