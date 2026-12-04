@@ -1,0 +1,33 @@
+.chat-sidebar{--chat-width:360px;position:sticky;top:0;align-self:flex-start;z-index:10;display:flex;flex:0 0 var(--chat-width);flex-direction:column;width:var(--chat-width);height:100vh;height:100dvh;min-width:0;background:#f8f9fb;border-left:1px solid #e5e8ec;transition:width .3s,flex-basis .3s}
+.chat-sidebar.is-resizing{transition:none}
+.chat-sidebar.is-collapsed{--chat-width:54px}
+.chat-sidebar__handle{position:absolute;z-index:3;top:0;bottom:0;left:-4px;width:12px;cursor:col-resize;touch-action:none}
+.chat-sidebar__handle::after{content:"";position:absolute;top:50%;left:4px;width:6px;height:80px;transform:translateY(-50%);border-radius:999px;background:#a8b3be;transition:background .15s}
+.chat-sidebar__handle:hover::after,.chat-sidebar__handle:focus-visible::after{background:#6f9bbb}
+.chat-sidebar.is-resizing .chat-sidebar__handle::after{background:#336d99}
+.chat-sidebar__toggle{position:absolute;z-index:4;top:20px;left:-12px;display:grid;place-items:center;width:24px;height:24px;padding:4px;border:1px solid #e1e6eb;border-radius:50%;background:#fff;color:#788695;box-shadow:0 3px 8px rgba(31,42,55,.13);transition:background .15s,color .15s}
+.chat-sidebar__toggle:hover{background:#f3f6f9;color:#28577b}
+.chat-sidebar__toggle svg{width:12px;height:12px}
+.chat-sidebar__body{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.chat-sidebar.is-collapsed .chat-sidebar__body{display:none}
+.chat-sidebar__header{display:flex;align-items:center;gap:11px;min-height:72px;padding:18px 22px;border-bottom:1px solid #e5e8ec}
+.chat-sidebar__mark{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:#e5edf5;color:#336d99}
+.chat-sidebar__mark svg{width:18px;height:18px}
+.chat-sidebar__header h2{margin:0;color:#263849;font-size:14px;font-weight:700}
+.chat-sidebar__header p{margin:3px 0 0;color:#8996a4;font-size:11px}
+.chat-sidebar__messages{display:flex;flex:1;min-height:0;flex-direction:column;gap:18px;overflow-y:auto;padding:28px 22px}
+.chat-sidebar__day{align-self:center;color:#a0acb7;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.chat-sidebar__message{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:92%}
+.chat-sidebar__message.is-user{align-self:flex-end;align-items:flex-end}
+.chat-sidebar__message strong{color:#85919e;font-size:10px;font-weight:600}
+.chat-sidebar__bubble{padding:12px 14px;border:1px solid #e7ebef;border-radius:4px 15px 15px 15px;background:#fff;color:#4c5a68;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.is-user .chat-sidebar__bubble{border-color:#dce8f2;border-radius:15px 4px 15px 15px;background:#eaf1f7;color:#355a77}
+.chat-sidebar__composer{display:flex;align-items:flex-end;gap:8px;margin:0;padding:16px 18px 20px;border-top:1px solid #e5e8ec}
+.chat-sidebar__input{flex:1;min-width:0;height:42px;padding:0 12px;border:1px solid #e0e6ec;border-radius:12px;background:#fff;color:#33495a;font:inherit;font-size:12px;outline:none}
+.chat-sidebar__input:focus{border-color:#8aaec9;box-shadow:0 0 0 3px rgba(51,109,153,.1)}
+.chat-sidebar__input::placeholder{color:#a1adb8}
+.chat-sidebar__send{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border:0;border-radius:12px;background:#336d99;color:#fff}
+.chat-sidebar__send:hover{background:#28577b}
+.chat-sidebar__send svg{width:17px;height:17px}
+@media(min-width:761px){.app-frame:has(> .chat-sidebar:not(.is-collapsed)) .navigation{overflow-x:auto}.app-frame:has(> .chat-sidebar:not(.is-collapsed)) .tabs{min-width:max-content}}
+@media(max-width:760px){.chat-sidebar{position:fixed;top:0;right:0;height:100vh;height:100dvh;box-shadow:-12px 0 32px rgba(31,42,55,.12)}.chat-sidebar.is-collapsed{top:16px;width:54px;height:54px;border:1px solid #e5e8ec;border-right:0;border-radius:14px 0 0 14px;box-shadow:0 4px 16px rgba(31,42,55,.1)}.chat-sidebar.is-collapsed .chat-sidebar__handle{display:none}.chat-sidebar.is-collapsed .chat-sidebar__toggle{top:14px;left:14px;box-shadow:none}.chat-sidebar__messages{padding-top:24px}}

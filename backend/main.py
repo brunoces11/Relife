@@ -20,6 +20,8 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/chat-sidebar/chat-sidebar.css": "chat-sidebar/chat-sidebar.css",
+    "/chat-sidebar/chat-sidebar.js": "chat-sidebar/chat-sidebar.js",
     "/styles_v2.css": "styles_v2.css",
     "/assistant.css": "assistant.css",
     "/app_v5.js": "app_v5.js",
@@ -275,7 +277,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v27.html")
+    return FileResponse(ROOT / "index_v28.html")
 
 
 @app.get("/import", include_in_schema=False)

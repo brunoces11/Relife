@@ -85,3 +85,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v26.html`: derivada do `index_v25.html`; remove os dois elementos selecionados do painel de detalhes do mapa.
 
 - `index_v27.html`: derivada do `index_v26.html`; usa `maps/demo_v27.js` para carregar duas imagens simuladas de degradação em sequência.
+
+- `index_v28.html`: derivada do `index_v27.html`; adiciona painel direito de chat simulado, recolhível e redimensionável, com recursos em `chat-sidebar/`.
