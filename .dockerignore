@@ -2,6 +2,7 @@
 !requirements.txt
 !backend/
 !backend/*.py
+!backend/dashboard_demo.json
 !index_v10.html
 !index_v12.html
 !index_v17.html
