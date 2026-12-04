@@ -12,7 +12,7 @@ O arquivo `CONCEITO_RELIFE.TXT`, na raiz do projeto, é a referência principal 
 - Não crie commits vazios nem faça commit ou push em tarefas sem alterações de arquivos, como perguntas, análises e planejamento.
 - Nunca use `--force`, `--no-verify` ou equivalentes sem pedido explícito do usuário. Se alguma verificação, o commit ou o push falhar, informe o erro exato e não contorne a falha nem declare sucesso.
 - Uma instrução explícita do usuário para não fazer commit ou push em determinada tarefa prevalece sobre esta autorização.
-- Após concluir o full push commit, informe apenas: "Executei a tarefa e o full push commit, com a mensagem: `<mensagem do commit>`."
+- Ao concluir uma tarefa com execução, responda de forma extremamente sucinta: comece com "Na última execução eu executei:" e apresente uma lista numerada curta e condensada das principais tarefas realizadas. Se houver full push commit, inclua na lista que ele foi feito e sua mensagem. Informe falhas ou pendências relevantes, quando houver.
 
 ## Versionamento do front-end (obrigatório)
 
