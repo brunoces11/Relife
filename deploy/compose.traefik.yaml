@@ -19,7 +19,7 @@ services:
       RELIFE_MAX_VOLUME_BYTES: ${RELIFE_MAX_VOLUME_BYTES:?Defina o limite do volume em bytes}
       RELIFE_GOOGLE_MAPS_API_KEY: ${RELIFE_GOOGLE_MAPS_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-6.1-terra}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-6-luna}
     volumes:
       - type: bind
         source: /compose/volume/relife/data

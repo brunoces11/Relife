@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     attachments_path: Path | None = None
     google_maps_api_key: str = ""  # Chave pública de navegador, restrita por domínio e API.
     openai_api_key: SecretStr = Field(default=SecretStr(""), validation_alias="OPENAI_API_KEY")
-    openai_chat_model: str = Field(default="gpt-6.1-terra", validation_alias="OPENAI_CHAT_MODEL", min_length=1, max_length=100)
+    openai_chat_model: str = Field(default="gpt-6-luna", validation_alias="OPENAI_CHAT_MODEL", min_length=1, max_length=100)
     durability_mode: Literal["full"] = Field(default="full", validation_alias="RELATE_DURABILITY_MODE")
 
     @field_validator("database_path")
