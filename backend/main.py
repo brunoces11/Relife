@@ -14,12 +14,17 @@ from pydantic import ValidationError
 from backend.config import Settings
 from backend.contracts import (CorrectPerson, ExistingPersonRecord, IdentifyPerson, OperatorCreate,
                                SubmissionKey, SupplyInput, parse_submission_payload, submission_fingerprint)
-from backend import attachments, dashboard_demo, repository
+from backend import attachments, chat, dashboard_demo, repository
 from backend.storage import Storage
 
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v48.html": "index_v48.html",
+    "/chat-sidebar/context_v48.js": "chat-sidebar/context_v48.js",
+    "/chat-sidebar/chat-sidebar_v48.js": "chat-sidebar/chat-sidebar_v48.js",
+    "/graph/graph_v48.js": "graph/graph_v48.js",
+    "/maps/demo_v48.js": "maps/demo_v48.js",
     "/people-dashboard/people_v45.js": "people-dashboard/people_v45.js",
     "/people-dashboard/people_v44.js": "people-dashboard/people_v44.js",
     "/people-dashboard/portraits/women-42.jpg": "people-dashboard/portraits/women-42.jpg",
@@ -155,7 +160,10 @@ async def lifespan(app: FastAPI):
     await storage.start()
     app.state.storage = storage
     app.state.google_maps_api_key = settings.google_maps_api_key.strip()
+    chat_service = None
     try:
+        chat_service = chat.ChatService(settings)
+        app.state.chat = chat_service
         await storage.run(dashboard_demo.ensure_dataset)
         directory = settings.attachments_path or settings.database_path.parent / "attachments"
         directory.mkdir(parents=True, exist_ok=True)
@@ -177,10 +185,15 @@ async def lifespan(app: FastAPI):
         await storage.run(recover)
         yield
     finally:
-        await storage.close()
+        try:
+            if chat_service is not None:
+                await chat_service.close()
+        finally:
+            await storage.close()
 
 
 app = FastAPI(lifespan=lifespan)
+app.add_api_route("/api/chat", chat.endpoint, methods=["POST"])
 
 
 async def execute(request, operation):
@@ -352,7 +365,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v45.html")
+    return FileResponse(ROOT / "index_v48.html")
 
 
 @app.get("/import", include_in_schema=False)

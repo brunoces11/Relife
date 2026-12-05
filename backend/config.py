@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     database_path: Path
     attachments_path: Path | None = None
     google_maps_api_key: str = ""  # Chave pública de navegador, restrita por domínio e API.
+    openai_api_key: SecretStr = Field(default=SecretStr(""), validation_alias="OPENAI_API_KEY")
+    openai_chat_model: str = Field(default="gpt-6.1-terra", validation_alias="OPENAI_CHAT_MODEL", min_length=1, max_length=100)
     durability_mode: Literal["full"] = Field(default="full", validation_alias="RELATE_DURABILITY_MODE")
 
     @field_validator("database_path")

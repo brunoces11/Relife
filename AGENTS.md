@@ -124,3 +124,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v45.html`: derivada do `index_v44.html`; carrega o Dashboard pela API com os 22 últimos exemplos persistidos no Relate, sem prévia estática antes da resposta e sem misturar exemplos aos cadastros da operação.
 
 - `index_v47.html`: derivada do `index_v46.html`; usa `chat-sidebar/chat-sidebar_v47.js` para apresentar Novo chat (+), seletor de sessões locais, estado vazio e restauração do histórico na prévia estática, com validação dos registros salvos.
+
+- `index_v48.html`: derivada do `index_v47.html`; integra o chat à API da OpenAI pelo backend, preserva sessões locais e envia contexto atualizado da interface, incluindo dados estruturados do grafo e do mapa.

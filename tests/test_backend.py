@@ -53,7 +53,7 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/people-dashboard/people_v45.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.css").status_code == 200
-        assert 'src="./chat-sidebar/chat-sidebar_v36.js"' in client.get("/").text
+        assert 'src="./chat-sidebar/chat-sidebar_v48.js"' in client.get("/").text
         assert 'class="command-bar"' not in client.get("/app_v30.js").text
         assert 'const collapsedWidth = 32.4;' in client.get("/chat-sidebar/chat-sidebar_v30.js").text
         assert "<span>RELIFE<small>connect to find</small></span>" in client.get("/app_v23.js").text
