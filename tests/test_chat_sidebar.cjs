@@ -195,7 +195,9 @@ test('conteúdo recebido vira texto e não HTML; títulos longos são abreviados
   const bubble = userMessage.children[1];
   assert.equal(bubble.textContent, content.trim());
   assert.equal(bubble.children.length, 0);
-  assert.ok(Array.from(chat.options()[0].textContent).length <= 49);
+  const title = Array.from(content).slice(0, 50).join('') + '…';
+  assert.equal(chat.options()[0].textContent, title);
+  assert.equal(chat.sessions.title, title);
 });
 
 test('mensagem vazia não cria sessão nem grava uma resposta', () => {

@@ -82,7 +82,7 @@
     const firstMessage = chat.turns[0]?.user.replace(/\s+/g, ' ');
     if (!firstMessage) return `New chat ${chat.number}`;
     const characters = Array.from(firstMessage);
-    return characters.length > 48 ? `${characters.slice(0, 48).join('')}…` : firstMessage;
+    return characters.length > 50 ? `${characters.slice(0, 50).join('')}…` : firstMessage;
   }
 
   function addMessage(author, content, isUser) {
@@ -108,6 +108,7 @@
     }));
     sessions.value = chat?.id ?? '';
     sessions.disabled = chats.length === 0;
+    sessions.title = chat ? chatTitle(chat) : 'Chats saved in this browser';
 
     messages.replaceChildren();
     if (chat?.turns.length) {
