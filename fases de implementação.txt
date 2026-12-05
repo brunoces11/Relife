@@ -82,10 +82,10 @@ Conclusão: ambiente instalado, servidor inicia e encerra, painel permanece aces
 FASE 03 — MODELO, IDENTIFICADORES E CONTRATOS
 Dependência: fase 02 concluída. Objetivo: contratos compartilhados entre backend, interface e visualizações.
 
-1. Definir modelos validados de Pessoa, Registro de acontecimento, Local, Operador, Envio e Anexo, com Pessoa ← Registro → Local e fonte/proveniência quando disponível.
+1. A implementação inicial usa Pessoa, Registro de informação, Local, Operador, Envio e Anexo. A ontologia atual de referência, incluindo Ação e situações complementares, está em CONCEITO_RELIFE.TXT; sua compatibilização com este contrato requer migração e preservação das fontes e dos dados existentes.
 2. Separar ID técnico imutável, código legível e referência de apresentação. O código de pessoa permanece estável. Formato de apresentação: OPERADOR-NÚMERO | NOME OU DESCRIÇÃO | IDADE OU FAIXA.
 3. Operador sem login: atribuir código de cinco letras pelo servidor, verificar disponibilidade e identificá-lo como informação declarada, não identidade autenticada. Reutilização por identificador explícito, não pela igualdade de nome. A sequência identifica cadastros iniciais por operador e não deve ser reutilizada.
-4. No cadastro concluído exigir idade informada ou faixa estimada; validar limites coerentes e não inventar idade. Nome inicial conhecido sem prefixo; pessoa sem nome com NI_ e poucas características úteis; identificação posterior I_ no mesmo cadastro, preservando código, histórico, fonte e momento.
+4. No cadastro concluído exigir idade informada ou faixa estimada; validar limites coerentes e não inventar idade. Nome inicial conhecido sem prefixo; pessoa sem nome com NI_ e características úteis; identificação posterior I_ no mesmo cadastro, preservando código, histórico, fonte e momento. A convenção conceitual e os limites atuais constam em CONCEITO_RELIFE.TXT.
 5. Manter horários de acontecimento e recebimento separados. Não inferir local atual nem identidade apenas pelo recebimento mais recente.
 6. Definir contrato de submissão multipart com campo payload JSON validado e anexos opcionais; a primeira entrega admite uma pessoa e um registro inicial por envio. Relatos sobre pessoa existente são registros separados. Esta é uma simplificação da demo, não alteração do conceito de que um envio futuro pode envolver mais pessoas.
 7. Especificar chave de idempotência, tratamento de reenvio com conteúdo diferente, erros, formato dos identificadores e controle de revisão para edição concorrente. Testar as regras de domínio.

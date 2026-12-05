@@ -8,6 +8,10 @@ EM OPERAÇÕES DE RESPOSTA A DESASTRES
 Consolidar o contexto, os objetivos, as regras e as decisões
 construídas ao longo da conversa.
 
+Este documento é a fonte principal para o conceito, a ontologia e as
+convenções de identificação. Ele define o modelo pretendido; o código
+e os dados existentes ainda podem exigir adaptação e validação.
+
 Este documento será a referência para derivar:
 - O plano de implementação.
 - O modelo de dados e a ontologia.
@@ -200,7 +204,7 @@ Incluído:
 - Descrições e fotos para apoiar a busca.
 - Correspondências, duplicidades e divergências.
 - Histórico de atualizações.
-- Operadores e locais como contexto da informação.
+- Operadores e locais como nós relacionados às informações.
 
 Fora do primeiro escopo:
 - Gestão de estoques e suprimentos.
@@ -243,14 +247,15 @@ A direção é um único grafo com quatro tipos principais de nó:
 
 PESSOA ASSISTIDA
 Pessoa que é alvo da aplicação: procurada, encontrada, resgatada,
-ferida, acolhida, em atendimento ou falecida. Sua ficha pode reunir
-nome ou descrição, idade ou faixa estimada, características, fotos,
-identificadores e histórico.
+ferida, acolhida, em atendimento ou falecida. Sua ficha reúne, quando
+disponíveis, código, nome ou descrição, idade ou faixa estimada,
+características, fotos, situações e histórico com suas fontes.
 
 OPERADOR
 Pessoa que atua na operação, como médico, enfermeiro, bombeiro ou
-voluntário. Pode realizar uma ação ou registrar uma informação.
-Quem registra e quem executa uma ação podem ser pessoas diferentes.
+voluntário. Possui código, nome declarado e função quando informada.
+Pode realizar uma ação ou registrar uma informação; quem registra
+e quem executa uma ação podem ser pessoas diferentes.
 
 AÇÃO
 Algo feito ou observado em relação a uma pessoa assistida, como
@@ -259,8 +264,9 @@ pode integrar o histórico da pessoa, com data, local e fonte quando
 conhecidos. Avistar alguém é a ação de vê-la.
 
 LOCAL
-Tenda, hospital, abrigo, escola ou outro lugar relevante. Cada local
-terá uma referência própria para distinguir nomes parecidos.
+Tenda, hospital, abrigo, escola, área de resgate ou outro ponto
+relevante. Cada local terá referência própria, tipo e descrição;
+coordenadas são opcionais e dependem da informação disponível.
 
 Relações conceituais, conforme a informação disponível:
 Operador → realizou ou registrou → Ação → refere-se a → Pessoa assistida.
@@ -276,6 +282,61 @@ Relatos, fontes, envios e anexos preservam o contexto e a origem das
 informações. Nem todo relato comprova que uma ação ocorreu, nem que
 um operador conhecido a executou. Sua representação técnica e os
 nomes definitivos das relações ainda serão detalhados.
+
+SITUAÇÕES DA PESSOA ASSISTIDA
+
+Código | Inglês / Português              | Significado
+CARE   | Care / Atendimento              | Atendimento em andamento.
+INTA   | Intake / Acolhimento             | Acolhimento em andamento.
+HOME   | Homeless / Desabrigada           | Sem moradia disponível.
+UNID   | Unidentified / Não identificada  | Nome ainda não identificado.
+MISS   | Missing / Desaparecida           | Existe busca ativa pela pessoa.
+DISC   | Discharge / Alta                 | Alta de um atendimento específico.
+DECE   | Deceased / Óbito                 | Informação de óbito registrada.
+
+Estes são códigos conceituais de situações, não novos tipos de nó nem
+parte do código fixo da pessoa. MISS e DECE são as grafias propostas
+nesta conversa; o nome técnico das propriedades ainda será definido.
+Identificação, busca, atendimento, acolhimento, moradia e condição
+são dimensões distintas, não estágios obrigatórios ou exclusivos.
+Uma pessoa pode ter UNID, CARE e HOME simultaneamente, por exemplo.
+CARE e INTA também podem coexistir, sem presumir alta automática.
+
+UNID diz respeito ao nome, não à existência de cadastro ou ao local.
+Uma pessoa com nome conhecido pode estar desaparecida (MISS). Uma
+pessoa sem nome pode estar cadastrada e receber atendimento. HOME
+não implica que haja acolhimento nem que tenha perdido familiares;
+perda de responsáveis também não comprova perda da moradia.
+
+DISC representa uma alta ocorrida, vinculada a um atendimento e à sua
+data quando conhecida, não um estado global permanente. A pessoa
+pode permanecer acolhida ou receber atendimento novamente. A ausência
+de uma situação não confirma seu oposto; dados podem ser desconhecidos,
+relatados ou contestados. Guardar fonte, momento do fato, recebimento
+e correções quando disponíveis, sem inventar confirmação ou datas.
+Óbito é informação registrada, com sua fonte e situação de confirmação.
+O número de pessoas ainda não mapeadas é desconhecido.
+
+AÇÕES E SITUAÇÕES
+
+- Registrar desaparecimento: pode iniciar busca e indicar MISS.
+- Avistar ou resgatar: acrescenta informação; não encerra a busca por si.
+- Identificar: registra o nome e, quando cabível, a evolução NI_ → I_;
+  UNID deixa de ser atual, preservando a origem e o histórico.
+- Atender e acolher: podem indicar CARE e INTA enquanto em andamento.
+- Registrar situação de moradia: pode indicar HOME quando informado.
+- Conceder alta: registra DISC no atendimento específico, preservando
+  outros acolhimentos ou atendimentos independentes.
+- Registrar óbito: registra a informação que pode sustentar DECE.
+- Transferir e registrar chegada: são ações distintas; destino previsto
+  não comprova chegada. Encerrar busca registra a decisão que encerra MISS.
+
+Um relato ou sugestão não comprova o fato nem deve atribuir a alguém
+uma ação não informada. A confirmação de correspondência é revisável;
+identificar alguém não encerra automaticamente a busca nem garante
+que a pessoa esteja no último local informado ou em segurança.
+As regras precisas de atualização e de resolução de conflitos dependem
+de validação antes da implementação; relatos e evidências são preservados.
 
 EXEMPLOS DE NÓS E RELAÇÕES
 
@@ -489,7 +550,9 @@ MARAX-001 | NI_LOIRA_OCULOS_CABELO_CURTO_BLUSA_AZUL | 08A12
 NI_ significa que a pessoa permanece sem nome identificado.
 
 Após o prefixo, apresentar características úteis em uma descrição
-provisória legível; a quantidade não é fixa.
+provisória legível. A regra conceitual não fixa quantidade; o contrato
+atual limita a três entradas e precisa ser compatibilizado antes de
+permitir mais, sem perder dados ou alterar cadastros existentes.
 
 A descrição completa e as fotos ficam na ficha.
 
@@ -587,6 +650,7 @@ Permitir combinar:
 - Código do cadastro.
 - Pessoas ainda não identificadas: NI_.
 - Pessoas identificadas posteriormente: I_.
+- Situações CARE, INTA, HOME, UNID, MISS, DISC e DECE, quando informadas.
 - Idade informada.
 - Uma ou várias faixas etárias.
 - Características.
@@ -937,6 +1001,7 @@ PRIMEIRA ENTREGA PRETENDIDA
 - Página responsiva de captura.
 - Acesso por celular conectado à rede local.
 - Cadastro de conhecidos e desconhecidos.
+- Situações complementares, com fonte e histórico, conforme a seção 7.
 - Política de referência e prefixos NI_ e I_.
 - Idade informada ou faixa estimada.
 - Preservação e ingestão de relatos e anexos.
@@ -999,7 +1064,12 @@ Validar cenários como:
 - Vários operadores no mesmo local.
 - Operador que começa a coletar antes de ser cadastrado.
 - Reinício ou repetição de sua numeração de campo.
-- Pessoa que passa de NI_ para I_.
+- Pessoa que passa de NI_ para I_, sem mudar o código.
+- Pessoa não identificada em atendimento e acolhimento simultâneos.
+- Pessoa identificada com busca ativa; relato de avistamento sem encerrar busca.
+- Pessoa desabrigada sem acolhimento e pessoa acolhida sem desabrigo.
+- Alta de um atendimento seguida por outro atendimento, mantendo acolhimento.
+- Óbito relatado com fonte e confirmação preservadas.
 - Reenvio do mesmo material.
 - Relatos independentes sobre o mesmo acontecimento.
 - Informações recebidas fora de ordem.
@@ -1018,7 +1088,10 @@ as pessoas diferentes que sugeriu relacionar.
 
 - Nome definitivo do produto.
 - Base original e amostras de dados para mapear à ontologia.
-- Campos finais, relações e regras de validação.
+- Campos técnicos, relações e regras de validação e atualização das situações.
+- Validação das grafias propostas MISS e DECE e das regras de uso de DISC.
+- Compatibilização do modelo existente de relatos e dos indicadores do painel
+  com ações e situações simultâneas, preservando dados e histórico.
 - Detalhamento dos identificadores técnicos internos.
 - Tratamento de sequências reiniciadas pelo mesmo operador.
 - Identificação física de pessoas durante a coleta e transferências.
@@ -1033,9 +1106,12 @@ as pessoas diferentes que sugeriu relacionar.
 - Layout e navegação detalhados.
 - Arquitetura da coleta offline futura.
 
-Não foi fornecida nesta conversa uma base original concreta.
-O mapeamento definitivo dos dados para a ontologia dependerá
-da inspeção dessa base.
+O modelo já implementado precisa ser confrontado com esta ontologia:
+o backend usa nós Record para relatos e o painel demonstrativo usa uma
+única situação por pessoa. Isso não representa necessariamente ações
+ou situações simultâneas. A migração e o mapeamento exigem análise dos
+dados existentes, dos contratos, das fontes e dos testes; não se deve
+converter relatos em ações ou atribuir situações sem evidência.
 
 O próximo trabalho será derivar os planos de implementação
 e de frontend a partir deste contexto, fechando essas decisões
