@@ -126,3 +126,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v47.html`: derivada do `index_v46.html`; usa `chat-sidebar/chat-sidebar_v47.js` para apresentar Novo chat (+), seletor de sessões locais, estado vazio e restauração do histórico na prévia estática, com validação dos registros salvos.
 
 - `index_v48.html`: derivada do `index_v47.html`; integra o chat à API da OpenAI pelo backend, preserva sessões locais e envia contexto atualizado da interface, incluindo dados estruturados do grafo e do mapa.
+
+- `index_v49.html`: derivada do `index_v48.html`; preserva a interface acumulada, conecta o Dashboard aos cadastros da operação, identifica os indicadores demonstrativos e cadastra operadores pela API, com contexto do chat ajustado às fontes.

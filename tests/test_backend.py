@@ -47,9 +47,9 @@ def test_routes_and_static_allowlist(configured):
     with TestClient(app) as client:
         assert client.get("/health").json() == {"status": "ok"}
         assert client.get("/ready").json() == {"status": "ready"}
-        assert 'src="./operators/operators_v34.js"' in client.get("/").text
+        assert 'src="./operators/operators_v49.js"' in client.get("/").text
         assert 'src="./app_v39.js"' in client.get("/").text
-        assert 'src="./people-dashboard/people_v45.js"' in client.get("/").text
+        assert 'src="./people-dashboard/people_v49.js"' in client.get("/").text
         assert client.get("/people-dashboard/people_v45.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.css").status_code == 200

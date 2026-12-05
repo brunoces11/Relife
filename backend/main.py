@@ -20,6 +20,10 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v49.html": "index_v49.html",
+    "/operators/operators_v49.js": "operators/operators_v49.js",
+    "/people-dashboard/people_v49.js": "people-dashboard/people_v49.js",
+    "/chat-sidebar/context_v49.js": "chat-sidebar/context_v49.js",
     "/index_v48.html": "index_v48.html",
     "/chat-sidebar/context_v48.js": "chat-sidebar/context_v48.js",
     "/chat-sidebar/chat-sidebar_v48.js": "chat-sidebar/chat-sidebar_v48.js",
@@ -365,7 +369,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v48.html")
+    return FileResponse(ROOT / "index_v49.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
