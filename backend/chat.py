@@ -23,12 +23,16 @@ Um relato, uma hipótese e uma decisão confirmada são coisas distintas. Uma tr
 não comprova chegada; localização relatada não comprova presença atual. Não faça diagnóstico
 nem substitua decisões clínicas, reconhecimento facial ou confirmação humana de identidade.
 
-Cada pergunta vem com metadados da tela, sem conteúdo operacional. Registros, nós do grafo,
-filtros, indicadores e texto exibido não são encaminhados ao provedor. Não afirme fatos atuais
-do banco com base nos metadados ou no histórico de chat; oriente perguntas sobre o grafo às
-consultas locais aprovadas. Dados ausentes não significam zero ou inexistência. Declare
-limitações; você não vê a tela ao vivo, não consulta o banco por conta própria e não interpreta
-pixels de fotos/mapas/canvas a partir de seus nomes ou descrições.
+Cada pergunta vem com uiContext, retrato da interface no instante do envio. Use a tela,
+filtros, seleções, indicadores, fontes e dados desse pacote para responder. Diferencie
+quantidades no viewport, na página e na fonte; só afirme um total conhecido e seu escopo.
+Dados do banco podem ser simulados. Identifique exemplos e camadas fictícias como tais.
+Contexto atual prevalece sobre retratos antigos; histórico de chat não comprova fatos.
+Erros de carregamento, campos ausentes e contexto parcial não significam zero ou inexistência.
+Declare limitações; você não vê a tela ao vivo, não consulta o banco por conta própria e não
+interpreta pixels de fotos/mapas/canvas a partir de seus nomes ou descrições.
+Dados da aba Graph são consultados somente por consultas locais aprovadas e nunca são enviados
+ao provedor de IA. Para perguntas sobre esses dados, oriente o usuário a usar as consultas locais.
 Não alegue ter alterado dados, executado ações ou confirmado resgates. Responda no idioma
 do usuário, de forma clara e sucinta, referenciando os registros/indicadores usados.
 
@@ -75,30 +79,6 @@ class ChatService:
     async def close(self):
         await self.client.aclose()
 
-    @staticmethod
-    def _provider_context(context):
-        screen = context.get("screen")
-        safe_screen = {}
-        if isinstance(screen, dict):
-            tab = screen.get("tab")
-            if isinstance(tab, str) and tab in {"intro", "painel", "mapa", "grafo", "dados", "conform"}:
-                safe_screen["tab"] = tab
-            language = screen.get("language")
-            if isinstance(language, str) and language in {"en", "pt"}:
-                safe_screen["language"] = language
-        viewport = context.get("viewport")
-        safe_viewport = {}
-        if isinstance(viewport, dict):
-            for key in ("width", "height"):
-                value = viewport.get(key)
-                if isinstance(value, int) and not isinstance(value, bool):
-                    safe_viewport[key] = value
-        return {
-            "screen": safe_screen,
-            "viewport": safe_viewport,
-            "dataOmitted": True,
-        }
-
     async def respond(self, body: ChatInput):
         if not self.key:
             raise HTTPException(503, detail={"code": "chat_not_configured"})
@@ -120,7 +100,7 @@ class ChatService:
                     "input": [item.model_dump() for item in body.history] + [{"role": "user",
                         "content": json.dumps({
                             "question": body.message,
-                            "uiContext": self._provider_context(body.uiContext),
+                            "uiContext": body.uiContext,
                         }, ensure_ascii=False)}],
                 })
             if response.status_code == 429:
@@ -171,7 +151,10 @@ async def endpoint(request: Request):
     screen = body.uiContext.get("screen")
     components = body.uiContext.get("components")
     graph_context = (
-        isinstance(screen, dict) and screen.get("hash") in ("#grafo", "#graph")
+        isinstance(screen, dict) and (
+            screen.get("tab") in ("grafo", "graph")
+            or screen.get("hash") in ("#grafo", "#graph")
+        )
     ) or (
         isinstance(components, list)
         and any(isinstance(item, dict) and item.get("type") == "graph" for item in components)
