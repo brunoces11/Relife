@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#336d99">
+    <meta name="description" content="RELIFE — an interface to bring information together and support the search for people.">
+    <title>RELIFE</title>
+    <link rel="stylesheet" href="./styles_v2.css">
+    <link rel="stylesheet" href="./assistant.css?revision=4">
+    <link rel="stylesheet" href="./chat-sidebar/chat-sidebar.css">
+    <link rel="stylesheet" href="./operators/operators_v34.css">
+    <style>
+      .intro-nav [data-open-chat][aria-pressed="true"],.intro-nav [data-tab="intro"][data-intro-selected]{background:#3f789e;color:#fff;border-color:#3f789e}
+      .intro-nav [data-open-chat][aria-pressed="true"] .add-icon,.intro-nav [data-tab="intro"][data-intro-selected] .add-icon{background:rgba(255,255,255,.16);color:#fff}
+      .intro-nav [data-tab="intro"][aria-current="page"]:not([data-intro-selected]){background:#f7faff}
+      .chat-sidebar__header .chat-sidebar__mark > svg{width:21.6px;height:21.6px}
+      .chat-sidebar__header > div > h2{font-size:calc(14px + 2pt)}
+      .chat-sidebar__header{gap:8px;padding-left:16px;padding-right:16px;flex-wrap:wrap;flex-shrink:0}
+      .chat-sidebar__heading{flex:none}
+      .chat-sidebar__header .chat-sidebar__heading p{font-size:10px}
+      .chat-sidebar__actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:1 1 263px;min-width:0}
+      .chat-sidebar__sessions,.chat-sidebar__new{height:32px;border:1px solid #dce4ec;border-radius:8px;background:#fff;color:#355a77}
+      .chat-sidebar__sessions{flex:0 1 225px;min-width:0;width:225px;padding:0 5px;font:inherit;font-size:11px;text-overflow:ellipsis}
+      .chat-sidebar__new{display:grid;place-items:center;flex:none;width:32px;padding:0}
+      .chat-sidebar__new:hover{background:#e5edf5}
+      .chat-sidebar__new:focus-visible,.chat-sidebar__sessions:focus-visible{outline:2px solid #336d99;outline-offset:2px}
+      .chat-sidebar__new svg{width:16px;height:16px}
+      .chat-sidebar__empty,.chat-sidebar__status{margin:0;color:#586978;font-size:12px;line-height:1.5}
+      .chat-sidebar__empty{margin:auto;text-align:center;max-width:250px}
+      .chat-sidebar__empty strong{display:block;margin-bottom:8px;color:#355a77;font-size:15px}
+      .chat-sidebar__bubble{white-space:pre-wrap}
+      .chat-sidebar__status{color:#8b352d}
+      .chat-sidebar__status:empty{display:none}
+      .chat-sidebar__retry{align-self:flex-start;padding:7px 10px;border:1px solid #dce4ec;border-radius:8px;background:#fff;color:#355a77;font:inherit;font-size:12px}
+      .chat-sidebar__send:disabled{opacity:.5;cursor:wait}
+    </style>
+    <style>
+      @media(max-width:760px){.chat-sidebar.is-collapsed{width:32.4px}.chat-sidebar.is-collapsed .chat-sidebar__toggle{left:4.2px}}
+      #app{padding:0}.app-frame{width:100%;min-height:100vh;border:0;border-radius:0;box-shadow:none}
+      #app > .app-frame > .sidebar > .brand{font-size:calc(23px + 2pt);font-weight:800;width:fit-content;transform:scale(1.15);transform-origin:left center}
+      #app > .app-frame > .sidebar > .brand small{font-size:calc(10px + 2pt);margin-top:4.5px}
+      #app > .app-frame > .sidebar > .brand > .brand-mark{position:relative;flex:none;background:transparent;border-radius:0;filter:drop-shadow(0 3px 2px rgba(108,35,37,.22))}
+      #app > .app-frame > .sidebar > .brand > .brand-mark::before{content:"";width:32px;height:32px;clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%);background:linear-gradient(135deg,#f18b81 0%,#d95c55 42%,#a93838 100%);box-shadow:inset 1px 1px 2px rgba(255,255,255,.55),inset -2px -2px 2px rgba(100,22,28,.35)}
+      #app > .app-frame > .sidebar > .brand > .brand-mark .icon{display:none}
+      @media(max-width:760px){#app > .app-frame > .sidebar > .brand{font-size:calc(20px + 2pt)}}
+      #app > .app-frame > .sidebar > .sidebar-content > .add-list > .add-button:nth-of-type(-n+3) > span:nth-of-type(2){font-size:calc(1em + 2pt)}
+      #app > .app-frame > .main-area{padding:22.5px 25.5px 14.25px}
+      #app > .app-frame > .main-area > #workspace.workspace{padding:23.49px 34.8px 31.32px}
+      #app > .app-frame > .main-area > #workspace.workspace > .welcome-card{margin-top:0}
+      #app > .app-frame > .main-area > #workspace.workspace{flex:none;min-height:0;border-radius:0 0 20px 20px}
+      @media(min-width:761px){#app > .app-frame > .main-area > #workspace.workspace{margin-bottom:17px}}
+      #app > .app-frame > .main-area > #workspace.workspace > .steps{margin-top:20px}
+      @media(max-width:1050px){#app > .app-frame > .main-area{padding:19.5px 16.5px 13.5px}#app > .app-frame > .main-area > #workspace.workspace{padding:19.575px 26.1px 26.1px}}
+      @media(max-width:760px){#app > .app-frame > .main-area{padding:15px 11.25px}#app > .app-frame > .main-area > #workspace.workspace{padding:16.3125px 18.27px 21.75px}}
+      #app > .app-frame > .main-area > .navigation{padding-left:0}
+      #app > .app-frame > .main-area > .navigation .tab,#app > .app-frame > .main-area > .navigation > .export-button{height:43.35px}
+      @media(max-width:760px){#app > .app-frame > .main-area > .navigation .tab,#app > .app-frame > .main-area > .navigation > .export-button{height:38.25px}}
+      #app > .app-frame > .main-area > .navigation .tab{font-size:13px;font-weight:700}
+      @media(max-width:1050px){#app > .app-frame > .main-area > .navigation .tab{font-size:12px}}
+      #app > .app-frame > .main-area > .navigation > .tabs > .tab:nth-of-type(-n+5) > span{font-size:calc(1em + 2pt)}
+      #app > .app-frame > .main-area > .command-bar{position:sticky;z-index:2;bottom:19px;flex-shrink:0;margin-top:auto;height:48.45px;padding-top:2px;padding-bottom:2px}
+      #app > .app-frame > .main-area > .command-bar > button{border-radius:50%;flex:none}
+      #app > .app-frame > .main-area > #workspace.workspace:has(.conform-frame){padding:0}
+      .conform-frame{display:block;width:100%;min-height:720px;height:78vh;border:0;border-radius:0 0 20px 20px}
+      @media(max-width:1050px){#app > .app-frame > .main-area > .command-bar{bottom:18px}}
+      @media(max-width:760px){#app > .app-frame > .main-area > .command-bar{position:fixed;bottom:20px;left:15px;right:15px}}
+      #app:has(> .app-frame > .main-area > #workspace > .relife-graph){min-height:100dvh}
+      #app > .app-frame:has(> .main-area > #workspace > .relife-graph){height:100dvh;min-height:0}
+      #app > .app-frame > .main-area:has(> #workspace > .relife-graph){min-height:0}
+      #app > .app-frame > .main-area > #workspace.workspace:has(> .relife-graph){flex:1 1 0;min-height:0;overflow:hidden}
+      #app > .app-frame > .main-area > #workspace > .relife-graph{height:100%;min-height:0;display:flex;flex-direction:column}
+      #app > .app-frame > .main-area > #workspace > .relife-graph > [data-graph-limit]:empty{display:none}
+      #app > .app-frame > .main-area > #workspace > .relife-graph > .graph-stage{flex:1 1 0;min-height:0}
+      #app > .app-frame > .main-area > #workspace > .relife-graph > .graph-stage > .graph-canvas{height:100%;margin:0}
+      @media(max-width:760px){
+        #app > .app-frame:has(> .main-area > #workspace > .relife-graph){display:flex;flex-direction:column}
+        #app > .app-frame > .main-area:has(> #workspace > .relife-graph){flex:1 1 0}
+        #app > .app-frame > .main-area:has(> #workspace > .relife-graph) > .command-bar{position:static;margin-top:17px}
+      }
+    </style>
+    <link rel="stylesheet" href="./target-mode/target-mode.css">
+    <link rel="stylesheet" href="./tabular/tabular_v50.css">
+    <link rel="stylesheet" href="./graph/graph_v14.css">
+    <link rel="stylesheet" href="./maps/maps.css">
+    <link rel="stylesheet" href="./maps/demo_v20.css?revision=8">
+    <link rel="stylesheet" href="./maps/demo_v25.css">
+    <style>.relife-map__detail:not(:has(> .relife-map__browse:not([hidden]))) { display: none; }.relife-map__add-image:disabled { opacity: 1; background: #173d60; cursor: default; }</style>
+    <script src="./tabular/tabular_v51.js" defer></script>
+    <script src="./graph/g6-5.1.1.min.js" defer></script>
+    <script src="./graph/graph_v50.js" defer></script>
+    <script src="./maps/maps_v3.js" defer></script>
+    <script src="./maps/demo_v51.js" defer></script>
+    <link rel="stylesheet" href="./relife-intro.css">
+    <script src="./relife-intro-v50.js" defer></script>
+    <script src="./operators/operators_v49.js" defer></script>
+    <link rel="stylesheet" href="./people-dashboard/people_v43.css">
+    <link rel="stylesheet" href="./people-dashboard/people_v50.css">
+    <style>
+      .people-grid .people-tile{background:#f1f1f1;color:#c4c4c4}
+      .people-profile-avatar:not(.has-photo){background:#f1f1f1;color:#c4c4c4}
+      .people-grid .people-tile img{filter:grayscale(1)}
+      @media(hover:hover){.people-grid .people-tile:hover img{filter:grayscale(0)}}
+    </style>
+    <script src="./people-dashboard/people_v51.js" defer></script>
+    <script src="./app_v40.js" defer></script>
+    <script src="./chat-sidebar/context_v49.js" defer></script>
+    <script src="./chat-sidebar/chat-sidebar_v48.js" defer></script>
+    <script src="./target-mode/target-mode.js" defer></script>
+    <script>
+      (() => {
+        const key = 'relife.dashboard.reload.v23';
+        const selectors = ['#workspace', '.sidebar-content', '.navigation', '.table-scroll'];
+        const readPosition = element => ({left: element.scrollLeft, top: element.scrollTop});
+
+        window.addEventListener('pagehide', () => {
+          const active = document.querySelector('.tab.active, [data-tab="intro"][aria-current="page"]');
+          if (!active) return;
+          const scroll = Object.fromEntries(selectors.map(selector => {
+            const element = document.querySelector(selector);
+            return [selector, element ? readPosition(element) : null];
+          }));
+          try {
+            sessionStorage.setItem(key, JSON.stringify({tab: active.dataset.tab, scroll,
+              window: {left: window.scrollX, top: window.scrollY}}));
+          } catch (_) { /* A página continua utilizável se o armazenamento estiver indisponível. */ }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+          if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') return;
+          let saved;
+          try { saved = JSON.parse(sessionStorage.getItem(key)); } catch (_) { return; }
+          if (!saved || !['intro', 'painel', 'mapa', 'grafo', 'dados', 'conform'].includes(saved.tab)) return;
+          const tab = [...document.querySelectorAll('[data-tab]')].find(item => item.dataset.tab === saved.tab);
+          if (!tab) return;
+          if (!tab.classList.contains('active') && tab.getAttribute('aria-current') !== 'page' && !location.hash) {
+            tab.click();
+            if (saved.tab === 'intro') tab.removeAttribute('data-intro-selected');
+          }
+
+          let frame = 0, stopped = false;
+          const restore = () => {
+            frame = 0;
+            for (const selector of selectors) {
+              const element = document.querySelector(selector), position = saved.scroll?.[selector];
+              if (element && Number.isFinite(position?.left) && Number.isFinite(position?.top)) {
+                element.scrollLeft = position.left;
+                element.scrollTop = position.top;
+              }
+            }
+            if (Number.isFinite(saved.window?.left) && Number.isFinite(saved.window?.top)) {
+              window.scrollTo(saved.window.left, saved.window.top);
+            }
+          };
+          const schedule = () => { if (!stopped && !frame) frame = requestAnimationFrame(restore); };
+          const observer = new MutationObserver(schedule);
+          const stop = () => {
+            stopped = true;
+            observer.disconnect();
+            if (frame) cancelAnimationFrame(frame);
+            window.removeEventListener('load', schedule);
+            for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+              window.removeEventListener(event, stop, true);
+            }
+          };
+          observer.observe(document.querySelector('#workspace'), {childList: true, subtree: true});
+          for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+            window.addEventListener(event, stop, {capture: true, once: true});
+          }
+          window.addEventListener('load', schedule, {once: true});
+          setTimeout(stop, 30000);
+          schedule();
+        }, {once: true});
+      })();
+    </script>
+  </head>
+  <body data-page="dashboard" data-root=".">
+    <div id="app"></div>
+    <noscript>Enable JavaScript to view the RELIFE interface.</noscript>
+  </body>
+</html>

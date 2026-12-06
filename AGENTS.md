@@ -138,3 +138,7 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v51.html`: derivada do `index_v50.html`; usa scripts versionados para selecionar apenas locais reutilizáveis cadastrados em ações e relatos de Tabular data.
 
 - `import-page/index_v8.html`: derivada do `import-page/index_v7.html`; usa `app_v8.js` para reutilizar locais cadastrados na captura de campo, preservando a opção de informar um local avulso.
+
+- `index_v52.html`: derivada do `index_v51.html`; usa `maps/demo_v51.js` para atualizar os locais ao retornar à aba e remover corretamente o listener de foco ao desmontar o mapa.
+
+- `index_v53.html`: derivada do `index_v52.html`; usa `tabular/tabular_v52.js` e omite filtros vazios da consulta, permitindo carregar Tabular data sem erro de validação.

@@ -50,7 +50,8 @@ def test_routes_and_static_allowlist(configured):
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
         assert 'src="./app_v40.js"' in client.get("/").text
         assert 'src="./people-dashboard/people_v51.js"' in client.get("/").text
-        assert 'src="./tabular/tabular_v51.js"' in client.get("/").text
+        assert 'src="./tabular/tabular_v52.js"' in client.get("/").text
+        assert 'src="./maps/demo_v51.js"' in client.get("/").text
         assert 'src="./graph/graph_v50.js"' in client.get("/").text
         assert 'src="/import-assets/app_v8.js"' in client.get("/import").text
         assert client.get("/people-dashboard/people_v45.js").status_code == 200
@@ -73,8 +74,10 @@ def test_routes_and_static_allowlist(configured):
                      "/tabular/tabular_v50.css", "/people-dashboard/people_v50.css",
                      "/people-dashboard/people_v50.js", "/graph/graph_v50.js",
                      "/maps/demo_v50.js", "/relife-intro-v50.js", "/import-assets/app_v7.js",
-                     "/index_v51.html", "/tabular/tabular_v51.js",
+                     "/index_v51.html", "/index_v52.html", "/index_v53.html",
+                     "/tabular/tabular_v51.js", "/tabular/tabular_v52.js",
                      "/people-dashboard/people_v51.js", "/import-assets/app_v8.js",
+                     "/maps/demo_v51.js",
                      "/tabular/tabular.js", "/tabular/tabular.css", "/assistant.css"):
             assert client.get(path).status_code == 200
         for path in ("/AGENTS.md", "/.env", "/data/graph.rl", "/import-page/index.html",

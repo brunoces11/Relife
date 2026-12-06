@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
     "/index_v50.html": "index_v50.html",
     "/index_v51.html": "index_v51.html",
+    "/index_v52.html": "index_v52.html",
+    "/index_v53.html": "index_v53.html",
     "/index_v49.html": "index_v49.html",
     "/operators/operators_v49.js": "operators/operators_v49.js",
     "/people-dashboard/people_v49.js": "people-dashboard/people_v49.js",
@@ -39,6 +41,7 @@ ASSETS = {
     "/graph/graph_v50.js": "graph/graph_v50.js",
     "/maps/demo_v48.js": "maps/demo_v48.js",
     "/maps/demo_v50.js": "maps/demo_v50.js",
+    "/maps/demo_v51.js": "maps/demo_v51.js",
     "/people-dashboard/people_v45.js": "people-dashboard/people_v45.js",
     "/people-dashboard/people_v44.js": "people-dashboard/people_v44.js",
     "/people-dashboard/portraits/women-42.jpg": "people-dashboard/portraits/women-42.jpg",
@@ -158,6 +161,7 @@ ASSETS = {
     "/tabular/tabular.css": "tabular/tabular.css",
     "/tabular/tabular_v50.js": "tabular/tabular_v50.js",
     "/tabular/tabular_v51.js": "tabular/tabular_v51.js",
+    "/tabular/tabular_v52.js": "tabular/tabular_v52.js",
     "/tabular/tabular_v50.css": "tabular/tabular_v50.css",
     "/relife-intro-v50.js": "relife-intro-v50.js",
     "/target-mode/target-mode.css": "target-mode/target-mode.css",
@@ -452,7 +456,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v51.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v53.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
