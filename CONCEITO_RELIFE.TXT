@@ -9,8 +9,9 @@ Consolidar o contexto, os objetivos, as regras e as decisões
 construídas ao longo da conversa.
 
 Este documento é a fonte principal para o conceito, a ontologia e as
-convenções de identificação. Ele define o modelo pretendido; o código
-e os dados existentes ainda podem exigir adaptação e validação.
+convenções de identificação. Ele define o modelo pretendido; partes
+desse modelo já estão implementadas, mas o código e os dados existentes
+ainda exigem adaptação e validação.
 
 Este documento será a referência para derivar:
 - O plano de implementação.
@@ -18,9 +19,9 @@ Este documento será a referência para derivar:
 - O plano de layout, telas e interações do frontend.
 - A demonstração funcional e o pitch.
 
-O trabalho permanece na fase de definição conceitual.
-Tecnologias candidatas e capacidades ainda não testadas não devem
-ser apresentadas como funcionalidades implementadas.
+Distinga requisitos conceituais de funcionalidades efetivamente
+implementadas e verificadas. Tecnologias candidatas e capacidades
+ainda não testadas não devem ser apresentadas como implementadas.
 
 
 2. EVOLUÇÃO CRONOLÓGICA DAS DECISÕES
@@ -243,7 +244,8 @@ Não será inferida permanentemente apenas pelo código do operador.
 
 7. ONTOLOGIA MÍNIMA
 
-A direção é um único grafo com quatro tipos principais de nó:
+A direção é um único grafo com quatro tipos primários de nó. Relatos,
+envios e decisões são nós de suporte ao histórico operacional:
 
 PESSOA ASSISTIDA
 Pessoa que é alvo da aplicação: procurada, encontrada, resgatada,
@@ -269,8 +271,8 @@ relevante. Cada local terá referência própria, tipo e descrição;
 coordenadas são opcionais e dependem da informação disponível.
 
 Relações conceituais, conforme a informação disponível:
-Operador → realizou ou registrou → Ação → refere-se a → Pessoa assistida.
-Ação → ocorreu em → Local.
+Operador → registrou/executou/acompanhou → Ação → refere-se a → Pessoa assistida.
+Ação → ocorreu em/saiu de/tem destino previsto → Local.
 Uma transferência pode ter local de saída e destino diferentes;
 o destino não comprova a chegada.
 
@@ -280,8 +282,19 @@ seus nós podem ser vinculados quando isso for confirmado.
 
 Relatos, fontes, envios e anexos preservam o contexto e a origem das
 informações. Nem todo relato comprova que uma ação ocorreu, nem que
-um operador conhecido a executou. Sua representação técnica e os
-nomes definitivos das relações ainda serão detalhados.
+um operador conhecido a executou.
+
+Na implementação atual, relatos são nós `Record`, ações são nós
+`Action` e decisões de revisão são nós `ActionDecision`. Relações
+explícitas incluem `HAS_RECORD`, `AT_LOCATION`, `CONCERNS`, `RECORDED`,
+`PERFORMED`, `ACCOMPANIED`, `DESCRIBED_IN`, `HAS_DECISION` e relações
+tipadas para encerrar ou confirmar ações relacionadas. A fonte e os
+tempos do fato e do recebimento permanecem distintos.
+
+Locais citados livremente em relatos ficam associados ao contexto do
+registro. Locais cadastrados no catálogo podem ser reutilizados em
+novos relatos e ações; selecionar um local existente não cria outro nó.
+O catálogo não transforma uma menção em confirmação de presença atual.
 
 SITUAÇÕES DA PESSOA ASSISTIDA
 
@@ -332,11 +345,18 @@ AÇÕES E SITUAÇÕES
   não comprova chegada. Encerrar busca registra a decisão que encerra MISS.
 
 Um relato ou sugestão não comprova o fato nem deve atribuir a alguém
-uma ação não informada. A confirmação de correspondência é revisável;
-identificar alguém não encerra automaticamente a busca nem garante
-que a pessoa esteja no último local informado ou em segurança.
-As regras precisas de atualização e de resolução de conflitos dependem
-de validação antes da implementação; relatos e evidências são preservados.
+uma ação não informada. A confirmação é uma decisão revisável: cada
+decisão registra status, justificativa, fonte, operador, horário e
+revisão, sem apagar as decisões anteriores. As situações são projeções
+determinísticas de ações estruturadas e da identificação; o texto livre
+dos relatos não é interpretado para criá-las. Apenas ações de
+encerramento confirmadas encerram a situação correspondente. Identificar
+alguém não encerra automaticamente a busca nem garante que a pessoa
+esteja no último local informado ou em segurança.
+
+A migração de esquema é aditiva e não converte relatos legados em ações.
+Regras de reconciliação de possíveis duplicidades permanecem sujeitas
+à validação operacional; registros e evidências originais são preservados.
 
 EXEMPLOS DE NÓS E RELAÇÕES
 

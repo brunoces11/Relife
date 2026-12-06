@@ -81,3 +81,11 @@ Use Node.js 22 or later. Rebuild before restarting the integrated application if
 - [AntV G6 examples](https://g6.antv.antgroup.com/en/examples/)
 - [Leaflet](https://leafletjs.com/reference.html)
 - [Disaster victim identification and reconciliation](https://www.interpol.int/How-we-work/Forensics/Disaster-Victim-Identification-DVI)
+
+## Relife operational graph
+
+The operational API keeps reports (`Record`), structured actions (`Action`), and review decisions (`ActionDecision`) as distinct graph nodes. Actions retain their source, event and receipt times, recording operator, and any known performer, companions, person, records, or locations. Decisions are appended with an expected revision, so a later review does not erase the decision history.
+
+Person situations are deterministic projections of structured actions and identification data; free-text reports are not parsed to infer events. Only a confirmed closing action closes its related situation. Location mentions entered with a report remain contextual, while explicitly catalogued locations can be reused by later reports and actions. A recorded location is not presented as a person's current position.
+
+The schema upgrade is additive and does not reinterpret legacy reports as actions. Focused API and graph tests run with `python -m pytest tests/test_actions.py tests/test_backend.py tests/test_phase09.py`.

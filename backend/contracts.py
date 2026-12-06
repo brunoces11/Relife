@@ -169,6 +169,8 @@ class Operator(Contract):
 
 class LocationInput(Contract):
     description: ShortText
+    kind: Literal["tent", "aid_post", "hospital", "shelter", "school", "residence", "rescue_area", "other"] = "other"
+    operational_role: Literal["care", "intake", "shelter", "rescue", "registration", "other"] | None = None
     latitude: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
     longitude: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
 
@@ -182,6 +184,7 @@ class LocationInput(Contract):
 class Location(LocationInput):
     id: UUID
     revision: Revision = 1
+    is_catalog: bool = False
 
 
 class SupplyInput(Contract):
@@ -201,6 +204,7 @@ class RecordInput(Contract):
     occurred_at: AwareDatetime | None = None
     time_precision: Literal["exact", "approximate", "unknown"] = "unknown"
     location: LocationInput | None = None
+    location_id: UUID | None = None
     location_context: ShortText | None = None
     source: Source | None = None
 
@@ -208,7 +212,9 @@ class RecordInput(Contract):
     def validate_context(self):
         if (self.occurred_at is None) != (self.time_precision == "unknown"):
             raise ValueError("Precisão deve corresponder ao horário informado")
-        if self.location_context is not None and self.location is None:
+        if self.location is not None and self.location_id is not None:
+            raise ValueError("Informe um local novo ou um local existente, não ambos")
+        if self.location_context is not None and self.location is None and self.location_id is None:
             raise ValueError("Contexto de local exige um local")
         return self
 
@@ -235,6 +241,108 @@ class Record(Contract):
         if self.location_context is not None and self.location_id is None:
             raise ValueError("Contexto de local exige um local")
         return self
+
+
+ActionType = Literal[
+    "MISSING_REPORTED", "SIGHTED", "RESCUED", "IDENTIFIED",
+    "CARE_STARTED", "CARE_ENDED", "INTAKE_STARTED", "INTAKE_ENDED",
+    "HOMELESS_REPORTED", "HOUSING_RESTORED", "DISCHARGED",
+    "TRANSFERRED", "ARRIVED", "DEATH_REPORTED", "SEARCH_CLOSED",
+]
+
+SituationCode = Literal["CARE", "INTA", "HOME", "UNID", "MISS", "DISC", "DECE"]
+
+
+class ActionInput(Contract):
+    type: ActionType
+    occurred_at: AwareDatetime | None = None
+    time_precision: Literal["exact", "approximate", "unknown"] = "unknown"
+    source: Source
+    performed_by: UUID | None = None
+    accompanied_by: tuple[UUID, ...] = ()
+    location_id: UUID | None = None
+    origin_location_id: UUID | None = None
+    destination_location_id: UUID | None = None
+    related_action_id: UUID | None = None
+    description: ShortText | None = None
+
+    @model_validator(mode="after")
+    def validate_action(self):
+        if (self.occurred_at is None) != (self.time_precision == "unknown"):
+            raise ValueError("Precisão deve corresponder ao horário informado")
+        if len(set(self.accompanied_by)) != len(self.accompanied_by):
+            raise ValueError("Participantes acompanhantes duplicados")
+        if self.type == "TRANSFERRED":
+            if self.origin_location_id is None or self.destination_location_id is None:
+                raise ValueError("Transferência exige origem e destino previsto")
+            if self.location_id is not None:
+                raise ValueError("Transferência usa origem e destino, não um local único")
+            if self.origin_location_id == self.destination_location_id:
+                raise ValueError("Origem e destino da transferência devem ser diferentes")
+        elif self.origin_location_id is not None or self.destination_location_id is not None:
+            raise ValueError("Origem e destino são exclusivos de uma transferência")
+        if self.type == "ARRIVED" and self.location_id is None:
+            raise ValueError("Chegada exige o local de destino")
+        if self.type in ("CARE_ENDED", "INTAKE_ENDED", "HOUSING_RESTORED",
+                         "DISCHARGED", "ARRIVED", "SEARCH_CLOSED") and self.related_action_id is None:
+            raise ValueError("Esta ação exige vínculo explícito com a ação que encerra ou atualiza")
+        if self.type not in ("CARE_ENDED", "INTAKE_ENDED", "HOUSING_RESTORED",
+                             "DISCHARGED", "ARRIVED", "SEARCH_CLOSED") and self.related_action_id is not None:
+            raise ValueError("Vínculo de encerramento não se aplica a esta ação")
+        return self
+
+
+class PersonActionInput(Contract):
+    operator_id: UUID
+    action: ActionInput
+
+
+class Action(Contract):
+    id: UUID
+    person_id: UUID
+    type: ActionType
+    occurred_at: AwareDatetime | None = None
+    time_precision: Literal["exact", "approximate", "unknown"] = "unknown"
+    received_at: AwareDatetime
+    recorded_by: UUID
+    performed_by: UUID | None = None
+    accompanied_by: tuple[UUID, ...] = ()
+    source: Source
+    location_id: UUID | None = None
+    origin_location_id: UUID | None = None
+    destination_location_id: UUID | None = None
+    related_action_id: UUID | None = None
+    description: ShortText | None = None
+    confirmation: Literal["reported", "confirmed", "contested", "retracted"] = "reported"
+    revision: Revision = 1
+
+
+class ActionDecisionInput(Contract):
+    expected_revision: Revision
+    status: Literal["confirmed", "contested", "retracted"]
+    reason: Text
+    source: Source
+    operator_id: UUID
+
+
+class ActionDecision(Contract):
+    id: UUID
+    action_id: UUID
+    revision: Revision
+    status: Literal["confirmed", "contested", "retracted"]
+    reason: Text
+    source: Source
+    operator_id: UUID
+    decided_at: AwareDatetime
+
+
+class Situation(Contract):
+    code: SituationCode
+    state: Literal["reported", "confirmed", "contested", "unknown"]
+    action_id: UUID | None = None
+    occurred_at: AwareDatetime | None = None
+    received_at: AwareDatetime | None = None
+    source: Source | None = None
 
 
 class Identification(Contract):
@@ -335,12 +443,14 @@ class InitialSubmission(Contract):
     operator_id: UUID
     person: InitialPerson
     record: RecordInput
+    action: ActionInput | None = None
 
 
 class ExistingPersonRecord(Contract):
     """Um novo relato é independente e aponta para um cadastro existente."""
     operator_id: UUID
     record: RecordInput
+    action: ActionInput | None = None
     corrects_record_id: UUID | None = None
 
     @model_validator(mode="after")

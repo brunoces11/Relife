@@ -1,5 +1,6 @@
 """Operações do grafo executadas integralmente na thread proprietária do Relate."""
 
+import hashlib
 import json
 import re
 import secrets
@@ -8,15 +9,41 @@ import unicodedata
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from backend.contracts import (AgeChange, Attachment, IdentifyPerson,
-                               InitialSubmission, Location, Operator, Person, Record,
-                               Submission, Supply, SupplyInput, identify_person)
+from backend.contracts import (Action, ActionDecision, ActionDecisionInput, ActionInput,
+                               AgeChange, Attachment, IdentifyPerson,
+                               InitialSubmission, Location, LocationInput, Operator, Person,
+                               Record, Situation, Submission, Supply, SupplyInput,
+                               identify_person)
 
 
 class DomainError(Exception):
     def __init__(self, code, status):
         self.code, self.status = code, status
         super().__init__(code)
+
+
+SCHEMA_VERSION = 2
+SITUATION_STARTS = {
+    "CARE_STARTED": "CARE",
+    "INTAKE_STARTED": "INTA",
+    "HOMELESS_REPORTED": "HOME",
+    "MISSING_REPORTED": "MISS",
+}
+SITUATION_CLOSURES = {
+    "CARE_ENDED": "CARE_STARTED",
+    "INTAKE_ENDED": "INTAKE_STARTED",
+    "HOUSING_RESTORED": "HOMELESS_REPORTED",
+    "DISCHARGED": "CARE_STARTED",
+    "SEARCH_CLOSED": "MISSING_REPORTED",
+}
+RELATED_ACTION_RELATIONSHIPS = {
+    "CARE_ENDED": "ENDS_CARE_FOR",
+    "INTAKE_ENDED": "ENDS_INTAKE_FOR",
+    "HOUSING_RESTORED": "RESTORES_HOUSING_FROM",
+    "DISCHARGED": "DISCHARGES_FROM",
+    "ARRIVED": "CONFIRMS_ARRIVAL_FOR",
+    "SEARCH_CLOSED": "CLOSES_SEARCH_FOR",
+}
 
 
 def _props(model):
@@ -43,7 +70,7 @@ def _model(model_type, props):
         target = data
         for part in parts[:-1]:
             target = target.setdefault(part, {})
-        if parts[-1] in ("characteristics", "age_history", "corrections"):
+        if parts[-1] in ("characteristics", "age_history", "corrections", "accompanied_by"):
             value = json.loads(value)
         target[parts[-1]] = value
     return model_type.model_validate(data)
@@ -64,16 +91,97 @@ def _get(conn, label, identifier):
     return rows[0]["props"]
 
 
+def _location_from_props(props):
+    data = dict(props)
+    data.pop("catalog_key", None)
+    return _model(Location, data)
+
+
+def _location(conn, identifier):
+    return _location_from_props(_get(conn, "Location", identifier))
+
+
 def _link(conn, left_label, left_id, relationship, right_label, right_id):
     conn.execute(f"MATCH (a:{left_label} {{id: $left}}), (b:{right_label} {{id: $right}}) "
                  f"CREATE (a)-[:{relationship}]->(b)",
                  {"left": str(left_id), "right": str(right_id)}).consume()
 
 
+def ensure_schema(conn):
+    """Adds an explicit schema marker without converting or deleting legacy facts."""
+    conn.autocommit = False
+    try:
+        rows = conn.execute(
+            "MATCH (s:RelifeState {key: $key}) RETURN properties(s) AS props",
+            {"key": "schema"},
+        ).data()
+        if len(rows) > 1:
+            raise RuntimeError("Marcadores de esquema duplicados")
+        if not rows:
+            _create(conn, "RelifeState", {"key": "schema", "schema_version": 1, "revision": 0})
+            version = 1
+        else:
+            version = rows[0]["props"].get("schema_version", 0)
+        if not isinstance(version, int) or version > SCHEMA_VERSION:
+            raise RuntimeError("Versão de esquema incompatível")
+        while version < SCHEMA_VERSION:
+            if version == 0:
+                conn.execute(
+                    "MATCH (s:RelifeState {key: $key}) SET s.schema_version = $version",
+                    {"key": "schema", "version": 1},
+                ).consume()
+                version = 1
+            elif version == 1:
+                # Actions are additive; legacy records are never interpreted as actions.
+                conn.execute(
+                    "MATCH (s:RelifeState {key: $key}) SET s.schema_version = $version",
+                    {"key": "schema", "version": version + 1},
+                ).consume()
+                version += 1
+            else:
+                raise RuntimeError("Migração de esquema indisponível")
+        conn.commit()
+    except BaseException:
+        try:
+            conn.rollback()
+        except BaseException:
+            conn.close()
+            raise
+        raise
+    finally:
+        if not getattr(conn, "closed", False):
+            conn.autocommit = True
+
+
+def _bump_revision(conn):
+    rows = conn.execute(
+        "MATCH (s:RelifeState {key: $key}) RETURN s.revision AS revision",
+        {"key": "schema"},
+    ).data()
+    if len(rows) > 1:
+        raise RuntimeError("Marcadores de revisão duplicados")
+    if rows:
+        conn.execute(
+            "MATCH (s:RelifeState {key: $key}) SET s.revision = $revision",
+            {"key": "schema", "revision": rows[0]["revision"] + 1},
+        ).consume()
+
+
+def data_revision(conn):
+    rows = conn.execute(
+        "MATCH (s:RelifeState {key: $key}) RETURN s.revision AS revision",
+        {"key": "schema"},
+    ).data()
+    if len(rows) != 1:
+        raise RuntimeError("Marcador de revisão indisponível")
+    return rows[0]["revision"]
+
+
 def _transaction(conn, operation):
     conn.autocommit = False
     try:
         result = operation()
+        _bump_revision(conn)
         conn.commit()
     except BaseException:
         try:
@@ -138,16 +246,19 @@ def _existing_submission(conn, key, fingerprint, allow_pending=False):
 
 
 def _record(conn, submission, record_input, corrects_record_id=None):
-    location_id = None
+    location_id = record_input.location_id
+    if location_id is not None:
+        if not _location(conn, location_id).is_catalog:
+            raise DomainError("location_not_reusable", 422)
     if record_input.location:
-        location = Location(id=uuid4(), **record_input.location.model_dump())
+        location = Location(id=uuid4(), is_catalog=False, **record_input.location.model_dump())
         _create(conn, "Location", _props(location))
         location_id = location.id
     record = Record(id=submission.record_id, person_id=submission.person_id,
                     operator_id=submission.operator_id, submission_id=submission.id,
                     received_at=submission.received_at, location_id=location_id,
                     corrects_record_id=corrects_record_id,
-                    **record_input.model_dump(exclude={"location"}))
+                    **record_input.model_dump(exclude={"location", "location_id"}))
     _create(conn, "Record", _props(record))
     _link(conn, "Person", record.person_id, "HAS_RECORD", "Record", record.id)
     _link(conn, "Operator", record.operator_id, "AUTHORED", "Record", record.id)
@@ -156,6 +267,216 @@ def _record(conn, submission, record_input, corrects_record_id=None):
         _link(conn, "Record", record.id, "AT_LOCATION", "Location", location_id)
     if corrects_record_id:
         _link(conn, "Record", record.id, "CORRECTS", "Record", corrects_record_id)
+    return record
+
+
+def _action(conn, identifier):
+    props = dict(_get(conn, "Action", identifier))
+    for key in ("idempotency_key", "fingerprint", "latest_decision_id"):
+        props.pop(key, None)
+    return _model(Action, props)
+
+
+def _validate_action_references(conn, person_id, recorded_by, payload):
+    person = _model(Person, _get(conn, "Person", person_id))
+    _operator(conn, recorded_by)
+    for operator_id in (payload.performed_by, *payload.accompanied_by):
+        if operator_id is not None:
+            _operator(conn, operator_id)
+    for location_id in (payload.location_id, payload.origin_location_id, payload.destination_location_id):
+        if location_id is not None:
+            if not _location(conn, location_id).is_catalog:
+                raise DomainError("location_not_reusable", 422)
+    if payload.related_action_id is not None:
+        related = _action(conn, payload.related_action_id)
+        expected_type = SITUATION_CLOSURES.get(payload.type)
+        if payload.type == "ARRIVED":
+            expected_type = "TRANSFERRED"
+        if related.person_id != person.id or related.type != expected_type:
+            raise DomainError("related_action_invalid", 422)
+        if payload.type == "ARRIVED" and related.destination_location_id != payload.location_id:
+            raise DomainError("arrival_location_mismatch", 422)
+        if payload.occurred_at and related.occurred_at and payload.occurred_at < related.occurred_at:
+            raise DomainError("action_precedes_related_action", 422)
+        existing_closures = conn.execute(
+            "MATCH (a:Action {related_action_id: $id, confirmation: 'confirmed'}) "
+            "RETURN a.id AS id LIMIT 1",
+            {"id": str(related.id)},
+        ).data()
+        if existing_closures:
+            raise DomainError("action_already_closed", 409)
+    return person
+
+
+def _create_action(conn, person_id, recorded_by, payload, record_id=None,
+                   idempotency_key=None, fingerprint=None):
+    if idempotency_key is not None:
+        rows = conn.execute(
+            "MATCH (a:Action {idempotency_key: $key}) RETURN properties(a) AS props",
+            {"key": idempotency_key},
+        ).data()
+        if rows:
+            if len(rows) != 1 or rows[0]["props"].get("fingerprint") != fingerprint:
+                raise DomainError("idempotency_conflict", 409)
+            return _action(conn, rows[0]["props"]["id"])
+
+    _validate_action_references(conn, person_id, recorded_by, payload)
+    action = Action(id=uuid4(), person_id=person_id, recorded_by=recorded_by,
+                    received_at=datetime.now(timezone.utc), **payload.model_dump())
+    props = _props(action)
+    if idempotency_key is not None:
+        props.update(idempotency_key=idempotency_key, fingerprint=fingerprint)
+    _create(conn, "Action", props)
+    _link(conn, "Action", action.id, "CONCERNS", "Person", person_id)
+    _link(conn, "Operator", recorded_by, "RECORDED", "Action", action.id)
+    if action.performed_by:
+        _link(conn, "Operator", action.performed_by, "PERFORMED", "Action", action.id)
+    for operator_id in action.accompanied_by:
+        _link(conn, "Operator", operator_id, "ACCOMPANIED", "Action", action.id)
+    for location_id, relationship in (
+        (action.location_id, "AT_LOCATION"),
+        (action.origin_location_id, "FROM_LOCATION"),
+        (action.destination_location_id, "TO_LOCATION"),
+    ):
+        if location_id:
+            _link(conn, "Action", action.id, relationship, "Location", location_id)
+    if action.related_action_id:
+        _link(conn, "Action", action.id, RELATED_ACTION_RELATIONSHIPS[action.type],
+              "Action", action.related_action_id)
+    if record_id is not None:
+        _link(conn, "Action", action.id, "DESCRIBED_IN", "Record", record_id)
+    return action
+
+
+def _action_decisions(conn, action_id):
+    rows = conn.execute(
+        "MATCH (a:Action {id: $id})-[:HAS_DECISION]->(d:ActionDecision) "
+        "RETURN properties(d) AS props ORDER BY d.revision",
+        {"id": str(action_id)},
+    ).data()
+    return [_model(ActionDecision, row["props"]) for row in rows]
+
+
+def action_details(conn, action_id):
+    action = _action(conn, action_id)
+    return {"action": action, "decisions": _action_decisions(conn, action_id)}
+
+
+def actions_for_person(conn, person_id):
+    _get(conn, "Person", person_id)
+    rows = conn.execute(
+        "MATCH (a:Action)-[:CONCERNS]->(p:Person {id: $id}) "
+        "RETURN a.id AS id ORDER BY a.received_at, a.id",
+        {"id": str(person_id)},
+    ).data()
+    return [action_details(conn, row["id"]) for row in rows]
+
+
+def all_actions(conn):
+    rows = conn.execute(
+        "MATCH (a:Action) RETURN a.id AS id ORDER BY a.received_at, a.id"
+    ).data()
+    return [action_details(conn, row["id"]) for row in rows]
+
+
+def create_location(conn, request: LocationInput):
+    def work():
+        key_data = {
+            "description": unicodedata.normalize(
+                "NFC", " ".join(request.description.casefold().split())
+            ),
+            "kind": request.kind, "operational_role": request.operational_role,
+            "latitude": request.latitude, "longitude": request.longitude,
+        }
+        catalog_key = hashlib.sha256(json.dumps(
+            key_data, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        ).encode("utf-8")).hexdigest()
+        rows = conn.execute(
+            "MATCH (l:Location {catalog_key: $key}) RETURN properties(l) AS props",
+            {"key": catalog_key},
+        ).data()
+        if len(rows) > 1:
+            raise RuntimeError("Local reutilizável duplicado no grafo")
+        if rows:
+            return _location_from_props(rows[0]["props"]), False
+        location = Location(id=uuid4(), is_catalog=True, **request.model_dump())
+        _create(conn, "Location", {**_props(location), "catalog_key": catalog_key})
+        return location, True
+    return _transaction(conn, work)
+
+
+def create_action(conn, person_id, operator_id, request: ActionInput, key, fingerprint):
+    def work():
+        return _create_action(conn, person_id, operator_id, request,
+                              idempotency_key=key, fingerprint=fingerprint)
+    return _transaction(conn, work)
+
+
+def decide_action(conn, action_id, request: ActionDecisionInput):
+    def work():
+        props = _get(conn, "Action", action_id)
+        current = _action(conn, action_id)
+        if current.revision != request.expected_revision:
+            raise DomainError("revision_conflict", 409)
+        _operator(conn, request.operator_id)
+        decision = ActionDecision(
+            id=uuid4(), action_id=action_id, revision=current.revision + 1,
+            status=request.status, reason=request.reason, source=request.source,
+            operator_id=request.operator_id, decided_at=datetime.now(timezone.utc),
+        )
+        _create(conn, "ActionDecision", _props(decision))
+        _link(conn, "Action", action_id, "HAS_DECISION", "ActionDecision", decision.id)
+        _link(conn, "Operator", request.operator_id, "DECIDED", "ActionDecision", decision.id)
+        latest_id = props.get("latest_decision_id")
+        if latest_id:
+            _link(conn, "ActionDecision", decision.id, "SUPERSEDES",
+                  "ActionDecision", latest_id)
+        conn.execute(
+            "MATCH (a:Action {id: $id}) "
+            "SET a.confirmation = $status, a.revision = $revision, a.latest_decision_id = $decision",
+            {"id": str(action_id), "status": decision.status,
+             "revision": decision.revision, "decision": str(decision.id)},
+        ).consume()
+        return action_details(conn, action_id)
+    return _transaction(conn, work)
+
+
+def situations_for_person(person, actions, records=()):
+    active_actions = [item["action"] for item in actions]
+    closures = {
+        item.related_action_id
+        for item in active_actions
+        if item.confirmation == "confirmed" and item.related_action_id is not None
+    }
+    situations = []
+    for action in active_actions:
+        code = SITUATION_STARTS.get(action.type)
+        if code and action.confirmation != "retracted" and action.id not in closures:
+            situations.append(Situation(
+                code=code, state=action.confirmation, action_id=action.id,
+                occurred_at=action.occurred_at, received_at=action.received_at,
+                source=action.source,
+            ))
+        if action.type == "DEATH_REPORTED" and action.confirmation != "retracted":
+            situations.append(Situation(
+                code="DECE", state=action.confirmation, action_id=action.id,
+                occurred_at=action.occurred_at, received_at=action.received_at,
+                source=action.source,
+            ))
+        if action.type == "DISCHARGED" and action.confirmation != "retracted":
+            situations.append(Situation(
+                code="DISC", state=action.confirmation, action_id=action.id,
+                occurred_at=action.occurred_at, received_at=action.received_at,
+                source=action.source,
+            ))
+    if person.initial.name is None and person.identification is None:
+        original = min(records, key=lambda item: (item.received_at, str(item.id)), default=None)
+        situations.append(Situation(
+            code="UNID", state="unknown",
+            received_at=original.received_at if original else None,
+            source=original.source if original else None,
+        ))
+    return sorted(situations, key=lambda item: (item.code, item.received_at or datetime.min.replace(tzinfo=timezone.utc)))
 
 
 def create_submission(conn, payload, key, fingerprint, person_id=None, attachments=()):
@@ -184,7 +505,11 @@ def create_submission(conn, payload, key, fingerprint, person_id=None, attachmen
                                 record_id=uuid4(), received_at=datetime.now(timezone.utc),
                                 status="pending" if attachments else "completed")
         _create(conn, "Submission", {**_props(submission), "idempotency_key": key, "fingerprint": fingerprint})
-        _record(conn, submission, payload.record, getattr(payload, "corrects_record_id", None))
+        record = _record(conn, submission, payload.record, getattr(payload, "corrects_record_id", None))
+        if payload.action is not None:
+            if payload.action.type == "IDENTIFIED":
+                raise DomainError("use_person_identification", 422)
+            _create_action(conn, person.id, operator.id, payload.action, record_id=record.id)
         rows = conn.execute("MATCH (p:Person {id: $id})-[:HAS_ATTACHMENT]->(a:Attachment) "
                             "RETURN a.stored_name AS name", {"id": str(person.id)}).data() if attachments else []
         sequences = []
@@ -286,7 +611,7 @@ def graph_projection(conn):
         edges.append({"id": f"HAS_RECORD:{person_id}:{record_id}", "source": person_id,
                       "target": record_id, "type": "HAS_RECORD"})
         if row["location"] is not None:
-            location = _model(Location, row["location"])
+            location = _location_from_props(row["location"])
             location_id = str(location.id)
             nodes[location_id] = {"id": location_id, "type": "location", "label": location.description,
                                   "details": {"Local": location.description}}
@@ -324,8 +649,129 @@ def graph_projection(conn):
         for row in corrections[:edge_limit - len(edges)]:
             edges.append({"id": f"CORRECTS:{row['source']}:{row['target']}",
                           "source": row["source"], "target": row["target"], "type": "CORRECTS"})
+    node_limit = row_limit * 10
+    projected_people = [identifier for identifier, node in nodes.items() if node["type"] == "person"]
+    action_rows = conn.execute(
+        "MATCH (a:Action)-[:CONCERNS]->(p:Person) WHERE p.id IN $ids "
+        "RETURN a.id AS id ORDER BY a.received_at, a.id LIMIT $limit",
+        {"ids": projected_people, "limit": 101},
+    ).data() if projected_people else []
+    if len(action_rows) > 100:
+        truncated = True
+    action_models = {}
+    for row in action_rows[:100]:
+        if len(nodes) >= node_limit:
+            truncated = True
+            break
+        action = _action(conn, row["id"])
+        action_id = str(action.id)
+        action_models[action_id] = action
+        nodes[action_id] = {
+            "id": action_id, "type": "action", "label": action.type,
+            "details": {
+                "Ação": action.type, "Confirmação": action.confirmation,
+                "Ocorreu": action.occurred_at, "Recebido": action.received_at,
+                "Precisão": action.time_precision, "Fonte": action.source.model_dump(mode="json"),
+                "Descrição": action.description, "Registrada por": action.recorded_by,
+            },
+        }
+    projected_actions = set(action_models)
+    edge_keys = {edge["id"] for edge in edges}
+
+    def add_node(identifier, node):
+        nonlocal truncated
+        if identifier in nodes:
+            return True
+        if len(nodes) >= node_limit:
+            truncated = True
+            return False
+        nodes[identifier] = node
+        return True
+
+    def add_edge(source, target, relationship):
+        nonlocal truncated
+        if source not in nodes or target not in nodes:
+            return
+        identifier = f"{relationship}:{source}:{target}"
+        if identifier in edge_keys:
+            return
+        if len(edges) >= edge_limit:
+            truncated = True
+            return
+        edge_keys.add(identifier)
+        edges.append({"id": identifier, "source": source, "target": target, "type": relationship})
+
+    for action_id, action in action_models.items():
+        action_id, person_id = str(action.id), str(action.person_id)
+        add_edge(action_id, person_id, "CONCERNS")
+        if action.related_action_id and str(action.related_action_id) in projected_actions:
+            add_edge(action_id, str(action.related_action_id),
+                     RELATED_ACTION_RELATIONSHIPS[action.type])
+        operator_id = str(action.recorded_by)
+        if operator_id not in nodes:
+            operator, _ = _operator(conn, action.recorded_by)
+            add_node(operator_id, {"id": operator_id, "type": "operator", "label": operator.declared_name,
+                                   "details": {"Código": operator.code, "Nome": operator.declared_name}})
+        add_edge(operator_id, action_id, "RECORDED")
+        for location_id, relationship in (
+            (action.location_id, "AT_LOCATION"),
+            (action.origin_location_id, "FROM_LOCATION"),
+            (action.destination_location_id, "TO_LOCATION"),
+        ):
+            if location_id is None:
+                continue
+            location_key = str(location_id)
+            if location_key not in nodes:
+                location = _location(conn, location_id)
+                if not add_node(location_key, {
+                    "id": location_key, "type": "location", "label": location.description,
+                    "details": {"Local": location.description, "Tipo": location.kind},
+                }):
+                    continue
+            add_edge(action_id, location_key, relationship)
+        if action.performed_by:
+            operator_id = str(action.performed_by)
+            if operator_id not in nodes:
+                operator, _ = _operator(conn, action.performed_by)
+                if not add_node(operator_id, {"id": operator_id, "type": "operator", "label": operator.declared_name,
+                                              "details": {"Código": operator.code, "Nome": operator.declared_name}}):
+                    continue
+            add_edge(operator_id, action_id, "PERFORMED")
+        for operator_id_value in action.accompanied_by:
+            operator_id = str(operator_id_value)
+            if operator_id not in nodes:
+                operator, _ = _operator(conn, operator_id_value)
+                if not add_node(operator_id, {"id": operator_id, "type": "operator", "label": operator.declared_name,
+                                              "details": {"Código": operator.code, "Nome": operator.declared_name}}):
+                    continue
+            add_edge(operator_id, action_id, "ACCOMPANIED")
+        for decision in _action_decisions(conn, action.id):
+            decision_id = str(decision.id)
+            if not add_node(decision_id, {
+                "id": decision_id, "type": "decision", "label": decision.status,
+                "details": {"Decisão": decision.status, "Motivo": decision.reason,
+                            "Revisão": decision.revision, "Decidido em": decision.decided_at,
+                            "Fonte": decision.source.model_dump(mode="json")},
+            }):
+                continue
+            add_edge(action_id, decision_id, "HAS_DECISION")
+            operator_id = str(decision.operator_id)
+            if operator_id not in nodes:
+                operator, _ = _operator(conn, decision.operator_id)
+                add_node(operator_id, {"id": operator_id, "type": "operator", "label": operator.declared_name,
+                                       "details": {"Código": operator.code, "Nome": operator.declared_name}})
+            add_edge(operator_id, decision_id, "DECIDED")
+    if projected_actions and record_ids:
+        links = conn.execute(
+            "MATCH (a:Action)-[:DESCRIBED_IN]->(r:Record) "
+            "WHERE a.id IN $actions AND r.id IN $records "
+            "RETURN a.id AS action, r.id AS record",
+            {"actions": list(projected_actions), "records": record_ids},
+        ).data()
+        for row in links:
+            add_edge(row["action"], row["record"], "DESCRIBED_IN")
     return {"nodes": list(nodes.values()), "edges": edges, "truncated": truncated,
-            "limits": {"records_or_people": row_limit, "nodes": row_limit * 5, "edges": edge_limit}}
+            "limits": {"records_or_people": row_limit, "nodes": node_limit, "edges": edge_limit}}
 
 
 def map_records(conn):
@@ -339,14 +785,37 @@ def map_records(conn):
     items = []
     for row in rows[:limit]:
         person, record, location = (_model(Person, row["person"]), _model(Record, row["record"]),
-                                    _model(Location, row["location"]))
+                                    _location_from_props(row["location"]))
         items.append({"person_id": str(person.id), "reference": person.reference,
                       "record": record, "location": location})
-    return {"items": items, "truncated": len(rows) > limit, "limit": limit}
+    action_items = []
+    for relationship, role in (("AT_LOCATION", "at"), ("FROM_LOCATION", "origin"),
+                               ("TO_LOCATION", "destination")):
+        action_rows = conn.execute(
+            f"MATCH (a:Action)-[:CONCERNS]->(p:Person), (a)-[:{relationship}]->(l:Location) "
+            "WHERE l.latitude IS NOT NULL AND l.longitude IS NOT NULL "
+            "RETURN a.id AS action_id, properties(p) AS person, properties(l) AS location "
+            "ORDER BY p.code, p.id, a.received_at, a.id LIMIT $limit",
+            {"limit": limit + 1},
+        ).data()
+        if len(action_items) >= limit:
+            break
+        for row in action_rows[:limit - len(action_items)]:
+            person = _model(Person, row["person"])
+            location = _location_from_props(row["location"])
+            action = _action(conn, row["action_id"])
+            action_items.append({
+                "person_id": str(person.id), "reference": person.reference,
+                "action": action, "location": location, "location_role": role,
+            })
+    return {"items": items, "actions": action_items,
+            "truncated": len(rows) > limit or len(action_items) >= limit, "limit": limit}
 
 
-def table_people(conn, query, identity, location, page, limit):
-    """Filtra no servidor; a localização é um relato, não a posição atual."""
+def table_people(conn, query, identity, location, page, limit, situation=None,
+                 action_type=None, from_date=None, to_date=None, min_age=None,
+                 max_age=None, characteristic=None):
+    """Filtra por fatos e situações derivadas; localização não é posição atual."""
     people = sorted(list_people(conn), key=lambda person: (person.code, str(person.id)))
     locations = {item.id: item for item in list_locations(conn)}
     rows = conn.execute("MATCH (r:Record) RETURN properties(r) AS props").data()
@@ -354,6 +823,9 @@ def table_people(conn, query, identity, location, page, limit):
     for row in rows:
         record = _model(Record, row["props"])
         records_by_person.setdefault(record.person_id, []).append(record)
+    action_groups = {}
+    for item in all_actions(conn):
+        action_groups.setdefault(item["action"].person_id, []).append(item)
     result = []
     for person in people:
         state = "identified_later" if person.identification else ("known" if person.initial.name else "unknown")
@@ -361,21 +833,95 @@ def table_people(conn, query, identity, location, page, limit):
             continue
         if query and query.casefold() not in person.reference.casefold():
             continue
+        age_min = person.current_age.informed if person.current_age.informed is not None else person.current_age.estimated_min
+        age_max = person.current_age.informed if person.current_age.informed is not None else person.current_age.estimated_max
+        if min_age is not None and age_max < min_age:
+            continue
+        if max_age is not None and age_min > max_age:
+            continue
+        current_characteristics = person.initial.characteristics
+        for correction in person.corrections:
+            if correction.field == "characteristics":
+                current_characteristics = correction.value
+        if characteristic and not any(characteristic.casefold() in item.casefold()
+                                      for item in current_characteristics):
+            continue
         records = records_by_person.get(person.id, [])
-        if location and not any(location.casefold() in locations[r.location_id].description.casefold()
-                                for r in records if r.location_id in locations):
+        actions = action_groups.get(person.id, [])
+        if location:
+            location_query = location.casefold()
+            record_match = any(
+                location_query in locations[item.location_id].description.casefold()
+                for item in records if item.location_id in locations
+            )
+            action_match = any(
+                location_query in locations[location_id].description.casefold()
+                for entry in actions
+                for location_id in (entry["action"].location_id,
+                                    entry["action"].origin_location_id,
+                                    entry["action"].destination_location_id)
+                if location_id in locations
+            )
+            if not (record_match or action_match):
+                continue
+        if action_type or from_date or to_date:
+            matching_actions = []
+            for entry in actions:
+                action = entry["action"]
+                action_time = action.occurred_at or action.received_at
+                if action_type and action.type != action_type:
+                    continue
+                if from_date and action_time < from_date:
+                    continue
+                if to_date and action_time > to_date:
+                    continue
+                matching_actions.append(action)
+            if not matching_actions:
+                continue
+        situations = situations_for_person(person, actions, records)
+        if situation and not any(item.code == situation for item in situations):
             continue
         located = [r for r in records if r.location_id in locations]
         latest = max(located, key=lambda r: (r.received_at, str(r.id))) if located else None
         result.append({"person": person, "identity": state, "location_record": latest,
-                       "location": locations.get(latest.location_id) if latest else None})
+                       "location": locations.get(latest.location_id) if latest else None,
+                       "actions": actions, "situations": situations})
     start = (page - 1) * limit
     return {"items": result[start:start + limit], "total": len(result), "page": page, "limit": limit}
 
 
 def list_locations(conn):
     rows = conn.execute("MATCH (l:Location) RETURN properties(l) AS props").data()
-    return [_model(Location, row["props"]) for row in rows]
+    return [_location_from_props(row["props"]) for row in rows]
+
+
+def situation_dashboard(conn):
+    people = list_people(conn)
+    records_by_person = {}
+    for row in conn.execute("MATCH (r:Record) RETURN properties(r) AS props").data():
+        record = _model(Record, row["props"])
+        records_by_person.setdefault(record.person_id, []).append(record)
+    actions_by_person = {}
+    for item in all_actions(conn):
+        actions_by_person.setdefault(item["action"].person_id, []).append(item)
+    people_by_situation = {}
+    for person in people:
+        situations = situations_for_person(person, actions_by_person.get(person.id, ()),
+                                            records_by_person.get(person.id, ()))
+        latest_by_code = {}
+        for item in situations:
+            previous = latest_by_code.get(item.code)
+            timestamp = item.received_at or item.occurred_at or datetime.min.replace(tzinfo=timezone.utc)
+            previous_timestamp = ((previous.received_at or previous.occurred_at)
+                                  if previous else None) or datetime.min.replace(tzinfo=timezone.utc)
+            if previous is None or timestamp > previous_timestamp:
+                latest_by_code[item.code] = item
+        for item in latest_by_code.values():
+            people_by_situation.setdefault((item.code, item.state), set()).add(person.id)
+    counts = {}
+    for (code, state), person_ids in people_by_situation.items():
+        counts.setdefault(code, {})[state] = len(person_ids)
+    return {"revision": data_revision(conn), "people": len(people), "counts": counts}
 
 
 def list_supplies(conn):
@@ -404,7 +950,10 @@ def person_details(conn, person_id):
         props = row["props"]
         props.pop("revision_id")
         revisions.append(_model(Person, props))
-    return {"person": person, "records": records, "previous_revisions": sorted(revisions, key=lambda p: p.revision)}
+    actions = actions_for_person(conn, person_id)
+    situations = situations_for_person(person, actions, records)
+    return {"person": person, "records": records, "previous_revisions": sorted(revisions, key=lambda p: p.revision),
+            "actions": actions, "situations": situations}
 
 
 def update_person(conn, person_id, request):
@@ -419,6 +968,10 @@ def update_person(conn, person_id, request):
                 new = identify_person(old, request)
             except ValueError as exc:
                 raise DomainError(str(exc), 409) from None
+            _create_action(conn, old.id, request.identification.operator_id,
+                           ActionInput(type="IDENTIFIED", occurred_at=request.identification.identified_at,
+                                       time_precision="exact", source=request.identification.source,
+                                       description=f"Identificação registrada como {request.identification.name}"))
         else:
             correction = request.correction
             if correction.field == "name" and old.initial.name is None and old.identification is None:

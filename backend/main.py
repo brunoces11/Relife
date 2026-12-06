@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from datetime import datetime
 import hashlib
 import json
 from pathlib import Path
@@ -12,23 +13,32 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from backend.config import Settings
-from backend.contracts import (CorrectPerson, ExistingPersonRecord, IdentifyPerson, OperatorCreate,
-                               SubmissionKey, SupplyInput, parse_submission_payload, submission_fingerprint)
+from backend.contracts import (ActionDecisionInput, ActionType, CorrectPerson,
+                               ExistingPersonRecord, IdentifyPerson, LocationInput, OperatorCreate,
+                               PersonActionInput, SituationCode, SubmissionKey, SupplyInput,
+                               parse_submission_payload, submission_fingerprint)
 from backend import attachments, chat, dashboard_demo, repository
 from backend.storage import Storage
 
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v50.html": "index_v50.html",
+    "/index_v51.html": "index_v51.html",
     "/index_v49.html": "index_v49.html",
     "/operators/operators_v49.js": "operators/operators_v49.js",
     "/people-dashboard/people_v49.js": "people-dashboard/people_v49.js",
+    "/people-dashboard/people_v50.js": "people-dashboard/people_v50.js",
+    "/people-dashboard/people_v51.js": "people-dashboard/people_v51.js",
+    "/people-dashboard/people_v50.css": "people-dashboard/people_v50.css",
     "/chat-sidebar/context_v49.js": "chat-sidebar/context_v49.js",
     "/index_v48.html": "index_v48.html",
     "/chat-sidebar/context_v48.js": "chat-sidebar/context_v48.js",
     "/chat-sidebar/chat-sidebar_v48.js": "chat-sidebar/chat-sidebar_v48.js",
     "/graph/graph_v48.js": "graph/graph_v48.js",
+    "/graph/graph_v50.js": "graph/graph_v50.js",
     "/maps/demo_v48.js": "maps/demo_v48.js",
+    "/maps/demo_v50.js": "maps/demo_v50.js",
     "/people-dashboard/people_v45.js": "people-dashboard/people_v45.js",
     "/people-dashboard/people_v44.js": "people-dashboard/people_v44.js",
     "/people-dashboard/portraits/women-42.jpg": "people-dashboard/portraits/women-42.jpg",
@@ -72,6 +82,7 @@ ASSETS = {
     "/people-dashboard/people_v40.js": "people-dashboard/people_v40.js",
     "/people-dashboard/people_v40.css": "people-dashboard/people_v40.css",
     "/app_v39.js": "app_v39.js",
+    "/app_v40.js": "app_v40.js",
     "/people-dashboard/people.js": "people-dashboard/people.js",
     "/people-dashboard/people.css": "people-dashboard/people.css",
     "/app_v38.js": "app_v38.js",
@@ -145,6 +156,10 @@ ASSETS = {
     "/graph/cytoscape-3.34.3.min.js": "graph/cytoscape-3.34.3.min.js",
     "/tabular/tabular.js": "tabular/tabular.js",
     "/tabular/tabular.css": "tabular/tabular.css",
+    "/tabular/tabular_v50.js": "tabular/tabular_v50.js",
+    "/tabular/tabular_v51.js": "tabular/tabular_v51.js",
+    "/tabular/tabular_v50.css": "tabular/tabular_v50.css",
+    "/relife-intro-v50.js": "relife-intro-v50.js",
     "/target-mode/target-mode.css": "target-mode/target-mode.css",
     "/target-mode/target-mode.js": "target-mode/target-mode.js",
     "/style-guide/": "style-guide/index.html",
@@ -154,6 +169,8 @@ ASSETS = {
     "/import-assets/app.js": "import-page/app.js",
     "/import-assets/app_v1.js": "import-page/app_v1.js",
     "/import-assets/app_v6.js": "import-page/app_v6.js",
+    "/import-assets/app_v7.js": "import-page/app_v7.js",
+    "/import-assets/app_v8.js": "import-page/app_v8.js",
 }
 
 
@@ -168,6 +185,7 @@ async def lifespan(app: FastAPI):
     try:
         chat_service = chat.ChatService(settings)
         app.state.chat = chat_service
+        await storage.run(repository.ensure_schema)
         await storage.run(dashboard_demo.ensure_dataset)
         directory = settings.attachments_path or settings.database_path.parent / "attachments"
         directory.mkdir(parents=True, exist_ok=True)
@@ -246,6 +264,40 @@ async def locations(request: Request):
     return await execute(request, repository.list_locations)
 
 
+@app.post("/api/locations", status_code=201)
+async def add_location(request: Request, body: LocationInput):
+    location, created = await execute(request, lambda conn: repository.create_location(conn, body))
+    return JSONResponse(location.model_dump(mode="json"), status_code=201 if created else 200)
+
+
+@app.post("/api/people/{person_id}/actions", status_code=201)
+async def add_action(request: Request, person_id: UUID, body: PersonActionInput):
+    if body.action.type == "IDENTIFIED":
+        raise HTTPException(status_code=422, detail={"code": "use_person_identification"})
+    key = key_from_request(request)
+    canonical = json.dumps(
+        {"person_id": str(person_id), "operator_id": str(body.operator_id),
+         "payload": body.action.model_dump(mode="json")},
+        sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode("utf-8")
+    fingerprint = hashlib.sha256(canonical).hexdigest()
+    return await execute(
+        request, lambda conn: repository.create_action(
+            conn, person_id, body.operator_id, body.action, key, fingerprint
+        )
+    )
+
+
+@app.get("/api/actions/{action_id}")
+async def get_action(request: Request, action_id: UUID):
+    return await execute(request, lambda conn: repository.action_details(conn, action_id))
+
+
+@app.post("/api/actions/{action_id}/decisions", status_code=201)
+async def add_action_decision(request: Request, action_id: UUID, body: ActionDecisionInput):
+    return await execute(request, lambda conn: repository.decide_action(conn, action_id, body))
+
+
 @app.get("/api/supplies")
 async def supplies(request: Request):
     return await execute(request, repository.list_supplies)
@@ -306,6 +358,17 @@ async def dashboard_people(request: Request):
     return await execute(request, dashboard_demo.read_dataset)
 
 
+@app.get("/api/dashboard/situations")
+async def dashboard_situations(request: Request):
+    return await execute(request, repository.situation_dashboard)
+
+
+@app.get("/api/changes")
+async def changes(request: Request):
+    revision = await execute(request, repository.data_revision)
+    return JSONResponse({"revision": revision}, headers={"Cache-Control": "no-store"})
+
+
 @app.get("/api/people")
 async def people(request: Request):
     items = await execute(request, repository.list_people)
@@ -321,9 +384,24 @@ async def graph(request: Request):
 async def people_table(request: Request, q: str = Query(default="", max_length=100),
                        identity: Literal["", "unknown", "known", "identified_later"] = "",
                        location: str = Query(default="", max_length=100),
+                       situation: SituationCode | Literal[""] = "",
+                       action_type: ActionType | Literal[""] = "",
+                       from_date: datetime | None = None,
+                       to_date: datetime | None = None,
+                       min_age: int | None = Query(default=None, ge=0, le=130),
+                       max_age: int | None = Query(default=None, ge=0, le=130),
+                       characteristic: str = Query(default="", max_length=100),
                        page: int = Query(default=1, ge=1, le=100000),
                        limit: int = Query(default=10, ge=1, le=50)):
-    result = await execute(request, lambda conn: repository.table_people(conn, q.strip(), identity, location.strip(), page, limit))
+    if from_date and to_date and from_date > to_date:
+        raise HTTPException(status_code=422, detail={"code": "invalid_date_range"})
+    if any(value is not None and value.utcoffset() is None for value in (from_date, to_date)):
+        raise HTTPException(status_code=422, detail={"code": "timezone_required"})
+    if min_age is not None and max_age is not None and min_age > max_age:
+        raise HTTPException(status_code=422, detail={"code": "invalid_age_range"})
+    result = await execute(request, lambda conn: repository.table_people(
+        conn, q.strip(), identity, location.strip(), page, limit, situation, action_type,
+        from_date, to_date, min_age, max_age, characteristic.strip()))
     for item in result["items"]:
         item["person"] = present_person(item["person"])
     return result
@@ -332,8 +410,13 @@ async def people_table(request: Request, q: str = Query(default="", max_length=1
 @app.get("/api/people/{person_id}")
 async def person(request: Request, person_id: UUID):
     result = await execute(request, lambda conn: repository.person_details(conn, person_id))
-    return {"person": present_person(result["person"]), "records": result["records"],
+    return {"person": present_person(result["person"]),
+            "records": [item.model_dump(mode="json") for item in result["records"]],
             "previous_revisions": [present_person(item) for item in result["previous_revisions"]],
+            "actions": [{"action": item["action"].model_dump(mode="json"),
+                         "decisions": [decision.model_dump(mode="json") for decision in item["decisions"]]}
+                        for item in result["actions"]],
+            "situations": [item.model_dump(mode="json") for item in result["situations"]],
             "attachments": await execute(request, lambda conn: repository.person_attachments(conn, person_id))}
 
 
@@ -369,12 +452,12 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v49.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v51.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index_v6.html")
+    return FileResponse(ROOT / "import-page/index_v8.html")
 
 
 def asset_endpoint(file: str):

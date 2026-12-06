@@ -130,3 +130,11 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v48.html`: derivada do `index_v47.html`; integra o chat à API da OpenAI pelo backend, preserva sessões locais e envia contexto atualizado da interface, incluindo dados estruturados do grafo e do mapa.
 
 - `index_v49.html`: derivada do `index_v48.html`; preserva a interface acumulada, conecta o Dashboard aos cadastros da operação, identifica os indicadores demonstrativos e cadastra operadores pela API, com contexto do chat ajustado às fontes.
+
+- `index_v50.html`: derivada do `index_v49.html`; integra ações estruturadas, decisões revisáveis, situações derivadas e filtros nas telas operacionais, com recursos versionados em `people-dashboard/`, `tabular/`, `graph/` e `maps/`.
+
+- `import-page/index_v7.html`: derivada do `import-page/index_v6.html`; usa `app_v7.js` para registrar ações operacionais estruturadas no envio inicial.
+
+- `index_v51.html`: derivada do `index_v50.html`; usa scripts versionados para selecionar apenas locais reutilizáveis cadastrados em ações e relatos de Tabular data.
+
+- `import-page/index_v8.html`: derivada do `import-page/index_v7.html`; usa `app_v8.js` para reutilizar locais cadastrados na captura de campo, preservando a opção de informar um local avulso.
