@@ -142,3 +142,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v52.html`: derivada do `index_v51.html`; usa `maps/demo_v51.js` para atualizar os locais ao retornar à aba e remover corretamente o listener de foco ao desmontar o mapa.
 
 - `index_v53.html`: derivada do `index_v52.html`; usa `tabular/tabular_v52.js` e omite filtros vazios da consulta, permitindo carregar Tabular data sem erro de validação.
+
+- `index_v54.html`: derivada do `index_v53.html`; substitui a grade de avatares por uma lista pesquisável e paginada, e usa `app_v41.js` com navegação compacta e abas responsivas para telas móveis.

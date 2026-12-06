@@ -27,12 +27,15 @@ ASSETS = {
     "/index_v51.html": "index_v51.html",
     "/index_v52.html": "index_v52.html",
     "/index_v53.html": "index_v53.html",
+    "/index_v54.html": "index_v54.html",
     "/index_v49.html": "index_v49.html",
     "/operators/operators_v49.js": "operators/operators_v49.js",
     "/people-dashboard/people_v49.js": "people-dashboard/people_v49.js",
     "/people-dashboard/people_v50.js": "people-dashboard/people_v50.js",
     "/people-dashboard/people_v51.js": "people-dashboard/people_v51.js",
+    "/people-dashboard/people_v52.js": "people-dashboard/people_v52.js",
     "/people-dashboard/people_v50.css": "people-dashboard/people_v50.css",
+    "/people-dashboard/people_v51.css": "people-dashboard/people_v51.css",
     "/chat-sidebar/context_v49.js": "chat-sidebar/context_v49.js",
     "/index_v48.html": "index_v48.html",
     "/chat-sidebar/context_v48.js": "chat-sidebar/context_v48.js",
@@ -86,6 +89,7 @@ ASSETS = {
     "/people-dashboard/people_v40.css": "people-dashboard/people_v40.css",
     "/app_v39.js": "app_v39.js",
     "/app_v40.js": "app_v40.js",
+    "/app_v41.js": "app_v41.js",
     "/people-dashboard/people.js": "people-dashboard/people.js",
     "/people-dashboard/people.css": "people-dashboard/people.css",
     "/app_v38.js": "app_v38.js",
@@ -456,7 +460,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v53.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v54.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
