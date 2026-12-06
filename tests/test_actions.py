@@ -82,6 +82,8 @@ def test_situation_lifecycle_sources_and_action_decision_history(monkeypatch, tm
         graph_edges = {(item["source"], item["target"], item["type"]) for item in graph["edges"]}
         assert (missing.json()["id"], person_id, "CONCERNS") in graph_edges
         assert (operator_data["id"], missing.json()["id"], "RECORDED") in graph_edges
+        action_node = next(node for node in graph["nodes"] if node["id"] == missing.json()["id"])
+        assert isinstance(action_node["details"]["Recebido"], str)
         mapped = client.get("/api/map-records").json()
         assert mapped["actions"][0]["action"]["id"] == missing.json()["id"]
         assert mapped["actions"][0]["location"]["id"] == location.json()["id"]
@@ -135,6 +137,8 @@ def test_situation_lifecycle_sources_and_action_decision_history(monkeypatch, tm
         assert len(confirmation.json()["decisions"]) == 1
         decisions = client.get("/api/graph").json()
         assert any(node["type"] == "decision" for node in decisions["nodes"])
+        decision_node = next(node for node in decisions["nodes"] if node["type"] == "decision")
+        assert isinstance(decision_node["details"]["Decidido em"], str)
         assert client.post(f"/api/actions/{missing.json()['id']}/decisions", json=decision).status_code == 409
 
         closure = client.post(

@@ -144,3 +144,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v53.html`: derivada do `index_v52.html`; usa `tabular/tabular_v52.js` e omite filtros vazios da consulta, permitindo carregar Tabular data sem erro de validação.
 
 - `index_v54.html`: derivada do `index_v53.html`; substitui a grade de avatares por uma lista pesquisável e paginada, e usa `app_v41.js` com navegação compacta e abas responsivas para telas móveis.
+- `index_v55.html`: derivada do `index_v54.html`; adiciona dez consultas Cypher somente leitura e executadas localmente na aba Graph, com evidências limitadas; o chat bloqueia a aba Graph e envia somente metadados básicos da tela, nunca registros ou conteúdo operacional.

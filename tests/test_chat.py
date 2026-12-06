@@ -34,9 +34,10 @@ def test_missing_key_is_explicit_and_secrets_are_not_served(configured):
         for path in ("/.env", "/.env.example", "/backend/chat.py"):
             assert client.get(path).status_code == 404
         html = client.get("/").text
-        assert 'chat-sidebar_v48.js' in html and 'context_v49.js' in html
+        assert 'chat-sidebar_v49.js' in html and 'context_v49.js' in html
         for path in ("/index_v49.html", "/operators/operators_v49.js", "/people-dashboard/people_v49.js", "/chat-sidebar/context_v49.js", "/index_v48.html", "/chat-sidebar/context_v48.js", "/chat-sidebar/chat-sidebar_v48.js",
-                     "/graph/graph_v48.js", "/maps/demo_v48.js"):
+                     "/index_v55.html", "/graph/graph_v51.js", "/graph/graph_v15.css",
+                     "/chat-sidebar/chat-sidebar_v49.js", "/graph/graph_v48.js", "/maps/demo_v48.js"):
             assert client.get(path).status_code == 200
 
 
@@ -47,6 +48,15 @@ def test_validation_does_not_echo_data_and_rejects_foreign_origin(configured):
         assert response.status_code == 422 and "sensitive-fixture" not in response.text
         assert client.post("/api/chat", json=payload(uiContext={})).status_code == 422
         assert client.post("/api/chat", json=payload(), headers={"Origin": "https://foreign.invalid"}).status_code == 403
+        local_graph = payload(uiContext={
+            "capturedAt": "2026-12-05T12:00:00Z",
+            "screen": {"tab": "grafo", "hash": "#grafo"},
+            "components": [{"type": "graph", "nodes": [{"label": "PRIVATE-GRAPH-FACT"}]}],
+        })
+        response = client.post("/api/chat", json=local_graph)
+        assert response.status_code == 409
+        assert response.json()["detail"]["code"] == "graph_data_local_only"
+        assert "PRIVATE-GRAPH-FACT" not in response.text
         assert client.post("/api/chat", content="x" * 512001, headers={"Content-Type": "application/json"}).status_code == 413
         assert client.post("/api/chat", content="hello").status_code == 415
 
@@ -65,16 +75,32 @@ def test_gateway_sends_instructions_history_and_fresh_snapshot_without_remote_st
     async def run():
         service = ChatService(Settings(), httpx.AsyncClient(transport=httpx.MockTransport(handler)))
         try:
-            for count in (22, 4):
+            for count, tab in ((22, "painel"), (4, "mapa")):
                 body = payload(history=[{"role": "user", "content": "Anterior"}, {"role": "assistant", "content": "Resposta anterior"}])
                 body["uiContext"]["components"][0]["pageCount"] = count
+                body["uiContext"]["components"][0]["page"] = [{"reference": "PRIVATE-RECORD"}]
+                body["uiContext"]["sections"] = [{"text": "PRIVATE-GRAPH-FACT"}]
+                body["uiContext"]["screen"].update({
+                    "tab": tab, "path": "/private/record", "hash": "#PRIVATE-GRAPH-FACT",
+                    "title": "PRIVATE-GRAPH-FACT", "tabLabel": "PRIVATE-RECORD",
+                })
                 response = await service.respond(ChatInput.model_validate(body))
                 assert response["chatId"] == body["chatId"]
                 assert "test-private-key" not in json.dumps(response)
             assert seen[0]["store"] is False
             assert seen[0]["instructions"] == INSTRUCTIONS
             assert seen[0]["input"][0] == {"role": "user", "content": "Anterior"}
-            assert json.loads(seen[1]["input"][-1]["content"])["uiContext"]["components"][0]["pageCount"] == 4
+            provider_payload = json.loads(seen[1]["input"][-1]["content"])
+            assert provider_payload["uiContext"]["screen"]["tab"] == "mapa"
+            assert provider_payload["uiContext"]["screen"] == {"tab": "mapa"}
+            assert "path" not in provider_payload["uiContext"]["screen"]
+            assert "hash" not in provider_payload["uiContext"]["screen"]
+            assert "PRIVATE-GRAPH-FACT" not in seen[1]["input"][-1]["content"]
+            assert provider_payload["uiContext"]["dataOmitted"] is True
+            assert "components" not in provider_payload["uiContext"]
+            assert "sections" not in provider_payload["uiContext"]
+            assert "PRIVATE-RECORD" not in seen[1]["input"][-1]["content"]
+            assert "PRIVATE-GRAPH-FACT" not in seen[1]["input"][-1]["content"]
             assert not ({"conversation", "previous_response_id"} & seen[0].keys())
         finally:
             await service.close()

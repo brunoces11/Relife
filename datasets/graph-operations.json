@@ -1,0 +1,279 @@
+{
+  "id": "graph-operations-v1",
+  "synthetic": true,
+  "description": "Fictional people, reports, locations, actions, and review decisions for an offline RELIFE graph exercise.",
+  "operators": [
+    {"id": "coordination", "name": "Coordination team"},
+    {"id": "field", "name": "Field team"},
+    {"id": "shelter", "name": "Shelter team"},
+    {"id": "care", "name": "Care team"},
+    {"id": "review", "name": "Review team"}
+  ],
+  "locations": [
+    {
+      "id": "rescue",
+      "description": "Demo Rescue Post",
+      "kind": "rescue_area",
+      "operational_role": "rescue",
+      "latitude": -30.0202,
+      "longitude": -51.2144
+    },
+    {
+      "id": "shelter",
+      "description": "Demo Community Shelter",
+      "kind": "shelter",
+      "operational_role": "shelter",
+      "latitude": -30.0158,
+      "longitude": -51.2082
+    },
+    {
+      "id": "care",
+      "description": "Demo Care Station",
+      "kind": "aid_post",
+      "operational_role": "care",
+      "latitude": -30.035,
+      "longitude": -51.2097
+    }
+  ],
+  "people": [
+    {
+      "id": "search-open",
+      "operator": "coordination",
+      "person": {
+        "characteristics": ["blue coat", "green backpack"],
+        "age": {"informed": 34}
+      },
+      "record": {
+        "content": "[Synthetic graph-operations-v1] Family report of a missing person.",
+        "occurred_at": "2026-12-03T08:10:00-03:00",
+        "time_precision": "approximate",
+        "location": "rescue",
+        "location_context": "Demonstration search area",
+        "source": {
+          "supplied_by": "Demo family",
+          "classification": "Synthetic exercise",
+          "note": "Fictional report for offline testing."
+        }
+      }
+    },
+    {
+      "id": "transfer-pending",
+      "operator": "field",
+      "person": {
+        "characteristics": ["orange scarf"],
+        "age": {"estimated_min": 45, "estimated_max": 52}
+      },
+      "record": {
+        "content": "[Synthetic graph-operations-v1] Person awaiting a transfer from the rescue post.",
+        "occurred_at": "2026-12-03T09:05:00-03:00",
+        "time_precision": "approximate",
+        "location": "rescue",
+        "source": {
+          "supplied_by": "Demo field team",
+          "classification": "Synthetic exercise",
+          "note": "Fictional report for offline testing."
+        }
+      }
+    },
+    {
+      "id": "arrival-confirmed",
+      "operator": "shelter",
+      "person": {
+        "name": "Marina Exemplo",
+        "age": {"informed": 38}
+      },
+      "record": {
+        "content": "[Synthetic graph-operations-v1] Shelter intake report after a transfer.",
+        "occurred_at": "2026-12-03T09:20:00-03:00",
+        "time_precision": "approximate",
+        "location": "shelter",
+        "source": {
+          "supplied_by": "Demo shelter team",
+          "classification": "Synthetic exercise",
+          "note": "Fictional report for offline testing."
+        }
+      }
+    },
+    {
+      "id": "care-intake",
+      "operator": "care",
+      "person": {
+        "characteristics": ["silver walking aid"],
+        "age": {"estimated_min": 60, "estimated_max": 68}
+      },
+      "record": {
+        "content": "[Synthetic graph-operations-v1] Person receiving care and temporary intake.",
+        "occurred_at": "2026-12-03T10:00:00-03:00",
+        "time_precision": "approximate",
+        "location": "care",
+        "source": {
+          "supplied_by": "Demo care team",
+          "classification": "Synthetic exercise",
+          "note": "Fictional report for offline testing."
+        }
+      }
+    },
+    {
+      "id": "search-closed",
+      "operator": "coordination",
+      "person": {
+        "name": "Rafael Exemplo",
+        "age": {"informed": 42}
+      },
+      "record": {
+        "content": "[Synthetic graph-operations-v1] Search report followed by a confirmed closure.",
+        "occurred_at": "2026-12-03T07:30:00-03:00",
+        "time_precision": "approximate",
+        "location": "rescue",
+        "source": {
+          "supplied_by": "Demo coordination team",
+          "classification": "Synthetic exercise",
+          "note": "Fictional report for offline testing."
+        }
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "missing-open",
+      "person": "search-open",
+      "operator": "coordination",
+      "type": "MISSING_REPORTED",
+      "occurred_at": "2026-12-03T08:00:00-03:00",
+      "time_precision": "exact",
+      "location": "rescue",
+      "source": {
+        "supplied_by": "Demo family",
+        "classification": "Synthetic exercise",
+        "note": "Synthetic graph-operations-v1 action."
+      }
+    },
+    {
+      "id": "transfer-pending",
+      "person": "transfer-pending",
+      "operator": "field",
+      "type": "TRANSFERRED",
+      "occurred_at": "2026-12-03T09:15:00-03:00",
+      "time_precision": "exact",
+      "origin_location": "rescue",
+      "destination_location": "shelter",
+      "source": {
+        "supplied_by": "Demo field team",
+        "classification": "Synthetic exercise",
+        "note": "Synthetic graph-operations-v1 transfer; no arrival has been recorded."
+      }
+    },
+    {
+      "id": "transfer-confirmed",
+      "person": "arrival-confirmed",
+      "operator": "field",
+      "type": "TRANSFERRED",
+      "occurred_at": "2026-12-03T09:10:00-03:00",
+      "time_precision": "exact",
+      "origin_location": "rescue",
+      "destination_location": "shelter",
+      "source": {
+        "supplied_by": "Demo field team",
+        "classification": "Synthetic exercise",
+        "note": "Synthetic graph-operations-v1 transfer."
+      }
+    },
+    {
+      "id": "arrival-confirmed",
+      "person": "arrival-confirmed",
+      "operator": "shelter",
+      "type": "ARRIVED",
+      "occurred_at": "2026-12-03T09:20:00-03:00",
+      "time_precision": "exact",
+      "location": "shelter",
+      "related_action": "transfer-confirmed",
+      "source": {
+        "supplied_by": "Demo shelter team",
+        "classification": "Synthetic exercise",
+        "note": "Synthetic graph-operations-v1 arrival."
+      }
+    },
+    {
+      "id": "care-active",
+      "person": "care-intake",
+      "operator": "care",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T10:00:00-03:00",
+      "time_precision": "exact",
+      "location": "care",
+      "source": {
+        "supplied_by": "Demo care team",
+        "classification": "Synthetic exercise",
+        "note": "Synthetic graph-operations-v1 action."
+      }
+    },
+    {
+      "id": "intake-active",
+      "person": "care-intake",
+      "operator": "shelter",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T10:05:00-03:00",
+      "time_precision": "exact",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Demo shelter team",
+        "classification": "Synthetic exercise",
+        "note": "Synthetic graph-operations-v1 action."
+      }
+    },
+    {
+      "id": "missing-closed",
+      "person": "search-closed",
+      "operator": "coordination",
+      "type": "MISSING_REPORTED",
+      "occurred_at": "2026-12-03T07:00:00-03:00",
+      "time_precision": "exact",
+      "location": "rescue",
+      "source": {
+        "supplied_by": "Demo family",
+        "classification": "Synthetic exercise",
+        "note": "Synthetic graph-operations-v1 action."
+      }
+    },
+    {
+      "id": "search-closure",
+      "person": "search-closed",
+      "operator": "coordination",
+      "type": "SEARCH_CLOSED",
+      "occurred_at": "2026-12-03T08:30:00-03:00",
+      "time_precision": "exact",
+      "related_action": "missing-closed",
+      "source": {
+        "supplied_by": "Demo coordination team",
+        "classification": "Synthetic exercise",
+        "note": "Synthetic graph-operations-v1 action."
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "id": "arrival-confirmation",
+      "action": "arrival-confirmed",
+      "operator": "shelter",
+      "status": "confirmed",
+      "reason": "Synthetic exercise: receiving location checked its arrival log.",
+      "source": {
+        "supplied_by": "Demo shelter coordinator",
+        "classification": "Synthetic review decision",
+        "note": "Synthetic graph-operations-v1 decision arrival-confirmation."
+      }
+    },
+    {
+      "id": "search-close-confirmation",
+      "action": "search-closure",
+      "operator": "review",
+      "status": "confirmed",
+      "reason": "Synthetic exercise: the search closure was reviewed.",
+      "source": {
+        "supplied_by": "Demo review team",
+        "classification": "Synthetic review decision",
+        "note": "Synthetic graph-operations-v1 decision search-close-confirmation."
+      }
+    }
+  ]
+}

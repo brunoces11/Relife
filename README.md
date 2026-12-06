@@ -27,6 +27,16 @@ python -m uvicorn backend.main:app --port 4173
 
 Open [RELIFE → Conform](http://localhost:4173/#conform). For a quick offline walkthrough, serve the bundled exercise directly with `python -m http.server 4173 --directory conform/dist` and open [the standalone exercise](http://localhost:4173/#conform).
 
+The seed command accepts `--dataset conform` (the default) or `--dataset graph-operations`. The latter loads five fictional people, explicit sourced actions, a confirmed arrival, an open transfer, and reviewed closures for the operational Graph queries. Both datasets are marked synthetic and are seeded only into the dedicated `relife-demo.rl` database. For example, in PowerShell:
+
+```powershell
+python -m scripts.seed_demo --database data\relife-demo.rl --dataset graph-operations
+$env:RELIFE_DATABASE_PATH = Join-Path (Get-Location) 'data\relife-demo.rl'
+python -m uvicorn backend.main:app --port 4173
+```
+
+Never point the seed command at a live operational database. It refuses database filenames other than `relife-demo.rl`.
+
 ## Introduction
 
 Open [How it works](http://localhost:4173/#intro) from the left menu for the suggested team roles, the workflow from report to decision, and the graph terminology. The guide is available in English and Portuguese. Its example opens RL-1055 directly in Conform.
@@ -34,6 +44,8 @@ Open [How it works](http://localhost:4173/#intro) from the left menu for the sug
 ## Two-minute hackathon walkthrough
 
 The **Dashboard** includes a data assistant with suggested questions about missing-person reports, field records, registered locations, and forensic referrals. It computes answers from the local exercise records and explicitly does not use a generative AI model. The **Local map** overlays selectable report locations and record summaries on the schematic map; markers represent locations stated in reports, not confirmed current positions.
+
+The operational **Graph** tab also provides ten read-only, parameterized Cypher questions for counts, unidentified people, active situations, reports and sources, actions awaiting review, transfer arrival, person timelines, and review decisions. The backend executes only this allowlisted catalog against the local Relate database, applies the same deterministic situation rules as the API, and caps list results at 50. It does not accept model-generated or user-supplied Cypher. Graph-tab chat requests are rejected, and chat from other tabs sends only basic screen metadata—not operational records, graph nodes, filters, indicators, or page text—to OpenAI. The 22 static Dashboard examples are served from JSON and are not written into the operational graph.
 
 **ADD → Supply** opens a lightweight inventory form for recording an item, quantity, unit, and storage location. Entries are stored in the local Relate database and can be viewed in the same dialog; this MVP records stock entries but does not yet track receipts, distributions, or stock movements. Supply stays within the existing navigation and does not add a top-level tab.
 
@@ -60,6 +72,8 @@ The seeded exercise has 20 missing-person reports, 24 field records (including 3
 - `index_v23.html` and `app_v23.js` connect the guide and exercise to the existing dashboard. The original logo, tagline, dashboard, graph, import page, and tabular views remain in place.
 - The dashboard assistant and interactive local map read `/api/map-records`; assistant answers are deterministic counts from the exercise data, and map markers are reported locations rather than live tracking.
 - `conform/src/engine.js` builds the graph and queries shared signals through Relate by Neo4j 1.5.0, embedded as WebAssembly. `conform/src/demo-data.json` supplies the same exercise records to the browser and local database seeder.
+- `datasets/graph-operations.json` supplies an additional explicitly synthetic offline dataset with structured action/decision history; `scripts.seed_demo` imports it idempotently into the dedicated demo database.
+- The main Graph query catalog is local and deterministic. It is not an LLM-generated Cypher agent; the separate Conform exercise performs synthetic evidence ranking in its browser-local graph.
 - The Conform exercise uses AntV G6 to display relationships and Leaflet to draw a search-area polygon, markers, and a transfer route. Geographic coordinates use WGS 84. The basemap and operational points are schematic exercise data.
 - The deterministic triage rules rank and explain leads, flag contradictions, and suggest what to verify next. Review events are written as `REVIEWED` relations in Relate and reconstructed from browser storage when the page reloads.
 - The exercise contains synthetic records and two synthetic images of a personal item. The forensic track keeps post-mortem imagery out of the demonstration and models referral to specialists. Formal identification belongs to the responsible authority. Field deployment would require protected records, institutional audit, and validation on authorized exercises.

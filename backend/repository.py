@@ -604,8 +604,10 @@ def graph_projection(conn):
         record_id = str(record.id)
         record_ids.append(record_id)
         nodes[record_id] = {"id": record_id, "type": "record", "label": record.content,
-                            "details": {"Relato": record.content, "Ocorreu": record.occurred_at,
-                                        "Precisão": record.time_precision, "Recebido": record.received_at,
+                            "details": {"Relato": record.content,
+                                        "Ocorreu": record.occurred_at.isoformat() if record.occurred_at else None,
+                                        "Precisão": record.time_precision,
+                                        "Recebido": record.received_at.isoformat(),
                                         "Contexto do local": record.location_context,
                                         "Fonte": record.source.model_dump(mode="json") if record.source else None}}
         edges.append({"id": f"HAS_RECORD:{person_id}:{record_id}", "source": person_id,
@@ -670,9 +672,10 @@ def graph_projection(conn):
             "id": action_id, "type": "action", "label": action.type,
             "details": {
                 "Ação": action.type, "Confirmação": action.confirmation,
-                "Ocorreu": action.occurred_at, "Recebido": action.received_at,
+                "Ocorreu": action.occurred_at.isoformat() if action.occurred_at else None,
+                "Recebido": action.received_at.isoformat(),
                 "Precisão": action.time_precision, "Fonte": action.source.model_dump(mode="json"),
-                "Descrição": action.description, "Registrada por": action.recorded_by,
+                "Descrição": action.description, "Registrada por": str(action.recorded_by),
             },
         }
     projected_actions = set(action_models)
@@ -750,7 +753,8 @@ def graph_projection(conn):
             if not add_node(decision_id, {
                 "id": decision_id, "type": "decision", "label": decision.status,
                 "details": {"Decisão": decision.status, "Motivo": decision.reason,
-                            "Revisão": decision.revision, "Decidido em": decision.decided_at,
+                            "Revisão": decision.revision,
+                            "Decidido em": decision.decided_at.isoformat(),
                             "Fonte": decision.source.model_dump(mode="json")},
             }):
                 continue

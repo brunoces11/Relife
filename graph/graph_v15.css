@@ -1,0 +1,41 @@
+.relife-graph { color: #253342; }
+.relife-graph h1 { margin: 0 0 12px; font-size: 24px; }
+.relife-graph p { margin: 8px 0; line-height: 1.5; overflow-wrap: anywhere; }
+.relife-graph button { cursor: pointer; border: 1px solid #cbd7df; border-radius: 8px; padding: 8px 12px; color: #253342; background: #fff; }
+.relife-graph button:focus-visible, .relife-graph summary:focus-visible { outline: 3px solid #336d99; outline-offset: 2px; }
+.graph-canvas { width: 100%; height: 480px; margin: 14px 0; border: 1px solid #dce5eb; border-radius: 12px; background: #f8fafb; }
+.graph-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.graph-list button { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.graph-detail { margin-top: 16px; padding: 15px; border: 1px solid #dce5eb; border-radius: 12px; overflow-wrap: anywhere; }
+.graph-detail h2 { font-size: 18px; }
+@media (max-width: 760px) { .graph-canvas { height: 340px; } }
+.graph-stage { position: relative; }
+.graph-popup { position: absolute; z-index: 1; top: 12px; right: 12px; width: min(250px, calc(100% - 24px)); padding: 15px; box-sizing: border-box; border: 1px solid #cbd7df; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px #25334229; overflow-wrap: anywhere; }
+.graph-popup h2 { margin: 0 30px 8px 0; font-size: 16px; }
+.graph-popup p { margin: 0; }
+.graph-popup-close { position: absolute; top: 7px; right: 7px; }
+.graph-slices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.graph-query-panel { flex: 0 0 auto; max-height: min(38dvh, 360px); overflow: auto; margin-bottom: 8px; padding: 12px; border: 1px solid #dce5eb; border-radius: 12px; background: #fff; }
+.graph-query-heading h2 { margin: 0; font-size: 16px; }
+.graph-query-heading p { margin: 3px 0 10px; color: #586978; font-size: 12px; }
+.graph-query-panel form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.graph-query-panel label { display: grid; gap: 4px; color: #46596a; font-size: 12px; }
+.graph-query-select-label { flex: 1 1 300px; min-width: 190px; }
+.graph-query-panel select, .graph-query-panel input { min-height: 36px; width: 100%; padding: 6px 9px; border: 1px solid #cbd7df; border-radius: 7px; background: #fff; color: #253342; font: inherit; }
+.graph-query-parameters { display: flex; flex: 1 1 180px; flex-wrap: wrap; gap: 8px; }
+.graph-query-parameters label { flex: 1 1 180px; }
+.graph-query-panel button { min-height: 36px; padding: 7px 12px; background: #336d99; color: #fff; }
+.graph-query-panel button:disabled { opacity: .6; cursor: wait; }
+.graph-query-panel [data-graph-query-status] { margin: 8px 0 0; color: #355a77; font-size: 12px; }
+.graph-query-cypher { margin-top: 6px; font-size: 12px; }
+.graph-query-cypher pre { overflow: auto; margin: 6px 0 0; padding: 9px; border-radius: 7px; background: #f3f6f8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.graph-query-results { margin-top: 8px; }
+.graph-query-table-wrap { max-width: 100%; overflow: auto; }
+.graph-query-results table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.graph-query-results th, .graph-query-results td { padding: 6px 8px; border-bottom: 1px solid #e3eaf0; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.graph-query-results th { position: sticky; top: 0; background: #f3f6f8; color: #355a77; }
+@media (max-width: 760px) {
+  .graph-query-panel { max-height: 40dvh; padding: 9px; }
+  .graph-query-select-label { flex-basis: 100%; }
+  .graph-query-panel form > button { flex: 1 1 100%; }
+}

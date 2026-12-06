@@ -1,4 +1,5 @@
 {
+  "dataset": {"id": "conform-v1", "synthetic": true},
   "cases": [
     {"id":"RL-1042","name":"Marina Ribeiro","age":"38 years","site":"B1","time":"08:42","source":"Family report","color":"coral"},
     {"id":"RL-1043","name":"Paulo Ferreira","age":"61 years","site":"S2","time":"08:54","source":"Family report","color":"blue"},

@@ -17,7 +17,7 @@ from backend.contracts import (ActionDecisionInput, ActionType, CorrectPerson,
                                ExistingPersonRecord, IdentifyPerson, LocationInput, OperatorCreate,
                                PersonActionInput, SituationCode, SubmissionKey, SupplyInput,
                                parse_submission_payload, submission_fingerprint)
-from backend import attachments, chat, dashboard_demo, repository
+from backend import attachments, chat, dashboard_demo, graph_queries, repository
 from backend.storage import Storage
 
 
@@ -28,6 +28,7 @@ ASSETS = {
     "/index_v52.html": "index_v52.html",
     "/index_v53.html": "index_v53.html",
     "/index_v54.html": "index_v54.html",
+    "/index_v55.html": "index_v55.html",
     "/index_v49.html": "index_v49.html",
     "/operators/operators_v49.js": "operators/operators_v49.js",
     "/people-dashboard/people_v49.js": "people-dashboard/people_v49.js",
@@ -42,6 +43,9 @@ ASSETS = {
     "/chat-sidebar/chat-sidebar_v48.js": "chat-sidebar/chat-sidebar_v48.js",
     "/graph/graph_v48.js": "graph/graph_v48.js",
     "/graph/graph_v50.js": "graph/graph_v50.js",
+    "/graph/graph_v51.js": "graph/graph_v51.js",
+    "/graph/graph_v15.css": "graph/graph_v15.css",
+    "/chat-sidebar/chat-sidebar_v49.js": "chat-sidebar/chat-sidebar_v49.js",
     "/maps/demo_v48.js": "maps/demo_v48.js",
     "/maps/demo_v50.js": "maps/demo_v50.js",
     "/maps/demo_v51.js": "maps/demo_v51.js",
@@ -194,7 +198,6 @@ async def lifespan(app: FastAPI):
         chat_service = chat.ChatService(settings)
         app.state.chat = chat_service
         await storage.run(repository.ensure_schema)
-        await storage.run(dashboard_demo.ensure_dataset)
         directory = settings.attachments_path or settings.database_path.parent / "attachments"
         directory.mkdir(parents=True, exist_ok=True)
         (directory / ".pending").mkdir(exist_ok=True)
@@ -362,8 +365,8 @@ async def get_attachment(request: Request, attachment_id: UUID):
 
 
 @app.get("/api/dashboard/people")
-async def dashboard_people(request: Request):
-    return await execute(request, dashboard_demo.read_dataset)
+async def dashboard_people():
+    return dashboard_demo.read_dataset()
 
 
 @app.get("/api/dashboard/situations")
@@ -385,7 +388,21 @@ async def people(request: Request):
 
 @app.get("/api/graph")
 async def graph(request: Request):
-    return await execute(request, repository.graph_projection)
+    result = await execute(request, repository.graph_projection)
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/graph/queries")
+async def graph_query_catalog():
+    return JSONResponse(graph_queries.catalog(), headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/graph/queries/{query_id}")
+async def run_graph_query(request: Request, query_id: str, body: graph_queries.GraphQueryInput):
+    result = await execute(
+        request, lambda conn: graph_queries.execute(conn, query_id, body.parameters)
+    )
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/people/table")
@@ -460,7 +477,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v54.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v55.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
