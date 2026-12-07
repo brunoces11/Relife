@@ -31,6 +31,7 @@ ASSETS = {
     "/index_v55.html": "index_v55.html",
     "/index_v56.html": "index_v56.html",
     "/index_v57.html": "index_v57.html",
+    "/index_v58.html": "index_v58.html",
     "/index_v49.html": "index_v49.html",
     "/operators/operators_v49.js": "operators/operators_v49.js",
     "/people-dashboard/people_v49.js": "people-dashboard/people_v49.js",
@@ -100,6 +101,7 @@ ASSETS = {
     "/app_v40.js": "app_v40.js",
     "/app_v41.js": "app_v41.js",
     "/app_v42.js": "app_v42.js",
+    "/app_v43.js": "app_v43.js",
     "/people-dashboard/people.js": "people-dashboard/people.js",
     "/people-dashboard/people.css": "people-dashboard/people.css",
     "/app_v38.js": "app_v38.js",
@@ -483,7 +485,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v57.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v58.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)

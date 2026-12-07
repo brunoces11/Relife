@@ -12,7 +12,7 @@ for (const file of await readdir(fontDirectory)) {
 }
 await cp('node_modules/leaflet/dist/leaflet.css','dist/leaflet.css');
 await cp('node_modules/leaflet/dist/images','dist/images',{recursive:true});
-await build({entryPoints:{app:'src/app.js','engine-core':'src/engine.js'},bundle:true,format:'esm',minify:true,target:'es2022',
+await build({entryPoints:{app:'src/app.js','app-v58':'src/app_v58.js','engine-core':'src/engine.js'},bundle:true,format:'esm',minify:true,target:'es2022',
   outdir:'dist', legalComments:'linked'});
 const icons = ['activity','layout-dashboard','network','map','scan-search','list-checks','circle-help','chevron-down','chevron-right','arrow-up-right','map-pin','users','user-round-check','scan-line','shield-check','clock-3','plus','minus','locate-fixed','layers','expand','database','radio','x','check','triangle-alert','file-image','external-link','menu','search','crosshair','route','clipboard-list','code-xml'];
 const symbols = await Promise.all(icons.map(async name=>{

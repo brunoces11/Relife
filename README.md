@@ -75,6 +75,7 @@ The seeded exercise has 20 missing-person reports, 24 field records (including 3
 - `datasets/graph-operations.json` supplies an additional explicitly synthetic offline dataset with structured action/decision history; `scripts.seed_demo` imports it idempotently into the dedicated demo database.
 - The main Graph query catalog is local and deterministic. It is not an LLM-generated Cypher agent; the separate Match exercise performs synthetic evidence ranking in its browser-local graph.
 - The Match exercise uses AntV G6 to display relationships and Leaflet to draw a search-area polygon, markers, and a transfer route. Geographic coordinates use WGS 84. The basemap and operational points are schematic exercise data.
+- `index_v58.html` presents Match as a selected search profile beside a filterable candidate-record gallery. Its filters use the available synthetic graph results; evidence comparison and review decisions remain available for the selected record.
 - The deterministic triage rules rank and explain leads, flag contradictions, and suggest what to verify next. Review events are written as `REVIEWED` relations in Relate and reconstructed from browser storage when the page reloads.
 - The exercise contains synthetic records and two synthetic images of a personal item. The forensic track keeps post-mortem imagery out of the demonstration and models referral to specialists. Formal identification belongs to the responsible authority. Field deployment would require protected records, institutional audit, and validation on authorized exercises.
 
