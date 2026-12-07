@@ -148,3 +148,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v56.html`: derivada do `index_v55.html`; restaura o contexto completo da tela para o chat nas abas fora do Graph, mantendo o bloqueio local do Graph e as dez consultas Cypher.
 - `index_v57.html`: derivada do `index_v56.html`; renderiza respostas do chat como Markdown seguro, remove a rolagem horizontal com layout responsivo, renomeia a aba Conform para Match e desenha no Graph somente o subgrafo da consulta selecionada.
 - `index_v58.html`: derivada do `index_v57.html`; reorganiza Match com perfil do caso, grade de registros candidatos e filtros por status, evidência e compatibilidade etária, preservando a revisão de evidências e decisões.
+- `index_v59.html`: derivada do `index_v58.html`; adiciona Maria Julia como caso sintético padrão, retrato local e atributos da referência, além de STATS calculadas no Relate com drill-down para os registros de apoio.

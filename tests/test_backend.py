@@ -48,12 +48,13 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/health").json() == {"status": "ok"}
         assert client.get("/ready").json() == {"status": "ready"}
         match = client.get("/conform-demo/")
-        assert 'href="./style_v58.css"' in match.text
-        assert 'src="./app-v58.js?revision=58"' in match.text
-        assert client.get("/conform-demo/style_v58.css").status_code == 200
-        assert client.get("/conform-demo/app-v58.js").status_code == 200
+        assert 'href="./style_v59.css"' in match.text
+        assert 'src="./app-v59.js?revision=59"' in match.text
+        assert client.get("/conform-demo/style_v59.css").status_code == 200
+        assert client.get("/conform-demo/app-v59.js").status_code == 200
+        assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v43.js?revision=58"' in client.get("/").text
+        assert 'src="./app_v44.js?revision=59"' in client.get("/").text
         assert 'src="./people-dashboard/people_v52.js"' in client.get("/").text
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
         assert 'src="./tabular/tabular_v52.js"' in client.get("/").text
@@ -76,12 +77,12 @@ def test_routes_and_static_allowlist(configured):
         for path in ("/styles_v2.css", "/app_v5.js", "/app_v7.js", "/target-mode/target-mode.css",
                      "/target-mode/target-mode.js", "/style-guide/", "/styles.css", "/app.js",
                      "/import-assets/styles.css", "/import-assets/app.js", "/import-assets/app_v1.js",
-                     "/app_v8.js", "/app_v40.js", "/app_v41.js", "/app_v42.js", "/app_v43.js", "/tabular/tabular_v50.js",
+                     "/app_v8.js", "/app_v40.js", "/app_v41.js", "/app_v42.js", "/app_v43.js", "/app_v44.js", "/tabular/tabular_v50.js",
                      "/tabular/tabular_v50.css", "/people-dashboard/people_v50.css",
                      "/people-dashboard/people_v50.js", "/graph/graph_v50.js",
                      "/maps/demo_v50.js", "/relife-intro-v50.js", "/import-assets/app_v7.js",
                      "/index_v51.html", "/index_v52.html", "/index_v53.html",
-                     "/index_v54.html", "/index_v55.html", "/index_v56.html", "/index_v57.html", "/index_v58.html",
+                     "/index_v54.html", "/index_v55.html", "/index_v56.html", "/index_v57.html", "/index_v58.html", "/index_v59.html",
                      "/tabular/tabular_v51.js", "/tabular/tabular_v52.js",
                      "/people-dashboard/people_v51.js", "/import-assets/app_v8.js",
                      "/people-dashboard/people_v52.js", "/people-dashboard/people_v51.css",
