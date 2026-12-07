@@ -81,17 +81,24 @@ def test_approved_queries_return_local_graph_evidence_and_respect_ontology(monke
             assert result["id"] == query_id
             return result
 
-        assert run("people-count")["rows"] == [{"People": 1}]
+        count_result = run("people-count")
+        assert count_result["rows"] == [{"People": 1}]
+        assert count_result["graph"]["nodes"] == []
         assert run("unidentified-people")["rows"][0]["Code"] == person["code"]
         missing_result = run("active-searches")
         assert [(row["Situation"], row["Action ID"]) for row in missing_result["rows"]] == [
             ("MISS", missing["id"]),
         ]
+        assert missing["id"] in {node["id"] for node in missing_result["graph"]["nodes"]}
         care_result = run("active-care-shelter")
         assert [(row["Situation"], row["Action ID"]) for row in care_result["rows"]] == [
             ("CARE", care["id"]),
         ]
-        assert run("recent-reports")["rows"][0]["Record ID"] == submission.json()["record_id"]
+        recent_result = run("recent-reports")
+        assert recent_result["rows"][0]["Record ID"] == submission.json()["record_id"]
+        recent_node_ids = {node["id"] for node in recent_result["graph"]["nodes"]}
+        assert submission.json()["record_id"] in recent_node_ids
+        assert not {missing["id"], care["id"], transfer["id"]} & recent_node_ids
         assert run("reports-at-location", {"location": "Rescue Site"})["count"] == 1
         assert {row["Action ID"] for row in run("actions-to-review")["rows"]} == {
             missing["id"], transfer["id"],
@@ -121,6 +128,10 @@ def test_approved_queries_return_local_graph_evidence_and_respect_ontology(monke
         decision_ids = {row["Decision ID"] for row in run("review-decisions")["rows"]}
         assert decision.json()["decisions"][0]["id"] in decision_ids
         assert arrival_decision.json()["decisions"][0]["id"] in decision_ids
+        decisions_graph = run("review-decisions")["graph"]
+        decisions_node_ids = {node["id"] for node in decisions_graph["nodes"]}
+        assert decision.json()["decisions"][0]["id"] in decisions_node_ids
+        assert care["id"] in decisions_node_ids
 
         assert client.post("/api/graph/queries/arbitrary", json={"parameters": {}}).status_code == 404
         assert client.post(

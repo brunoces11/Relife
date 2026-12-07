@@ -30,6 +30,7 @@ ASSETS = {
     "/index_v54.html": "index_v54.html",
     "/index_v55.html": "index_v55.html",
     "/index_v56.html": "index_v56.html",
+    "/index_v57.html": "index_v57.html",
     "/index_v49.html": "index_v49.html",
     "/operators/operators_v49.js": "operators/operators_v49.js",
     "/people-dashboard/people_v49.js": "people-dashboard/people_v49.js",
@@ -45,9 +46,11 @@ ASSETS = {
     "/graph/graph_v48.js": "graph/graph_v48.js",
     "/graph/graph_v50.js": "graph/graph_v50.js",
     "/graph/graph_v51.js": "graph/graph_v51.js",
+    "/graph/graph_v52.js": "graph/graph_v52.js",
     "/graph/graph_v15.css": "graph/graph_v15.css",
     "/chat-sidebar/chat-sidebar_v49.js": "chat-sidebar/chat-sidebar_v49.js",
     "/chat-sidebar/chat-sidebar_v50.js": "chat-sidebar/chat-sidebar_v50.js",
+    "/chat-sidebar/chat-sidebar_v51.js": "chat-sidebar/chat-sidebar_v51.js",
     "/maps/demo_v48.js": "maps/demo_v48.js",
     "/maps/demo_v50.js": "maps/demo_v50.js",
     "/maps/demo_v51.js": "maps/demo_v51.js",
@@ -96,6 +99,7 @@ ASSETS = {
     "/app_v39.js": "app_v39.js",
     "/app_v40.js": "app_v40.js",
     "/app_v41.js": "app_v41.js",
+    "/app_v42.js": "app_v42.js",
     "/people-dashboard/people.js": "people-dashboard/people.js",
     "/people-dashboard/people.css": "people-dashboard/people.css",
     "/app_v38.js": "app_v38.js",
@@ -479,7 +483,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v56.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v57.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)

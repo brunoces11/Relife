@@ -4,7 +4,7 @@ export const escape = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':
 export const initials = name => name.split(' ').slice(0,2).map(word=>word[0]).join('');
 export const nav = [
  ['overview','layout-dashboard','Overview'],['graph','network','Evidence graph'],['map','map','Operations map'],
- ['conform','scan-search','Conform'],['audit','list-checks','Review history'],
+ ['conform','scan-search','Match'],['audit','list-checks','Review history'],
 ];
 export const tone = {Case:'#e96555',Record:'#008975',Evidence:'#8261ce',Place:'#4b78cb'};
 export const kind = id => cases.some(x=>x.id===id)?'Case':records.some(x=>x.id===id)?'Record':sites.some(x=>x.id===id)?'Place':'Evidence';

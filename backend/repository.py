@@ -581,14 +581,31 @@ def list_people(conn):
     return [_model(Person, row["props"]) for row in rows]
 
 
-def graph_projection(conn):
+def graph_projection(conn, person_ids=None, record_ids=None, action_ids=None):
     """Projeção limitada das relações persistidas, sem armazenar uma cópia do grafo."""
     row_limit, edge_limit = 100, 600
-    rows = conn.execute(
-        "MATCH (p:Person) OPTIONAL MATCH (p)-[:HAS_RECORD]->(r:Record) "
+    if person_ids is not None and not person_ids:
+        return {
+            "nodes": [],
+            "edges": [],
+            "truncated": False,
+            "limits": {"records_or_people": row_limit, "nodes": row_limit * 10, "edges": edge_limit},
+        }
+    query = "MATCH (p:Person) "
+    parameters = {"limit": row_limit + 1}
+    if person_ids is not None:
+        query += "WHERE p.id IN $person_ids "
+        parameters["person_ids"] = person_ids
+    query += "OPTIONAL MATCH (p)-[:HAS_RECORD]->(r:Record) "
+    if record_ids is not None:
+        query += "WHERE r.id IN $record_ids "
+        parameters["record_ids"] = record_ids
+    query += (
         "OPTIONAL MATCH (r)-[:AT_LOCATION]->(l:Location) "
         "RETURN properties(p) AS person, properties(r) AS record, properties(l) AS location "
-        "ORDER BY p.code, p.id, r.id LIMIT $limit", {"limit": row_limit + 1}).data()
+        "ORDER BY p.code, p.id, r.id LIMIT $limit"
+    )
+    rows = conn.execute(query, parameters).data()
     truncated = len(rows) > row_limit
     nodes, edges = {}, []
     record_ids = []
@@ -619,8 +636,8 @@ def graph_projection(conn):
                                   "details": {"Local": location.description}}
             edges.append({"id": f"AT_LOCATION:{record_id}:{location_id}", "source": record_id,
                           "target": location_id, "type": "AT_LOCATION"})
-    person_ids = [identifier for identifier, node in nodes.items() if node["type"] == "person"]
-    for target_label, relationship, ids in (("Person", "REGISTERED", person_ids),
+    projected_person_ids = [identifier for identifier, node in nodes.items() if node["type"] == "person"]
+    for target_label, relationship, ids in (("Person", "REGISTERED", projected_person_ids),
                                             ("Record", "AUTHORED", record_ids)):
         if not ids:
             continue
@@ -653,11 +670,20 @@ def graph_projection(conn):
                           "source": row["source"], "target": row["target"], "type": "CORRECTS"})
     node_limit = row_limit * 10
     projected_people = [identifier for identifier, node in nodes.items() if node["type"] == "person"]
-    action_rows = conn.execute(
-        "MATCH (a:Action)-[:CONCERNS]->(p:Person) WHERE p.id IN $ids "
-        "RETURN a.id AS id ORDER BY a.received_at, a.id LIMIT $limit",
-        {"ids": projected_people, "limit": 101},
-    ).data() if projected_people else []
+    action_match = "WHERE p.id IN $ids "
+    action_parameters = {"ids": projected_people, "limit": 101}
+    if action_ids is not None:
+        if not action_ids:
+            action_rows = []
+        else:
+            action_match += "AND a.id IN $action_ids "
+            action_parameters["action_ids"] = action_ids
+    if action_ids is None or action_ids:
+        action_rows = conn.execute(
+            "MATCH (a:Action)-[:CONCERNS]->(p:Person) " + action_match +
+            "RETURN a.id AS id ORDER BY a.received_at, a.id LIMIT $limit",
+            action_parameters,
+        ).data() if projected_people else []
     if len(action_rows) > 100:
         truncated = True
     action_models = {}

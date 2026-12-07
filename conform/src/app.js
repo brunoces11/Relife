@@ -64,7 +64,7 @@ function header() {
 }
 function intro() {
   return `<div class="overview-intro"><div><div class="eyebrow"><i></i> DISASTER RESPONSE</div><h1>Operations Center</h1><p>Connect reports, people, and evidence to guide the search in the field.</p></div>
-  ${button('Open Conform','conform','scan-search','primary')}</div>
+  ${button('Open Match','conform','scan-search','primary')}</div>
   <div class="incident"><span class="incident-icon">${icon('map-pin',21)}</span><div><strong>Urban flooding</strong><span class="incident-location">Porto Alegre, RS</span></div><span class="incident-meta">${icon('clock-3',15)} Training exercise</span></div>
   <section class="metrics" aria-label="Operations metrics">
   ${[
@@ -91,7 +91,7 @@ function mapPanel(full=false) {
   <div class="panel-footer map-legend">${dot('#e36150','Sighting')}${dot('#bf771b','Rescue')}${dot('#008b76','Shelter')}${dot('#497ad1','Medical care')}</div></section>`;
 }
 function caseTable() {
-  return `<section class="panel cases-panel"><div class="panel-header"><span class="tinted coral">${icon('clipboard-list',19)}</span><div><h2>Tracked cases</h2><p>Select a report to update the graph and Conform.</p></div><div class="panel-actions"><label class="case-select filter"><span class="visually-hidden">Filter cases</span><select id="case-filter"><option value="all">All cases</option><option value="pending" ${state.filter==='pending'?'selected':''}>Unreviewed</option><option value="reviewed" ${state.filter==='reviewed'?'selected':''}>Reviewed</option></select>${icon('chevron-down',15)}</label></div></div>
+  return `<section class="panel cases-panel"><div class="panel-header"><span class="tinted coral">${icon('clipboard-list',19)}</span><div><h2>Tracked cases</h2><p>Select a report to update the graph and Match.</p></div><div class="panel-actions"><label class="case-select filter"><span class="visually-hidden">Filter cases</span><select id="case-filter"><option value="all">All cases</option><option value="pending" ${state.filter==='pending'?'selected':''}>Unreviewed</option><option value="reviewed" ${state.filter==='reviewed'?'selected':''}>Reviewed</option></select>${icon('chevron-down',15)}</label></div></div>
   <div class="table-scroll"><table><thead><tr><th>Missing person</th><th>Last sighting</th><th>Record</th><th>Status</th><th><span class="visually-hidden">Action</span></th></tr></thead><tbody>
   ${visibleCases().map(c=>`<tr class="${c.id===state.caseId?'selected':''}"><td><button class="case-name" data-case="${c.id}" aria-pressed="${c.id===state.caseId}"><span class="avatar tinted ${c.color}">${initials(c.name)}</span><span><strong>${esc(c.name)}</strong><small>${c.id} · ${c.age}</small></span></button></td><td>${icon('map-pin',15)} ${getItem(c.site).name}</td><td>${c.time}</td><td>${state.audit.some(a=>a.caseId===c.id)?badge('Reviewed','mint'):badge('Search ongoing','amber')}</td><td><button data-case="${c.id}" class="icon-button" aria-label="Select ${c.name}">${icon('chevron-right',17)}</button></td></tr>`).join('') || '<tr><td colspan="5">No cases match this filter.</td></tr>'}
   </tbody></table></div></section>`;
@@ -106,7 +106,7 @@ function recordCard(item,label,color) {
 }
 function conform() {
   const candidate=currentCandidate();
-  return `${pageTitle('Conform','Compare records, check sources, and document your decision.',caseSelect())}
+  return `${pageTitle('Match','Compare records, check sources, and document your decision.',caseSelect())}
   <div class="conform-layout"><section class="panel candidate-list"><div class="panel-header"><span class="tinted coral">${icon('scan-search',19)}</span><div><h2>Case leads</h2><p>${esc(selected().name)} · ${state.caseId}</p></div></div>
   <div class="candidate-items">${state.candidates.map(c=>`<button data-candidate="${c.id}" class="candidate ${c.id===state.candidateId?'selected':''}" aria-pressed="${c.id===state.candidateId}"><span><small>${c.id}</small><strong>${getItem(c.id).name}</strong>${c.blocked?badge('Conflict','coral'):c.kind==='Forensic'?badge('Forensic track','purple'):badge(c.score+' triage points','mint')}</span>${icon('chevron-right',17)}</button>`).join('') || `<p class="empty">${state.loading?'Looking for connections…':'No leads for this case.'}</p>`}</div>
   <button class="query-link" data-action="query">${icon('code-xml',17)} View Cypher query</button></section>
@@ -119,7 +119,7 @@ function conform() {
 function auditPage() {
   return `${pageTitle('Review history','Track decisions and reasons recorded in this browser.')}
   <section class="panel"><div class="panel-header"><span class="tinted mint">${icon('list-checks',19)}</span><div><h2>Review decisions</h2><p>${state.audit.length} ${state.audit.length===1?'entry':'entries'}</p></div></div>
-  ${state.audit.length?`<div class="table-scroll"><table><thead><tr><th>Records</th><th>Decision</th><th>Reason</th><th>Date and time</th></tr></thead><tbody>${state.audit.map(a=>`<tr><td><strong>${a.caseId}</strong><small>${a.recordId}</small></td><td>${badge(a.decision,a.decision==='Dismissed'?'coral':'mint')}</td><td>${esc(a.reason)}</td><td>${esc(dateTime(a.at))}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty large">${icon('list-checks',30)}<h3>Waiting for the first decision</h3>${button('Open Conform','conform','scan-search','primary')}</div>`}</section>`;
+  ${state.audit.length?`<div class="table-scroll"><table><thead><tr><th>Records</th><th>Decision</th><th>Reason</th><th>Date and time</th></tr></thead><tbody>${state.audit.map(a=>`<tr><td><strong>${a.caseId}</strong><small>${a.recordId}</small></td><td>${badge(a.decision,a.decision==='Dismissed'?'coral':'mint')}</td><td>${esc(a.reason)}</td><td>${esc(dateTime(a.at))}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty large">${icon('list-checks',30)}<h3>Waiting for the first decision</h3>${button('Open Match','conform','scan-search','primary')}</div>`}</section>`;
 }
 function locations() {
   return `<section class="site-cards">${sites.map(s=>`<button class="panel location ${state.site===s.id?'active':''}" data-site="${s.id}"><i style="color:${s.color}">${icon('map-pin',20)}</i><span><strong>${s.name}</strong><small>${s.type} · ${s.lat.toFixed(4)}, ${s.lng.toFixed(4)}</small></span></button>`).join('')}</section>`;
@@ -234,7 +234,7 @@ document.addEventListener('click',event=>{
   const actions={
     menu:()=>{state.mobile=!state.mobile;root.querySelector('.sidebar').classList.toggle('show',state.mobile);},
     close:()=>dialog.close(),
-    help:()=>modal('About Relife','<p>Relife connects missing-person reports to rescue, shelter, and forensic records. Conform surfaces supporting signals and conflicts for review.</p><p>This exercise uses fictional people, images, and records. Photos of personal items support comparison. The responsible authority makes any formal identification.</p><p>The Relate engine runs locally in the browser, where this exercise stores decisions.</p>'),
+    help:()=>modal('About Relife','<p>Relife connects missing-person reports to rescue, shelter, and forensic records. Match surfaces supporting signals and conflicts for review.</p><p>This exercise uses fictional people, images, and records. Photos of personal items support comparison. The responsible authority makes any formal identification.</p><p>The Relate engine runs locally in the browser, where this exercise stores decisions.</p>'),
     query:()=>modal('Lead discovery query',`<p>Relate finds evidence shared by the missing-person report and field records. Current parameter: <code>${state.caseId}</code>.</p><pre><code>${esc(candidateQuery)}</code></pre>`),
     review:reviewModal,
     'zoom-in':()=>map?.zoom(.5),'zoom-out':()=>map?.zoom(-.5),

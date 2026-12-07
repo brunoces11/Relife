@@ -35,6 +35,23 @@ def test_dashboard_reads_static_examples_without_writing_to_operational_graph(co
         assert counts == 0
 
 
+def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
+    with TestClient(app) as client:
+        page = client.get("/")
+        assert page.status_code == 200
+        assert page.text.startswith("<!doctype html>")
+        assert "app_v42.js" in page.text
+        assert "chat-sidebar_v51.js" in page.text
+        assert "graph_v52.js" in page.text
+        for asset in (
+            "/index_v57.html",
+            "/app_v42.js",
+            "/chat-sidebar/chat-sidebar_v51.js",
+            "/graph/graph_v52.js",
+        ):
+            assert client.get(asset).status_code == 200
+
+
 def test_dashboard_examples_are_reloaded_from_static_file_after_restart(configured):
     with TestClient(app) as client:
         initial = client.get("/api/dashboard/people").json()["people"]

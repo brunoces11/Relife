@@ -48,17 +48,17 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/health").json() == {"status": "ok"}
         assert client.get("/ready").json() == {"status": "ready"}
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v41.js"' in client.get("/").text
+        assert 'src="./app_v42.js?revision=57"' in client.get("/").text
         assert 'src="./people-dashboard/people_v52.js"' in client.get("/").text
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
         assert 'src="./tabular/tabular_v52.js"' in client.get("/").text
         assert 'src="./maps/demo_v51.js"' in client.get("/").text
-        assert 'src="./graph/graph_v51.js"' in client.get("/").text
+        assert 'src="./graph/graph_v52.js"' in client.get("/").text
         assert 'src="/import-assets/app_v8.js"' in client.get("/import").text
         assert client.get("/people-dashboard/people_v45.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.css").status_code == 200
-        assert 'src="./chat-sidebar/chat-sidebar_v50.js"' in client.get("/").text
+        assert 'src="./chat-sidebar/chat-sidebar_v51.js"' in client.get("/").text
         assert 'class="command-bar"' not in client.get("/app_v30.js").text
         assert 'const collapsedWidth = 32.4;' in client.get("/chat-sidebar/chat-sidebar_v30.js").text
         assert "<span>RELIFE<small>connect to find</small></span>" in client.get("/app_v23.js").text
@@ -71,18 +71,18 @@ def test_routes_and_static_allowlist(configured):
         for path in ("/styles_v2.css", "/app_v5.js", "/app_v7.js", "/target-mode/target-mode.css",
                      "/target-mode/target-mode.js", "/style-guide/", "/styles.css", "/app.js",
                      "/import-assets/styles.css", "/import-assets/app.js", "/import-assets/app_v1.js",
-                     "/app_v8.js", "/app_v40.js", "/app_v41.js", "/tabular/tabular_v50.js",
+                     "/app_v8.js", "/app_v40.js", "/app_v41.js", "/app_v42.js", "/tabular/tabular_v50.js",
                      "/tabular/tabular_v50.css", "/people-dashboard/people_v50.css",
                      "/people-dashboard/people_v50.js", "/graph/graph_v50.js",
                      "/maps/demo_v50.js", "/relife-intro-v50.js", "/import-assets/app_v7.js",
                      "/index_v51.html", "/index_v52.html", "/index_v53.html",
-                     "/index_v54.html", "/index_v55.html", "/index_v56.html",
+                     "/index_v54.html", "/index_v55.html", "/index_v56.html", "/index_v57.html",
                      "/tabular/tabular_v51.js", "/tabular/tabular_v52.js",
                      "/people-dashboard/people_v51.js", "/import-assets/app_v8.js",
                      "/people-dashboard/people_v52.js", "/people-dashboard/people_v51.css",
                      "/maps/demo_v51.js",
-                     "/graph/graph_v51.js", "/graph/graph_v15.css",
-                     "/chat-sidebar/chat-sidebar_v50.js",
+                     "/graph/graph_v51.js", "/graph/graph_v52.js", "/graph/graph_v15.css",
+                     "/chat-sidebar/chat-sidebar_v50.js", "/chat-sidebar/chat-sidebar_v51.js",
                      "/tabular/tabular.js", "/tabular/tabular.css", "/assistant.css"):
             assert client.get(path).status_code == 200
         for path in ("/AGENTS.md", "/.env", "/data/graph.rl", "/import-page/index.html",

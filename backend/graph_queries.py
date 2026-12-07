@@ -261,6 +261,7 @@ def _person_timeline(conn, parameters, limit):
         record = repository._model(Record, row["record"])
         result.append({
             "Type": "Record",
+            "Person ID": str(person.id),
             "Received": record.received_at.isoformat(),
             "Record ID": str(record.id),
             "Summary": record.content,
@@ -270,6 +271,7 @@ def _person_timeline(conn, parameters, limit):
         action = repository._action(conn, item["id"])
         result.append({
             "Type": "Action",
+            "Person ID": str(person.id),
             "Received": action.received_at.isoformat(),
             "Action ID": str(action.id),
             "Summary": f"{action.type} · {action.confirmation}",
@@ -282,6 +284,58 @@ def _person_timeline(conn, parameters, limit):
         "rows": result,
         "truncated": truncated or len(rows) > RESULT_LIMIT,
     }
+
+
+def _query_graph(conn, rows):
+    person_ids = {
+        row["Person ID"] for row in rows
+        if isinstance(row.get("Person ID"), str) and row["Person ID"]
+    }
+    record_ids = {
+        row["Record ID"] for row in rows
+        if isinstance(row.get("Record ID"), str) and row["Record ID"]
+    }
+    action_ids = {
+        row["Action ID"] for row in rows
+        if isinstance(row.get("Action ID"), str) and row["Action ID"] and row["Action ID"] != "Not informed"
+    }
+    focus_ids = {
+        row[key] for row in rows
+        for key in ("Record ID", "Action ID", "Decision ID")
+        if isinstance(row.get(key), str) and row[key] and row[key] != "Not informed"
+    }
+    if not person_ids:
+        return repository.graph_projection(conn, person_ids=[])
+
+    projection = repository.graph_projection(
+        conn,
+        person_ids=sorted(person_ids),
+        record_ids=sorted(record_ids) if record_ids else None,
+        action_ids=sorted(action_ids),
+    )
+    nodes_by_id = {node["id"]: node for node in projection["nodes"]}
+    core_ids = person_ids | focus_ids
+    allowed_ids = set(core_ids)
+    for edge in projection["edges"]:
+        source = edge["source"]
+        target = edge["target"]
+        if source in core_ids and target in nodes_by_id and nodes_by_id[target]["type"] in {"operator", "location"}:
+            allowed_ids.add(target)
+        if target in core_ids and source in nodes_by_id and nodes_by_id[source]["type"] in {"operator", "location"}:
+            allowed_ids.add(source)
+    projection["nodes"] = [
+        node for node in projection["nodes"] if node["id"] in allowed_ids
+    ]
+    projection["edges"] = [
+        edge for edge in projection["edges"]
+        if edge["source"] in allowed_ids and edge["target"] in allowed_ids
+        and (
+            edge["source"] in core_ids and edge["target"] in core_ids
+            or edge["source"] in core_ids and nodes_by_id[edge["target"]]["type"] in {"operator", "location"}
+            or edge["target"] in core_ids and nodes_by_id[edge["source"]]["type"] in {"operator", "location"}
+        )
+    ]
+    return projection
 
 
 def _decision_history(conn, _parameters, limit):
@@ -299,6 +353,7 @@ def _decision_history(conn, _parameters, limit):
         result.append({
             **_person_fields(person),
             "Action": action.type,
+            "Action ID": str(action.id),
             "Decision": decision.status,
             "Reason": decision.reason,
             "Decided": decision.decided_at.isoformat(),
@@ -463,6 +518,7 @@ def execute(conn, query_id, parameters):
         "parameters": normalized,
         "answer": result["answer"],
         "rows": result["rows"],
+        "graph": _query_graph(conn, result["rows"]),
         "count": len(result["rows"]),
         "truncated": result["truncated"],
         "local_only": True,
