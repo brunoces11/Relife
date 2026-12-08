@@ -4,6 +4,9 @@ This local review build extends the original RELIFE dashboard from commit `7cac2
 
 ## Start the integrated application
 
+The application initializes the synthetic school base from `datasets/school-match.json` once per database, preserving existing records. A persistent completion marker prevents repeated imports; interrupted imports can resume without duplicating records. The base contains fictional people, reports, georeferenced locations, actions and review decisions. Disable automatic initialization with `RELIFE_BASE_DATASET_ENABLED=false` when a database must not contain demonstration data. A database containing the older school demonstration load is rejected until it is migrated, to prevent duplicates.
+
+
 Use Python 3.14 from the repository root. The review archive includes the built Match assets. To rebuild them, run the commands under [Develop Match](#develop-match).
 
 The integrated local application uses **http://127.0.0.1:18878/** by default. Before starting it, identify any existing process associated with this checkout and its listening port; reuse that instance. For a new instance only, if another service occupies port 18878, use **http://127.0.0.1:18879/** by changing `--port` below to `18879`. If both ports are occupied, resolve the conflict instead of silently selecting another port. Bind only to `127.0.0.1` locally. Existing instances keep their actual port when updated. See [AGENTS.md](AGENTS.md) for process discovery and the required sequence: validate, commit and push, then update and verify the running application.

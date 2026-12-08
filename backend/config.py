@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="RELIFE_", env_file=".env", extra="ignore")
 
     database_path: Path
+    base_dataset_enabled: bool = True
     attachments_path: Path | None = None
     google_maps_api_key: str = ""  # Chave pública de navegador, restrita por domínio e API.
     openai_api_key: SecretStr = Field(default=SecretStr(""), validation_alias="OPENAI_API_KEY")

@@ -17,7 +17,7 @@ from backend.contracts import (ActionDecisionInput, ActionType, CorrectPerson,
                                ExistingPersonRecord, IdentifyPerson, LocationInput, OperatorCreate,
                                PersonActionInput, SituationCode, SubmissionKey, SupplyInput,
                                parse_submission_payload, submission_fingerprint, submission_payload)
-from backend import attachments, chat, dashboard_demo, graph_queries, person_match, repository, school_demo
+from backend import attachments, base_dataset, chat, dashboard_demo, graph_queries, person_match, repository, school_demo
 from backend.storage import Storage
 
 
@@ -275,6 +275,8 @@ async def lifespan(app: FastAPI):
         chat_service = chat.ChatService(settings)
         app.state.chat = chat_service
         await storage.run(repository.ensure_schema)
+        if settings.base_dataset_enabled:
+            await storage.run(lambda conn: base_dataset.seed(conn, json.loads(base_dataset.DATASET.read_text(encoding="utf-8"))))
         directory = settings.attachments_path or settings.database_path.parent / "attachments"
         directory.mkdir(parents=True, exist_ok=True)
         (directory / ".pending").mkdir(exist_ok=True)

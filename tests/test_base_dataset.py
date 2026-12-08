@@ -1,0 +1,86 @@
+import asyncio
+from fastapi.testclient import TestClient
+from backend.base_dataset import run
+from backend.main import app
+
+
+def test_base_school_is_persistent_idempotent_and_queryable(monkeypatch, tmp_path):
+    database = tmp_path / 'base.rl'
+    assert asyncio.run(run(database)) == (50, 54)
+    assert asyncio.run(run(database)) == (50, 54)
+    monkeypatch.setenv('RELIFE_DATABASE_PATH', str(database))
+    with TestClient(app) as client:
+        table = client.get('/api/people/table?limit=50').json()
+        assert table['total'] == 50
+        maria = next(item for item in table['items'] if item['person']['initial']['name'] == 'Maria Julia')
+        detail = client.get('/api/people/' + maria['person']['id']).json()
+        assert detail['records'][0]['traits']['glass'] is True
+        assert detail['records'][0]['traits']['height_cm'] == {'minimum': 132.0, 'maximum': 136.0}
+        assert {item['code'] for item in detail['situations']} == {'MISS'}
+        match = client.get('/api/match/searches').json()
+        assert match['missing'] == 1
+        assert match['located'] == 0
+        situations = client.get('/api/dashboard/situations').json()
+        assert situations['people'] == 50
+        assert sum(situations['counts']['DISC'].values()) == 2
+        assert sum(situations['counts']['DECE'].values()) == 2
+        map_records = client.get('/api/map-records').json()
+        assert len(map_records["items"]) == 54
+
+
+def test_base_preserves_existing_people(monkeypatch, tmp_path):
+    import json
+
+    database = tmp_path / 'existing.rl'
+    monkeypatch.setenv('RELIFE_DATABASE_PATH', str(database))
+    with TestClient(app) as client:
+        operator = client.post('/api/operators', json={'declared_name': 'Equipe existente'}).json()
+        payload = {'operator_id': operator['id'], 'person': {'name': 'Cadastro existente', 'age': {'informed': 32}},
+                   'record': {'content': 'Relato existente'}}
+        response = client.post('/api/submissions', files={'payload': (None, json.dumps(payload))},
+                               headers={'Idempotency-Key': 'existing-person-before-base'})
+        assert response.status_code == 201, response.text
+        original = response.json()['person_id']
+    assert asyncio.run(run(database)) == (50, 54)
+    assert asyncio.run(run(database)) == (50, 54)
+    with TestClient(app) as client:
+        assert client.get('/api/people/table').json()['total'] == 51
+        assert client.get('/api/people/' + original).json()['person']['initial']['name'] == 'Cadastro existente'
+
+
+def test_base_recovers_after_interrupted_import(monkeypatch, tmp_path):
+    import pytest
+    from backend import base_dataset
+
+    database = tmp_path / 'interrupted.rl'
+    original = base_dataset.repo.create_action
+    calls = 0
+
+    def fail_once(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 5:
+            raise RuntimeError('interrupção simulada')
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(base_dataset.repo, 'create_action', fail_once)
+    with pytest.raises(RuntimeError, match='interrupção simulada'):
+        asyncio.run(run(database))
+    monkeypatch.setattr(base_dataset.repo, 'create_action', original)
+    assert asyncio.run(run(database)) == (50, 54)
+    monkeypatch.setenv('RELIFE_DATABASE_PATH', str(database))
+    with TestClient(app) as client:
+        assert client.get('/api/people/table').json()['total'] == 50
+        assert len(client.get('/api/map-records').json()['items']) == 54
+
+
+def test_application_initializes_base_once(monkeypatch, tmp_path):
+    database = tmp_path / "automatic.rl"
+    monkeypatch.setenv("RELIFE_DATABASE_PATH", str(database))
+    monkeypatch.setenv("RELIFE_BASE_DATASET_ENABLED", "true")
+    with TestClient(app) as client:
+        assert client.get("/api/people/table").json()["total"] == 50
+        assert client.get("/api/match/searches").json()["missing"] == 1
+    with TestClient(app) as client:
+        assert client.get("/api/people/table").json()["total"] == 50
+        assert len(client.get("/api/map-records").json()["items"]) == 54
