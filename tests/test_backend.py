@@ -54,7 +54,7 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/conform-demo/app-v59.js").status_code == 200
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v64.js?revision=64"' in client.get("/").text
+        assert 'src="./app_v65.js?revision=65"' in client.get("/").text
         embedded_match = client.get("/conform-demo/index_v60.html")
         assert 'src="./app-v60.js?revision=60"' in embedded_match.text
         assert client.get("/conform-demo/app-v60.js").status_code == 200
@@ -63,7 +63,7 @@ def test_routes_and_static_allowlist(configured):
         assert 'src="./tabular/tabular_v63.js"' in client.get("/").text
         assert 'src="./maps/demo_v51.js"' in client.get("/").text
         assert 'src="./graph/graph_v62.js"' in client.get("/").text
-        assert 'src="/import-assets/app_v8.js"' in client.get("/import").text
+        assert 'src="/import-assets/app_v10.js"' in client.get("/import").text
         assert client.get("/people-dashboard/people_v45.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.css").status_code == 200

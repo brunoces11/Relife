@@ -5,7 +5,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from . import repository
-from .contracts import ExistingPersonRecord, InitialSubmission, OperatorCreate
+from .contracts import ExistingPersonRecord, InitialSubmission, OperatorCreate, submission_payload
 
 DATASET = json.loads(
     (Path(__file__).resolve().parents[1] / "datasets" / "school-match.json").read_text(encoding="utf-8")
@@ -83,7 +83,7 @@ def apply(conn, batch_id):
             if item["name"]:
                 payload["person"]["name"] = item["name"]
             submission = InitialSubmission.model_validate(payload)
-        canonical = json.dumps([person_id, submission.model_dump(mode="json")], sort_keys=True).encode()
+        canonical = json.dumps([person_id, submission_payload(submission)], sort_keys=True).encode()
         submissions.append((submission, PREFIX + item["id"], hashlib.sha256(canonical).hexdigest(), person_id))
     repository.create_submission_batch(conn, submissions)
     return batches(conn)

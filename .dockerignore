@@ -69,3 +69,6 @@
 
 !datasets/
 !datasets/school-match.json
+
+!match/
+!match/*.js

@@ -16,8 +16,8 @@ from backend.config import Settings
 from backend.contracts import (ActionDecisionInput, ActionType, CorrectPerson,
                                ExistingPersonRecord, IdentifyPerson, LocationInput, OperatorCreate,
                                PersonActionInput, SituationCode, SubmissionKey, SupplyInput,
-                               parse_submission_payload, submission_fingerprint)
-from backend import attachments, chat, dashboard_demo, graph_queries, repository, school_demo
+                               parse_submission_payload, submission_fingerprint, submission_payload)
+from backend import attachments, chat, dashboard_demo, graph_queries, person_match, repository, school_demo
 from backend.storage import Storage
 
 
@@ -33,6 +33,11 @@ ASSETS = {
     "/index_v57.html": "index_v57.html",
     "/index_v58.html": "index_v58.html",
     "/index_v59.html": "index_v59.html",
+    "/index_v65.html": "index_v65.html",
+    "/app_v65.js": "app_v65.js",
+    "/chat-sidebar/context_v65.js": "chat-sidebar/context_v65.js",
+    "/match/operational.js": "match/operational.js",
+    "/import-assets/app_v10.js": "import-page/app_v10.js",
     "/index_v64.html": "index_v64.html",
     "/app_v64.js": "app_v64.js",
     "/index_v63.html": "index_v63.html",
@@ -478,10 +483,45 @@ async def edit_person(request: Request, person_id: UUID, body: IdentifyPerson | 
 @app.post("/api/people/{person_id}/records", status_code=201)
 async def add_record(request: Request, person_id: UUID, body: ExistingPersonRecord):
     key = key_from_request(request)
-    canonical = json.dumps({"person_id": str(person_id), "payload": body.model_dump(mode="json")},
+    canonical = json.dumps({"person_id": str(person_id), "payload": submission_payload(body)},
                            sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     fingerprint = hashlib.sha256(canonical).hexdigest()
     return await execute(request, lambda conn: repository.create_submission(conn, body, key, fingerprint, person_id))
+
+
+@app.get("/api/match/searches")
+async def match_searches(request: Request):
+    return await execute(request, person_match.cases)
+
+
+@app.get("/api/match/searches/{search_id}/candidates")
+async def match_candidates(request: Request, search_id: UUID, auto: bool = True,
+                           status: SituationCode | Literal[""] = "",
+                           q: str = Query(default="", max_length=100),
+                           locality: str = Query(default="", max_length=100),
+                           trait: Literal["", "sex", "gender", "hair", "eyes", "glass", "build", "clothing", "height_cm", "weight_kg"] = "",
+                           value: str = Query(default="", max_length=100),
+                           min_age: int | None = Query(default=None, ge=0, le=130),
+                           max_age: int | None = Query(default=None, ge=0, le=130),
+                           page: int = Query(default=1, ge=1), limit: int = Query(default=10, ge=1, le=25)):
+    if min_age is not None and max_age is not None and min_age > max_age:
+        raise HTTPException(status_code=422, detail={"code": "invalid_age_range"})
+    return await execute(request, lambda conn: person_match.candidates(
+        conn, search_id, auto, status, q, locality, trait, value, min_age, max_age, page, limit
+    ))
+
+
+@app.post("/api/match/searches/{search_id}/confirm")
+async def match_confirm(request: Request, search_id: UUID, body: person_match.ApplyMatchInput):
+    key = key_from_request(request)
+    return await execute(request, lambda conn: person_match.apply(conn, search_id, body, key))
+
+
+@app.post("/api/match/decisions/{match_id}/{decision}")
+async def match_reconsider(request: Request, match_id: UUID, decision: Literal["reverse", "contest"],
+                           body: person_match.MatchDecisionInput):
+    status = "retracted" if decision == "reverse" else "contested"
+    return await execute(request, lambda conn: person_match.reconsider(conn, match_id, body, status))
 
 
 @app.get("/api/demo/school/batches")
@@ -523,12 +563,12 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v64.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v65.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index_v9.html")
+    return FileResponse(ROOT / "import-page/index_v10.html")
 
 
 def asset_endpoint(file: str):

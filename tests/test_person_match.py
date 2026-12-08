@@ -1,0 +1,58 @@
+import json
+
+from fastapi.testclient import TestClient
+
+from backend.main import app
+
+
+def test_operational_match_confirmation_and_reversal(monkeypatch, tmp_path):
+    monkeypatch.setenv("RELIFE_DATABASE_PATH", str(tmp_path / "match-test.rl"))
+    endpoint = "/api/match/searches"
+    with TestClient(app) as client:
+        operator = client.post("/api/operators", json={"declared_name": "Operador de teste"}).json()
+
+        def submit(identifier, years, traits, *, missing=False):
+            payload = {
+                "operator_id": operator["id"],
+                "person": {"name": identifier, "age": {"informed": years}},
+                "record": {"content": "Registro de teste", "traits": traits},
+            }
+            if missing:
+                payload["action"] = {"type": "MISSING_REPORTED", "source": {"supplied_by": "Ficha de teste"}}
+            response = client.post("/api/submissions", files={"payload": (None, json.dumps(payload))},
+                                   headers={"Idempotency-Key": f"match-test-person-{identifier}"})
+            assert response.status_code == 201, response.text
+            return response.json()
+
+        target = submit("A", 10, {"hair": "Castanho", "glass": False, "sex": "female"}, missing=True)
+        lead = submit("B", 11, {"hair": "Castanho", "glass": False, "sex": "male"})
+        outsider = submit("C", 70, {"hair": "Castanho"})
+        search = client.get(endpoint).json()["searches"][0]
+        assert search["personId"] == target["person_id"]
+        search_url = f"{endpoint}/{search['id']}"
+        results = client.get(search_url + "/candidates").json()
+        assert results["total"] == 2
+        assert [item["id"] for item in results["items"]] == [lead["person_id"]]
+        assert next(item for item in results["items"][0]["evidence"] if item["field"] == "glass")["candidate"] is False
+        manual = client.get(search_url + "/candidates?auto=false&trait=hair&value=castanho").json()
+        assert {item["id"] for item in manual["items"]} == {lead["person_id"], outsider["person_id"]}
+        body = {"candidate_id": lead["person_id"], "operator_id": operator["id"],
+                "reason": "Vínculo revisado", "source": "Ficha de teste"}
+        headers = {"Idempotency-Key": "match-test-confirm-0001"}
+        confirmed = client.post(search_url + "/confirm", json=body, headers=headers)
+        assert confirmed.status_code == 200, confirmed.text
+        assert client.post(search_url + "/confirm", json=body, headers=headers).json() == confirmed.json()
+        assert client.get(endpoint).json()["missing"] == 0
+        assert client.get(endpoint).json()["located"] == 1
+        match_id = confirmed.json()["id"]
+        assert client.post(f"/api/match/decisions/{match_id}/contest", json={
+            "operator_id": operator["id"], "reason": "Contestação", "source": "Nova fonte"
+        }).status_code == 200
+        assert client.get(endpoint).json()["history"][0]["state"] == "contested"
+        assert client.post(f"/api/match/decisions/{match_id}/reverse", json={
+            "operator_id": operator["id"], "reason": "Revisão", "source": "Nova fonte"
+        }).status_code == 200
+        reopened = client.get(endpoint).json()
+        assert reopened["missing"] == 1 and reopened["located"] == 0
+        assert len(reopened["history"][0]["decisions"]) == 3
+        assert len(client.get("/api/people").json()) == 3
