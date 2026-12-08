@@ -52,7 +52,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Relato inicial da turma da Escola Ipê Azul.",
-      "action": "MISSING_REPORTED"
+      "action": "MISSING_REPORTED",
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "castanho",
+        "altura_cm_aproximada": 134,
+        "peso_kg_aproximado": 30,
+        "usa_oculos": true
+      }
     },
     {
       "id": "p02",
@@ -69,7 +78,16 @@
       "time": "08:15",
       "description": "Aluna observada na triagem com uniforme azul e cabelo castanho.",
       "action": "SIGHTED",
-      "portrait": 1
+      "portrait": 1,
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "castanho",
+        "altura_cm_aproximada": 132,
+        "peso_kg_aproximado": 29,
+        "usa_oculos": true
+      }
     },
     {
       "id": "p03",
@@ -86,7 +104,16 @@
       "time": "08:15",
       "description": "Relato inicial da turma da Escola Ipê Azul.",
       "action": "SIGHTED",
-      "portrait": 2
+      "portrait": 2,
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "castanho",
+        "altura_cm_aproximada": 136,
+        "peso_kg_aproximado": 31,
+        "usa_oculos": true
+      }
     },
     {
       "id": "p04",
@@ -103,7 +130,16 @@
       "time": "08:15",
       "description": "Relato inicial da turma da Escola Ipê Azul.",
       "action": "SIGHTED",
-      "portrait": 3
+      "portrait": 3,
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "castanho",
+        "altura_cm_aproximada": 129,
+        "peso_kg_aproximado": 27,
+        "usa_oculos": false
+      }
     },
     {
       "id": "p05",
@@ -120,7 +156,16 @@
       "time": "08:15",
       "description": "Relato inicial da turma da Escola Ipê Azul.",
       "action": "SIGHTED",
-      "portrait": 4
+      "portrait": 4,
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "latino-americana",
+        "cor_pele": "morena",
+        "cor_cabelo": "castanho",
+        "altura_cm_aproximada": 139,
+        "peso_kg_aproximado": 34,
+        "usa_oculos": true
+      }
     },
     {
       "id": "p06",
@@ -137,7 +182,16 @@
       "time": "08:15",
       "description": "Relato inicial da turma da Escola Ipê Azul.",
       "action": "SIGHTED",
-      "portrait": 5
+      "portrait": 5,
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "asiática",
+        "cor_pele": "clara",
+        "cor_cabelo": "castanho",
+        "altura_cm_aproximada": 133,
+        "peso_kg_aproximado": 30,
+        "usa_oculos": false
+      }
     },
     {
       "id": "p07",
@@ -154,7 +208,16 @@
       "time": "08:15",
       "description": "Relato inicial da turma da Escola Ipê Azul.",
       "action": "SIGHTED",
-      "portrait": 6
+      "portrait": 6,
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "africana",
+        "cor_pele": "negra",
+        "cor_cabelo": "castanho",
+        "altura_cm_aproximada": 140,
+        "peso_kg_aproximado": 35,
+        "usa_oculos": true
+      }
     },
     {
       "id": "p08",
@@ -165,7 +228,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "latino-americana",
+        "cor_pele": "morena",
+        "cor_cabelo": "preto",
+        "altura_cm_aproximada": 123,
+        "peso_kg_aproximado": 25,
+        "usa_oculos": false
+      }
     },
     {
       "id": "p09",
@@ -176,7 +248,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "masculino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "loiro",
+        "altura_cm_aproximada": 146,
+        "peso_kg_aproximado": 39,
+        "usa_oculos": false
+      }
     },
     {
       "id": "p10",
@@ -187,7 +268,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "masculino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "castanho",
+        "altura_cm_aproximada": 144,
+        "peso_kg_aproximado": 38,
+        "usa_oculos": true
+      }
     },
     {
       "id": "p11",
@@ -198,7 +288,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "loiro",
+        "altura_cm_aproximada": 124,
+        "peso_kg_aproximado": 26,
+        "usa_oculos": true
+      }
     },
     {
       "id": "p12",
@@ -209,7 +308,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "loiro",
+        "altura_cm_aproximada": 129,
+        "peso_kg_aproximado": 28,
+        "usa_oculos": false
+      }
     },
     {
       "id": "p13",
@@ -220,7 +328,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "loiro",
+        "altura_cm_aproximada": 145,
+        "peso_kg_aproximado": 38,
+        "usa_oculos": true
+      }
     },
     {
       "id": "p14",
@@ -231,7 +348,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "masculino",
+        "ascendencia_informada": "latino-americana",
+        "cor_pele": "morena",
+        "cor_cabelo": "castanho",
+        "altura_cm_aproximada": 150,
+        "peso_kg_aproximado": 42,
+        "usa_oculos": false
+      }
     },
     {
       "id": "p15",
@@ -242,7 +368,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "masculino",
+        "ascendencia_informada": "africana",
+        "cor_pele": "negra",
+        "cor_cabelo": "preto",
+        "altura_cm_aproximada": 130,
+        "peso_kg_aproximado": 29,
+        "usa_oculos": false
+      }
     },
     {
       "id": "p16",
@@ -253,7 +388,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "castanho",
+        "altura_cm_aproximada": 151,
+        "peso_kg_aproximado": 43,
+        "usa_oculos": true
+      }
     },
     {
       "id": "p17",
@@ -264,7 +408,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "masculino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "castanho",
+        "altura_cm_aproximada": 140,
+        "peso_kg_aproximado": 34,
+        "usa_oculos": false
+      }
     },
     {
       "id": "p18",
@@ -275,7 +428,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "loiro",
+        "altura_cm_aproximada": 125,
+        "peso_kg_aproximado": 25,
+        "usa_oculos": true
+      }
     },
     {
       "id": "p19",
@@ -286,7 +448,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "masculino",
+        "ascendencia_informada": "asiática",
+        "cor_pele": "clara",
+        "cor_cabelo": "preto",
+        "altura_cm_aproximada": 147,
+        "peso_kg_aproximado": 40,
+        "usa_oculos": false
+      }
     },
     {
       "id": "p20",
@@ -297,7 +468,16 @@
       "source": "Cadastro fictício da escola",
       "time": "08:15",
       "description": "Cadastro do ponto de atendimento comunitário.",
-      "action": "SIGHTED"
+      "action": "SIGHTED",
+      "perfil_sintetico": {
+        "genero": "feminino",
+        "ascendencia_informada": "europeia",
+        "cor_pele": "clara",
+        "cor_cabelo": "loiro",
+        "altura_cm_aproximada": 130,
+        "peso_kg_aproximado": 28,
+        "usa_oculos": true
+      }
     }
   ],
   "packages": [
@@ -314,7 +494,16 @@
           "source": "Ficha de triagem",
           "description": "Novo cadastro fictício recebido no ponto de atendimento.",
           "time": "11:00",
-          "action": "INTAKE_STARTED"
+          "action": "INTAKE_STARTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "europeia",
+            "cor_pele": "clara",
+            "cor_cabelo": "loiro",
+            "altura_cm_aproximada": 146,
+            "peso_kg_aproximado": 39,
+            "usa_oculos": false
+          }
         },
         {
           "id": "followup-1",
@@ -344,7 +533,16 @@
           "source": "Ficha do posto de saúde",
           "description": "Novo cadastro fictício recebido no ponto de atendimento.",
           "time": "12:00",
-          "action": "INTAKE_STARTED"
+          "action": "INTAKE_STARTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "latino-americana",
+            "cor_pele": "morena",
+            "cor_cabelo": "castanho",
+            "altura_cm_aproximada": 145,
+            "peso_kg_aproximado": 38,
+            "usa_oculos": false
+          }
         },
         {
           "id": "followup-2",
@@ -374,7 +572,16 @@
           "source": "Lista da professora",
           "description": "Novo cadastro fictício recebido no ponto de atendimento.",
           "time": "13:00",
-          "action": "INTAKE_STARTED"
+          "action": "INTAKE_STARTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "europeia",
+            "cor_pele": "clara",
+            "cor_cabelo": "ruivo",
+            "altura_cm_aproximada": 144,
+            "peso_kg_aproximado": 37,
+            "usa_oculos": true
+          }
         },
         {
           "id": "followup-3",
@@ -399,6 +606,472 @@
           "description": "Acolhimento registrado após a conferência da lista.",
           "time": "13:10",
           "action": "INTAKE_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "package-4",
+      "title": "Comunidade escolar no ponto de atendimento",
+      "records": [
+        {
+          "id": "community-01",
+          "name": "Helena Duarte",
+          "age": 13,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluna vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:01",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "latino-americana",
+            "cor_pele": "morena",
+            "cor_cabelo": "castanho",
+            "altura_cm_aproximada": 155,
+            "peso_kg_aproximado": 47,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-02",
+          "name": "Mateus Aoki",
+          "age": 14,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluno vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:02",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "asiática",
+            "cor_pele": "clara",
+            "cor_cabelo": "preto",
+            "altura_cm_aproximada": 162,
+            "peso_kg_aproximado": 52,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-03",
+          "name": "Camila Nascimento",
+          "age": 15,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluna vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:03",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "africana",
+            "cor_pele": "negra",
+            "cor_cabelo": "preto",
+            "altura_cm_aproximada": 160,
+            "peso_kg_aproximado": 54,
+            "usa_oculos": false
+          }
+        },
+        {
+          "id": "community-04",
+          "name": "Lara Ribeiro",
+          "age": 16,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluna vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:04",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "europeia",
+            "cor_pele": "clara",
+            "cor_cabelo": "loiro",
+            "altura_cm_aproximada": 165,
+            "peso_kg_aproximado": 56,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-05",
+          "name": "João Freitas",
+          "age": 13,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluno vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:05",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "latino-americana",
+            "cor_pele": "morena",
+            "cor_cabelo": "castanho",
+            "altura_cm_aproximada": 156,
+            "peso_kg_aproximado": 46,
+            "usa_oculos": false
+          }
+        },
+        {
+          "id": "community-06",
+          "name": "Yasmin Sato",
+          "age": 17,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluna vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:06",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "asiática",
+            "cor_pele": "clara",
+            "cor_cabelo": "preto",
+            "altura_cm_aproximada": 162,
+            "peso_kg_aproximado": 53,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-07",
+          "name": "Gustavo Pereira",
+          "age": 14,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluno vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:07",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "africana",
+            "cor_pele": "negra",
+            "cor_cabelo": "preto",
+            "altura_cm_aproximada": 164,
+            "peso_kg_aproximado": 54,
+            "usa_oculos": false
+          }
+        },
+        {
+          "id": "community-08",
+          "name": "Isadora Martins",
+          "age": 15,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluna vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:08",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "europeia",
+            "cor_pele": "clara",
+            "cor_cabelo": "ruivo",
+            "altura_cm_aproximada": 161,
+            "peso_kg_aproximado": 52,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-09",
+          "name": "Daniel Souza",
+          "age": 16,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluno vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:09",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "latino-americana",
+            "cor_pele": "morena",
+            "cor_cabelo": "castanho",
+            "altura_cm_aproximada": 171,
+            "peso_kg_aproximado": 62,
+            "usa_oculos": false
+          }
+        },
+        {
+          "id": "community-10",
+          "name": "Gabriela Costa",
+          "age": 13,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluna vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:10",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "africana",
+            "cor_pele": "negra",
+            "cor_cabelo": "preto",
+            "altura_cm_aproximada": 154,
+            "peso_kg_aproximado": 46,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-11",
+          "name": "Bruno Yamamoto",
+          "age": 17,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluno vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:11",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "asiática",
+            "cor_pele": "clara",
+            "cor_cabelo": "preto",
+            "altura_cm_aproximada": 173,
+            "peso_kg_aproximado": 65,
+            "usa_oculos": false
+          }
+        },
+        {
+          "id": "community-12",
+          "name": "Carolina Mendes",
+          "age": 34,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de professora vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:12",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "latino-americana",
+            "cor_pele": "morena",
+            "cor_cabelo": "castanho",
+            "altura_cm_aproximada": 165,
+            "peso_kg_aproximado": 64,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-13",
+          "name": "André Vieira",
+          "age": 41,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de professor vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:13",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "europeia",
+            "cor_pele": "clara",
+            "cor_cabelo": "castanho",
+            "altura_cm_aproximada": 176,
+            "peso_kg_aproximado": 79,
+            "usa_oculos": false
+          }
+        },
+        {
+          "id": "community-14",
+          "name": "Patrícia Azevedo",
+          "age": 29,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de funcionária da escola vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:14",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "africana",
+            "cor_pele": "negra",
+            "cor_cabelo": "preto",
+            "altura_cm_aproximada": 163,
+            "peso_kg_aproximado": 62,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-15",
+          "name": "Marcelo Tanaka",
+          "age": 38,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de responsável por aluno vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:15",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "asiática",
+            "cor_pele": "clara",
+            "cor_cabelo": "preto",
+            "altura_cm_aproximada": 174,
+            "peso_kg_aproximado": 73,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-16",
+          "name": "Renata Lopes",
+          "age": 45,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de responsável por aluna vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:16",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "latino-americana",
+            "cor_pele": "morena",
+            "cor_cabelo": "castanho",
+            "altura_cm_aproximada": 167,
+            "peso_kg_aproximado": 69,
+            "usa_oculos": false
+          }
+        },
+        {
+          "id": "community-17",
+          "name": "Eduardo Nunes",
+          "age": 52,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de funcionário da escola vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:17",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "europeia",
+            "cor_pele": "clara",
+            "cor_cabelo": "grisalho",
+            "altura_cm_aproximada": 175,
+            "peso_kg_aproximado": 80,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-18",
+          "name": "Aline Silva",
+          "age": 31,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de responsável por aluno vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:18",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "africana",
+            "cor_pele": "negra",
+            "cor_cabelo": "preto",
+            "altura_cm_aproximada": 164,
+            "peso_kg_aproximado": 66,
+            "usa_oculos": false
+          }
+        },
+        {
+          "id": "community-19",
+          "name": "Paulo Moreira",
+          "age": 56,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de responsável por aluna vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:19",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "latino-americana",
+            "cor_pele": "morena",
+            "cor_cabelo": "grisalho",
+            "altura_cm_aproximada": 172,
+            "peso_kg_aproximado": 78,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-20",
+          "name": "Marta Oliveira",
+          "age": 63,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de avó de aluna vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:20",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "latino-americana",
+            "cor_pele": "morena",
+            "cor_cabelo": "grisalho",
+            "altura_cm_aproximada": 158,
+            "peso_kg_aproximado": 67,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-21",
+          "name": "José Almeida",
+          "age": 71,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de avô de aluno vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:21",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "europeia",
+            "cor_pele": "clara",
+            "cor_cabelo": "grisalho",
+            "altura_cm_aproximada": 170,
+            "peso_kg_aproximado": 75,
+            "usa_oculos": true
+          }
+        },
+        {
+          "id": "community-22",
+          "name": "Neusa Ferreira",
+          "age": 68,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de avó de aluna vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:22",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "africana",
+            "cor_pele": "negra",
+            "cor_cabelo": "grisalho",
+            "altura_cm_aproximada": 160,
+            "peso_kg_aproximado": 70,
+            "usa_oculos": false
+          }
+        },
+        {
+          "id": "community-23",
+          "name": "Kenji Sato",
+          "age": 76,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de avô de aluno vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:23",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "asiática",
+            "cor_pele": "clara",
+            "cor_cabelo": "grisalho",
+            "altura_cm_aproximada": 168,
+            "peso_kg_aproximado": 68,
+            "usa_oculos": true
+          }
         }
       ]
     }
