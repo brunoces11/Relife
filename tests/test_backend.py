@@ -60,11 +60,16 @@ def test_routes_and_static_allowlist(configured):
         assert 'src="./app-v64.js?revision=64"' in match_v64.text
         assert client.get("/conform-demo/app-v64.js").status_code == 200
         assert "/conform-demo/index_v64.html?" in client.get("/app_v64.js").text
+        match_v67 = client.get("/conform-demo/index_v67.html")
+        assert match_v67.status_code == 200
+        assert 'src="./app-v67.js?revision=67"' in match_v67.text
+        assert client.get("/conform-demo/app-v67.js").status_code == 200
+        assert "/conform-demo/index_v67.html?" in client.get("/app_v67.js").text
         assert "Synthetic case image" not in client.get("/conform-demo/app-v61.js").text
         assert "/conform-demo/index_v61.html?" in client.get("/app_v61.js").text
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v65.js?revision=65"' in client.get("/").text
+        assert 'src="./app_v67.js?revision=67"' in client.get("/").text
         assert 'src="./target-mode/target-mode_v62.js"' in client.get("/").text
         assert client.get("/target-mode/target-mode_v62.js").status_code == 200
         assert 'src="./people-dashboard/people_v65.js"' in client.get("/").text
