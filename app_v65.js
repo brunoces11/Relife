@@ -38,6 +38,12 @@
         <button class="mobile-menu-toggle" type="button" aria-controls="sidebar-content" aria-expanded="false">Menu</button>
         <div class="sidebar-content" id="sidebar-content">
           <nav class="intro-nav" aria-label="Introduction"><a href="#intro" class="intro-nav-link" data-tab="intro"><span class="add-icon">${icon('file')}</span><span>How it works</span></a><button class="intro-nav-link" type="button" data-open-chat aria-controls="chat-sidebar-body"><span class="add-icon">${icon('chat')}</span><span>Chat</span></button></nav>
+          <section class="match-sidebar-stats" aria-labelledby="match-stats-title" hidden>
+            <h2 id="match-stats-title">STATS</h2>
+            <p data-match-stats-status role="status"></p>
+            <ul data-match-stats-list></ul>
+          </section>
+          <div data-graph-sidebar hidden></div>
           <div class="section-label"><span>ADD</span><span class="label-line"></span></div>
           <div class="add-list">
             <button class="add-button" type="button" data-action="Operator"><span class="add-icon">${icon('person')}</span><span>Field Operator</span>${icon('plus', 'add-plus')}</button>
@@ -45,6 +51,7 @@
             <button class="add-button" type="button" data-action="Field data"><span class="add-icon">${icon('file')}</span><span>Field data</span>${icon('plus', 'add-plus')}</button>
             <button class="add-button" type="button" data-action="Supply" aria-expanded="false" aria-controls="supply-dialog"><span class="add-icon">${icon('package')}</span><span>Supply</span>${icon('plus', 'add-plus')}</button>
           </div>
+          <div class="sidebar-note"><span class="note-symbol">✳</span><p>Information that brings people closer.</p></div>
         </div>
         <div class="profile-wrap">
           <div class="profile-menu" id="profile-menu" hidden><span class="menu-label">PROFILE MENU</span><a href="${root}/style-guide/">${icon('palette')}<span>Style guide<small>Visual identity</small></span>${icon('arrow', 'menu-arrow')}</a></div>
@@ -89,10 +96,37 @@
   const introLink = document.querySelector('[data-tab="intro"]');
   introLink.addEventListener('click', () => introLink.setAttribute('data-intro-selected', ''));
   const conformView = caseId => {
-    const params = new URLSearchParams({embed:'1',revision:'65'});
+    const params = new URLSearchParams({embed:'1',revision:'64',sidebarStats:'1'});
     if (caseId) params.set('case', caseId);
-    return `<iframe class="conform-frame" src="${root}/conform-demo/index_v65.html?${params}#conform" title="Match evidence review workspace"></iframe>`;
+    return `<iframe class="conform-frame" src="${root}/conform-demo/index_v64.html?${params}#conform" title="Match evidence review workspace"></iframe>`;
   };
+  const matchStats = sidebarContent.querySelector('.match-sidebar-stats');
+  const statsStatus = matchStats.querySelector('[data-match-stats-status]');
+  const statsList = matchStats.querySelector('[data-match-stats-list]');
+  const matchFrame = () => workspace.querySelector('.conform-frame')?.contentWindow;
+
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== matchFrame()) return;
+    if (event.data?.type !== 'relife:match-stats') return;
+    const {metrics, failed} = event.data;
+    statsStatus.textContent = failed ? 'Could not load graph metrics.' : 'Synthetic graph data';
+    statsList.replaceChildren(...metrics.map(({id, label, value}) => {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      const name = document.createElement('span');
+      const count = document.createElement('strong');
+      name.textContent = label;
+      count.textContent = value;
+      button.append(name, count);
+      button.addEventListener('click', () => {
+        matchFrame()?.postMessage({type:'relife:match-stat-details', id}, location.origin);
+      });
+      row.append(button);
+      return row;
+    }));
+  });
+
   workspace.innerHTML = isGuide ? guide : dashboard;
   if (!isGuide) {
     workspace.classList.add('dashboard-workspace');
@@ -227,11 +261,21 @@
     }
     else notify(`${button.dataset.action}: functionality is not implemented yet.`);
   }));
-  function selectTab(id, caseId) {
+  let unmountMatch;
+  function operationalMetrics(state) {
+    statsStatus.textContent = 'Dados operacionais';
+    statsList.replaceChildren(...[['Missing Persons', state.missing], ['People Located', state.located]].map(([label, count])=>{
+      const row = document.createElement('li');
+      row.textContent = `${label} · ${count}`;
+      return row;
+    }));
+  }
+  function selectTab(id, caseId, demo) {
     const selected = tabs.find(tab => tab[0] === id);
     if (!selected && id !== 'intro') return;
     if (isGuide) { window.location.href = `${root}/#${id}`; return; }
-    window.RelifeStats.unmount();
+    unmountMatch?.();
+    unmountMatch = undefined;
     window.RelifeGraph.unmount();
     window.RelifeMap.unmount();
     workspace.classList.toggle('dashboard-workspace', id === 'painel');
@@ -239,19 +283,24 @@
     document.querySelectorAll('.tab').forEach(tab => { const active = tab.dataset.tab === id; tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active)); });
     if (id === 'intro') introLink.setAttribute('aria-current', 'page');
     else { introLink.removeAttribute('aria-current'); introLink.removeAttribute('data-intro-selected'); }
+    matchStats.hidden = id !== 'conform';
+    statsStatus.textContent = id === 'conform' ? 'Loading graph metrics…' : '';
+    statsList.replaceChildren();
     if (id === 'intro') workspace.innerHTML = window.renderRelifeIntro(introLanguage);
     else if (id === 'painel') { workspace.innerHTML = dashboard; window.RelifePeople.mount(workspace.querySelector('[data-people-dashboard]')); }
-    else if (id === 'conform') workspace.innerHTML = conformView(caseId);
+    else if (id === 'conform' && (demo || caseId)) workspace.innerHTML = conformView(caseId);
+    else if (id === 'conform') unmountMatch = window.RelifeOperationalMatch.mount(workspace, operationalMetrics);
     else workspace.innerHTML = '';
     if (id === 'dados') window.RelifeTable.mount(workspace);
-    if (id === 'grafo') window.RelifeGraph.mount(workspace);
+    if (id === 'grafo') window.RelifeGraph.mount(workspace, sidebarContent.querySelector('[data-graph-sidebar]'));
     if (id === 'mapa') window.RelifeMap.mount(workspace);
     workspace.scrollTop = 0;
   }
   function renderLocation() {
     const [id, search] = location.hash.slice(1).split('?');
-    const requestedCase = new URLSearchParams(search).get('case');
-    selectTab(id || 'painel', /^RL-\d{4}$/.test(requestedCase ?? '') ? requestedCase : null);
+    const params = new URLSearchParams(search);
+    const requestedCase = params.get('case');
+    selectTab(id || 'painel', /^RL-\d{4}$/.test(requestedCase ?? '') ? requestedCase : null, params.get('demo') === '1');
   }
   document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
     if (location.hash === '#' + tab.dataset.tab) renderLocation();

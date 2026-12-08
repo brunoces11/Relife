@@ -413,32 +413,42 @@ def create_action(conn, person_id, operator_id, request: ActionInput, key, finge
 
 
 def decide_action(conn, action_id, request: ActionDecisionInput):
-    def work():
-        props = _get(conn, "Action", action_id)
-        current = _action(conn, action_id)
-        if current.revision != request.expected_revision:
-            raise DomainError("revision_conflict", 409)
-        _operator(conn, request.operator_id)
-        decision = ActionDecision(
-            id=uuid4(), action_id=action_id, revision=current.revision + 1,
-            status=request.status, reason=request.reason, source=request.source,
-            operator_id=request.operator_id, decided_at=datetime.now(timezone.utc),
-        )
-        _create(conn, "ActionDecision", _props(decision))
-        _link(conn, "Action", action_id, "HAS_DECISION", "ActionDecision", decision.id)
-        _link(conn, "Operator", request.operator_id, "DECIDED", "ActionDecision", decision.id)
-        latest_id = props.get("latest_decision_id")
-        if latest_id:
-            _link(conn, "ActionDecision", decision.id, "SUPERSEDES",
-                  "ActionDecision", latest_id)
-        conn.execute(
-            "MATCH (a:Action {id: $id}) "
-            "SET a.confirmation = $status, a.revision = $revision, a.latest_decision_id = $decision",
-            {"id": str(action_id), "status": decision.status,
-             "revision": decision.revision, "decision": str(decision.id)},
-        ).consume()
-        return action_details(conn, action_id)
-    return _transaction(conn, work)
+    return _transaction(conn, lambda: _save_action_decision(conn, action_id, request))
+
+
+def _save_action_decision(conn, action_id, request):
+    props = _get(conn, "Action", action_id)
+    current = _action(conn, action_id)
+    if current.revision != request.expected_revision:
+        raise DomainError("revision_conflict", 409)
+    _operator(conn, request.operator_id)
+    if current.related_action_id and request.status == "confirmed":
+        competing = conn.execute(
+            "MATCH (a:Action {related_action_id: $related, confirmation: 'confirmed'}) "
+            "WHERE a.id <> $id RETURN a.id AS id LIMIT 1",
+            {"related": str(current.related_action_id), "id": str(current.id)},
+        ).data()
+        if competing:
+            raise DomainError("action_already_closed", 409)
+    decision = ActionDecision(
+        id=uuid4(), action_id=action_id, revision=current.revision + 1,
+        status=request.status, reason=request.reason, source=request.source,
+        operator_id=request.operator_id, decided_at=datetime.now(timezone.utc),
+    )
+    _create(conn, "ActionDecision", _props(decision))
+    _link(conn, "Action", action_id, "HAS_DECISION", "ActionDecision", decision.id)
+    _link(conn, "Operator", request.operator_id, "DECIDED", "ActionDecision", decision.id)
+    latest_id = props.get("latest_decision_id")
+    if latest_id:
+        _link(conn, "ActionDecision", decision.id, "SUPERSEDES",
+              "ActionDecision", latest_id)
+    conn.execute(
+        "MATCH (a:Action {id: $id}) "
+        "SET a.confirmation = $status, a.revision = $revision, a.latest_decision_id = $decision",
+        {"id": str(action_id), "status": decision.status,
+         "revision": decision.revision, "decision": str(decision.id)},
+    ).consume()
+    return action_details(conn, action_id)
 
 
 def situations_for_person(person, actions, records=()):

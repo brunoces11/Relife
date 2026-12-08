@@ -188,3 +188,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `import-page/index_v9.html`: derivada do `import-page/index_v8.html`; acrescenta os pacotes do cenário escolar sintético, disponíveis somente na base de demonstração dedicada.
 
 - `index_v79.html`: derivada do `index_v78.html`; corrige os títulos Map e Data e usa `maps/demo_v79.js` para empilhar D0 e imagens simuladas em ordem crescente, com controles mais recentes acima.
+
+- `index_v65.html` (branch `feature/alessandra`): derivada da v64, apresenta Match operacional, critérios de busca, decisões e contexto removível. `import-page/index_v10.html` captura características com os relatos. Esta versão prevaleceu no merge sobre a v65 homônima da main.

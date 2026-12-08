@@ -1,0 +1,280 @@
+"""Busca operacional e decisões de vínculo sobre pessoas e ações do Relate."""
+
+from collections import defaultdict
+from datetime import datetime, timezone
+import hashlib
+import math
+import unicodedata
+from uuid import UUID, uuid4
+
+from backend import repository as repo
+from backend.contracts import ActionDecisionInput, ActionInput, Contract, ObservedTraits, Record, ShortText, Source, Text
+
+
+class MatchDecisionInput(Contract):
+    operator_id: UUID
+    reason: Text
+    source: ShortText
+
+
+class ApplyMatchInput(MatchDecisionInput):
+    candidate_id: UUID
+
+
+def _normalize(value):
+    return "".join(
+        char for char in unicodedata.normalize("NFKD", value.casefold().strip())
+        if not unicodedata.combining(char)
+    )
+
+
+def _snapshot(conn):
+    synthetic = {
+        UUID(row["person"]) for row in conn.execute(
+            "MATCH (s:Submission) WHERE s.idempotency_key STARTS WITH 'relife-school-' "
+            "OR s.idempotency_key STARTS WITH 'relife-demo-' RETURN s.person_id AS person"
+        ).data()
+    }
+    people = [p for p in repo.list_people(conn) if p.id not in synthetic]
+    actions = defaultdict(list)
+    records = defaultdict(list)
+    for entry in repo.all_actions(conn):
+        actions[entry["action"].person_id].append(entry)
+    for row in conn.execute("MATCH (r:Record) RETURN properties(r) AS props").data():
+        record = repo._model(Record, row["props"])
+        records[record.person_id].append(record)
+    locations = {loc.id: loc.description for loc in repo.list_locations(conn)}
+    profiles = {}
+    for person in people:
+        history = records[person.id]
+        situations = repo.situations_for_person(person, actions[person.id], history)
+        # Correções substituem a observação na busca, mantendo o original no histórico.
+        corrected = {record.corrects_record_id for record in history}
+        observations = sorted((r for r in history if r.id not in corrected),
+                              key=lambda r: (r.occurred_at or r.received_at, r.received_at, str(r.id)), reverse=True)
+        latest = next((r for r in observations if r.location_id), None)
+        values = {}
+        provenance = {}
+        for record in observations:
+            if record.traits is None:
+                continue
+            for key, value in record.traits.model_dump(exclude_none=True).items():
+                if key in values:
+                    continue
+                values[key] = value
+                provenance[key] = {"record_id": record.id, "observed_at": record.occurred_at,
+                                   "source": record.source, "location_context": record.location_context}
+        profiles[person.id] = {
+            "id": person.id, "code": person.code,
+            "name": person.identification.name if person.identification else person.initial.name,
+            "age": person.current_age, "traits": person.initial.characteristics,
+            "observations": ObservedTraits.model_validate(values) if values else None,
+            "observation_sources": provenance,
+            "record_id": latest.id if latest else None,
+            "source": latest.source if latest else None,
+            "observed_at": latest.occurred_at if latest else None,
+            "location": locations.get(latest.location_id) if latest else None,
+            "statuses": sorted({item.code for item in situations}),
+            "searches": [item for item in situations if item.code == "MISS"],
+        }
+    return profiles
+
+
+def _decisions(conn):
+    return [{**{key: value for key, value in row["match"].items()
+                if key not in {"fingerprint", "request_key"}}, "state": row["state"]}
+            for row in conn.execute(
+        "MATCH (m:PersonMatch)-[:CLOSED_WITH]->(a:Action) "
+        "RETURN properties(m) AS match, a.confirmation AS state"
+    ).data()]
+
+
+def cases(conn):
+    profiles = _snapshot(conn)
+    matches = _decisions(conn)
+    for item in matches:
+        target = profiles.get(UUID(item["person_id"]))
+        candidate = profiles.get(UUID(item["candidate_id"]))
+        item["person_code"] = target["code"] if target else item["person_id"]
+        item["candidate_code"] = candidate["code"] if candidate else item["candidate_id"]
+        item["decisions"] = repo.action_details(conn, item["closure_id"])["decisions"]
+    return {
+        "searches": [{"id": search.action_id, "personId": person["id"],
+                      "name": person["name"], "code": person["code"], "source": search.source,
+                      "occurredAt": search.occurred_at}
+                     for person in profiles.values() for search in person["searches"]],
+        "confirmed": [item for item in matches if item["state"] == "confirmed"],
+        "history": matches,
+        "missing": sum(bool(person["searches"]) for person in profiles.values()),
+        "located": len({item["person_id"] for item in matches if item["state"] == "confirmed"}),
+        "revision": repo.data_revision(conn),
+    }
+
+
+def _interval(age):
+    return (age.informed, age.informed) if age.informed is not None else (age.estimated_min, age.estimated_max)
+
+
+def _compare(target, candidate):
+    evidence = []
+    signals = set()
+
+    def compare(label, first, second, group, points):
+        if any(value is None or (isinstance(value, str) and _normalize(value) in {"unknown", "desconhecido"})
+               for value in (first, second)):
+            evidence.append({"field": label, "state": "missing", "points": 0})
+            return
+        change = points(first, second)
+        evidence.append({"field": label, "state": "similar" if change > 0 else "different" if change < 0 else "neutral",
+                         "points": change, "target": first, "candidate": second,
+                         "candidate_source": candidate["observation_sources"].get(label)})
+        if change > 0:
+            signals.add(group)
+
+    def text(left, right):
+        return 2 if _normalize(left) == _normalize(right) else -1
+
+    def interval(left, right, tolerance, weight):
+        gap = max(left[0] - right[1], right[0] - left[1], 0)
+        midpoint = abs(sum(left) - sum(right)) / 2
+        return round(weight * max(-2, 1 - (gap + midpoint / 2) / tolerance), 2)
+
+    compare("name", target["name"], candidate["name"], "name", text)
+    compare("age", _interval(target["age"]), _interval(candidate["age"]), "age",
+            lambda a, b: interval(a, b, 8, 5))
+    left, right = target["observations"], candidate["observations"]
+    for field in ("hair", "eyes", "glass", "build", "clothing", "sex", "gender", "height_cm", "weight_kg"):
+        first = getattr(left, field, None)
+        second = getattr(right, field, None)
+        if field in ("height_cm", "weight_kg"):
+            tolerance = 18 if field == "height_cm" else 16
+            compare(field, first, second, field,
+                    lambda a, b: interval((a.minimum, a.maximum), (b.minimum, b.maximum), tolerance, 3))
+        elif field in ("sex", "gender"):
+            compare(field, first, second, field, lambda _a, _b: 0)
+        else:
+            compare(field, first, second, "appearance",
+                    (lambda a, b: 1 if a == b else -1) if field == "glass" else text)
+    compare("location", target["location"], candidate["location"], "location",
+            lambda a, b: 1 if _normalize(a) == _normalize(b) else 0)
+    # Registros sem informação independente continuam disponíveis na consulta manual.
+    return {"score": round(sum(item["points"] for item in evidence), 2),
+            "eligible": len(signals) >= 2, "evidence": evidence}
+
+
+def _trait_matches(observation, trait, value):
+    observed = getattr(observation, trait, None)
+    if observed is None:
+        return False
+    if trait in ("height_cm", "weight_kg"):
+        try:
+            number = float(value.replace(",", "."))
+        except ValueError:
+            raise repo.DomainError("invalid_measure", 422) from None
+        return math.isfinite(number) and observed.minimum <= number <= observed.maximum
+    if trait == "glass":
+        return (value in ("sim", "yes") and observed is True
+                or value in ("não", "nao", "no") and observed is False)
+    return _normalize(value) in _normalize(observed)
+
+
+def candidates(conn, search_id, auto, status, query, locality, trait, value, min_age, max_age, page, limit):
+    profiles = _snapshot(conn)
+    target = next((person for person in profiles.values()
+                   if any(search.action_id == search_id for search in person["searches"])), None)
+    if target is None:
+        raise repo.DomainError("inactive_search", 404)
+    universe = [other for other in profiles.values() if other["id"] != target["id"]]
+    confirmed = {item["candidate_id"] for item in _decisions(conn)
+                 if item["state"] == "confirmed" and item["person_id"] == str(target["id"])}
+    items = []
+    for other in universe:
+        if status and status not in other["statuses"]:
+            continue
+        if query and _normalize(query) not in _normalize(
+            " ".join(filter(None, (other["name"], other["code"], *other["traits"])))
+        ):
+            continue
+        if locality and _normalize(locality) not in _normalize(other["location"] or ""):
+            continue
+        if trait and value and not _trait_matches(other["observations"], trait, value):
+            continue
+        low, high = _interval(other["age"])
+        if (min_age is not None and high < min_age) or (max_age is not None and low > max_age):
+            continue
+        comparison = _compare(target, other)
+        if str(other["id"]) in confirmed:
+            comparison["eligible"] = True
+            comparison["score"] += 8
+            comparison["evidence"].append({"field": "verified_match", "state": "similar", "points": 8,
+                                           "target": target["code"], "candidate": other["code"]})
+        if not auto or comparison["eligible"]:
+            items.append({**other, **comparison})
+    items.sort(key=lambda item: (-(item["score"] if auto else 0), item["code"], str(item["id"])))
+    start = (page - 1) * limit
+    return {"target": target, "items": items[start:start + limit], "count": len(items),
+            "total": len(universe), "page": page, "limit": limit}
+
+
+def _fingerprint(search_id, body):
+    return hashlib.sha256(f"{search_id}:{body.model_dump_json()}".encode()).hexdigest()
+
+
+def apply(conn, search_id, body, key):
+    fingerprint = _fingerprint(search_id, body)
+
+    def work():
+        previous = conn.execute(
+            "MATCH (m:PersonMatch {request_key: $key}) RETURN properties(m) AS match", {"key": key}
+        ).data()
+        if previous:
+            if previous[0]["match"]["fingerprint"] != fingerprint:
+                raise repo.DomainError("idempotency_conflict", 409)
+            return previous[0]["match"]["id"]
+        profiles = _snapshot(conn)
+        target = next((p for p in profiles.values() if any(s.action_id == search_id for s in p["searches"])), None)
+        if target is None:
+            raise repo.DomainError("inactive_search", 409)
+        if body.candidate_id == target["id"] or body.candidate_id not in profiles:
+            raise repo.DomainError("invalid_match_candidate", 422)
+
+        source = Source(supplied_by=body.source)
+        closure = repo._create_action(
+            conn, target["id"], body.operator_id,
+            ActionInput(type="SEARCH_CLOSED", related_action_id=search_id, source=source),
+        )
+        repo._save_action_decision(conn, closure.id, ActionDecisionInput(
+            expected_revision=closure.revision, status="confirmed", operator_id=body.operator_id,
+            reason=body.reason, source=source,
+        ))
+        identifier = str(uuid4())
+        repo._create(conn, "PersonMatch", {
+            "id": identifier, "search_id": str(search_id), "person_id": str(target["id"]),
+            "candidate_id": str(body.candidate_id), "closure_id": str(closure.id),
+            "operator_id": str(body.operator_id), "reason": body.reason, "source": body.source,
+            "confirmed_at": datetime.now(timezone.utc).isoformat(),
+            "request_key": key, "fingerprint": fingerprint,
+        })
+        repo._link(conn, "PersonMatch", identifier, "CLOSED_WITH", "Action", closure.id)
+        repo._link(conn, "PersonMatch", identifier, "MATCHES_SEARCH", "Action", search_id)
+        repo._link(conn, "PersonMatch", identifier, "MATCHES_PERSON", "Person", target["id"])
+        repo._link(conn, "PersonMatch", identifier, "MATCHES_CANDIDATE", "Person", body.candidate_id)
+        return identifier
+
+    return {"id": repo._transaction(conn, work)}
+
+
+def reconsider(conn, match_id, body, status):
+    def work():
+        match = repo._get(conn, "PersonMatch", match_id)
+        closure = repo._action(conn, match["closure_id"])
+        if closure.confirmation == status:
+            return {"id": str(match_id)}
+        if closure.confirmation == "retracted":
+            raise repo.DomainError("match_already_reversed", 409)
+        repo._save_action_decision(conn, closure.id, ActionDecisionInput(
+            expected_revision=closure.revision, status=status, operator_id=body.operator_id,
+            reason=body.reason, source=Source(supplied_by=body.source),
+        ))
+        return {"id": str(match_id)}
+    return repo._transaction(conn, work)

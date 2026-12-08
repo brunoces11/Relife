@@ -43,6 +43,21 @@ Never point the seed command at a live operational database. It refuses database
 
 Open [How it works](http://127.0.0.1:18878/#intro) from the left menu for the suggested team roles, the workflow from report to decision, and the graph terminology. The guide is available in English and Portuguese. Its example opens RL-1055 directly in Match.
 
+## Operational Match
+
+Open the Match tab to choose an active missing-person report. Use **Demonstration** to open the separate exercise. The operational search excludes the selected person and people loaded by the built-in demo seeders. The filters also work with Auto Mode off. Auto Mode uses comparison points, showing which observations agree, differ or are absent. Two categories of supporting evidence or a previously confirmed link qualify a lead for automatic inclusion. The locations are reported observations, and do not indicate where a person is now.
+
+| Data | Storage |
+| --- | --- |
+| Name, name revisions and stated or estimated age | Person and revision records in Relate |
+| Sex, gender, hair, eyes, glasses, measurements, build and clothing | Timestamped field records in Relate, with their source and correction links. Height uses centimetres and weight uses kilograms. |
+| Location | Related field record and place in Relate |
+| Apply Match, contestation and reversal | PersonMatch, search closure and decision history in Relate. The operator identity follows the application's existing declared-operator model. |
+| Operational filters, candidate selection and the Ask AI tag | Page memory. The tag includes information from the current results page when sending a message. Chat history uses the existing browser storage. |
+| Demonstration reviews | Separate browser-based exercise and local review history |
+
+**Missing Persons** counts distinct people with an active search. **People Located** counts distinct searched people with a currently confirmed Match. Review the relevant searches and their link history on the Match tab. Reversing the decision can reopen the associated search, and both person records retain their identifiers.
+
 ## Two-minute hackathon walkthrough
 
 The **Dashboard** includes a data assistant with suggested questions about missing-person reports, field records, registered locations, and forensic referrals. It computes answers from the local exercise records and explicitly does not use a generative AI model. The **Local map** overlays selectable report locations and record summaries on the schematic map; markers represent locations stated in reports, not confirmed current positions.

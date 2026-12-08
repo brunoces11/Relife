@@ -48,7 +48,7 @@ import unicodedata
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StrictInt, field_validator, model_validator
 
 
 class Contract(BaseModel):
@@ -199,6 +199,29 @@ class Supply(SupplyInput):
     created_at: AwareDatetime
 
 
+class Measurement(Contract):
+    minimum: float = Field(gt=0, le=500)
+    maximum: float = Field(gt=0, le=500)
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.minimum > self.maximum:
+            raise ValueError("Faixa de medida invertida")
+        return self
+
+
+class ObservedTraits(Contract):
+    sex: Literal["female", "male", "intersex", "other", "unknown"] | None = None
+    gender: ShortText | None = None
+    hair: ShortText | None = None
+    eyes: ShortText | None = None
+    glass: StrictBool | None = None
+    build: ShortText | None = None
+    clothing: ShortText | None = None
+    height_cm: Measurement | None = None
+    weight_kg: Measurement | None = None
+
+
 class RecordInput(Contract):
     content: Text
     occurred_at: AwareDatetime | None = None
@@ -206,6 +229,7 @@ class RecordInput(Contract):
     location: LocationInput | None = None
     location_id: UUID | None = None
     location_context: ShortText | None = None
+    traits: ObservedTraits | None = None
     source: Source | None = None
 
     @model_validator(mode="after")
@@ -230,6 +254,7 @@ class Record(Contract):
     received_at: AwareDatetime
     location_id: UUID | None = None
     location_context: ShortText | None = None
+    traits: ObservedTraits | None = None
     source: Source | None = None
     corrects_record_id: UUID | None = None
     revision: Revision = 1
@@ -490,8 +515,16 @@ class AttachmentFingerprint(Contract):
     sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 
+def submission_payload(payload: InitialSubmission | ExistingPersonRecord):
+    data = payload.model_dump(mode="json")
+    if payload.record.traits is None:
+        # Envios antigos conservam a impressão digital ao serem repetidos.
+        data["record"].pop("traits")
+    return data
+
+
 def submission_fingerprint(payload: InitialSubmission, attachments: tuple[AttachmentFingerprint, ...] = ()) -> str:
-    value = {"payload": payload.model_dump(mode="json"),
+    value = {"payload": submission_payload(payload),
              "attachments": [part.model_dump(mode="json") for part in attachments]}
     encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()

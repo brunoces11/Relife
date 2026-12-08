@@ -16,48 +16,13 @@ from backend.config import Settings
 from backend.contracts import (ActionDecisionInput, ActionType, CorrectPerson,
                                ExistingPersonRecord, IdentifyPerson, LocationInput, OperatorCreate,
                                PersonActionInput, SituationCode, SubmissionKey, SupplyInput,
-                               parse_submission_payload, submission_fingerprint)
-from backend import attachments, chat, dashboard_demo, graph_queries, repository, school_demo
+                               parse_submission_payload, submission_fingerprint, submission_payload)
+from backend import attachments, chat, dashboard_demo, graph_queries, person_match, repository, school_demo
 from backend.storage import Storage
 
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
-    "/index_v79.html": "index_v79.html",
-    "/app_v79.js": "app_v79.js",
-    "/maps/demo_v79.js": "maps/demo_v79.js",
-    "/index_v78.html": "index_v78.html",
-    "/app_v78.js": "app_v78.js",
-    "/app_v60.js": "app_v60.js",
-    "/app_v63.js": "app_v63.js",
-    "/graph/graph_v61.js": "graph/graph_v61.js",
-    "/graph/graph_v62.js": "graph/graph_v62.js",
-    "/tabular/tabular_v63.js": "tabular/tabular_v63.js",
-    "/import-assets/school-demo.js": "import-page/school-demo.js",
-    "/index_v77.html": "index_v77.html",
-    "/app_v77.js": "app_v77.js",
-    "/export/export.js": "export/export.js",
-    "/export/export.css": "export/export.css",
-    "/ontology/ontology.js": "ontology/ontology.js",
-    "/ontology/ontology.css": "ontology/ontology.css",
-    "/relife-intro-v60.js": "relife-intro-v60.js",
-    "/relife-intro-v60.css": "relife-intro-v60.css",
-    "/index_v76.html": "index_v76.html",
-    "/index_v75.html": "index_v75.html",
-    "/index_v74.html": "index_v74.html",
-    "/index_v73.html": "index_v73.html",
-    "/index_v72.html": "index_v72.html",
-    "/index_v71.html": "index_v71.html",
-    "/index_v70.html": "index_v70.html",
-    "/index_v69.html": "index_v69.html",
-    "/index_v68.html": "index_v68.html",
-    "/index_v67.html": "index_v67.html",
-    "/index_v66.html": "index_v66.html",
-    "/index_v65.html": "index_v65.html",
-    "/index_v64.html": "index_v64.html",
-    "/index_v63.html": "index_v63.html",
-    "/index_v62.html": "index_v62.html",
-    "/index_v61.html": "index_v61.html",
     "/index_v50.html": "index_v50.html",
     "/index_v51.html": "index_v51.html",
     "/index_v52.html": "index_v52.html",
@@ -68,24 +33,30 @@ ASSETS = {
     "/index_v57.html": "index_v57.html",
     "/index_v58.html": "index_v58.html",
     "/index_v59.html": "index_v59.html",
+    "/index_v65.html": "index_v65.html",
+    "/app_v65.js": "app_v65.js",
+    "/chat-sidebar/context_v65.js": "chat-sidebar/context_v65.js",
+    "/match/operational.js": "match/operational.js",
+    "/import-assets/app_v10.js": "import-page/app_v10.js",
+    "/index_v64.html": "index_v64.html",
+    "/app_v64.js": "app_v64.js",
+    "/index_v63.html": "index_v63.html",
+    "/app_v63.js": "app_v63.js",
+    "/tabular/tabular_v63.js": "tabular/tabular_v63.js",
+    "/import-assets/school-demo.js": "import-page/school-demo.js",
+    "/index_v62.html": "index_v62.html",
+    "/graph/graph_v62.js": "graph/graph_v62.js",
+    "/index_v61.html": "index_v61.html",
+    "/app_v61.js": "app_v61.js",
+    "/graph/graph_v61.js": "graph/graph_v61.js",
     "/index_v60.html": "index_v60.html",
+    "/app_v60.js": "app_v60.js",
     "/index_v49.html": "index_v49.html",
     "/operators/operators_v49.js": "operators/operators_v49.js",
     "/people-dashboard/people_v49.js": "people-dashboard/people_v49.js",
     "/people-dashboard/people_v50.js": "people-dashboard/people_v50.js",
     "/people-dashboard/people_v51.js": "people-dashboard/people_v51.js",
     "/people-dashboard/people_v52.js": "people-dashboard/people_v52.js",
-    "/people-dashboard/people_v75.js": "people-dashboard/people_v75.js",
-    "/people-dashboard/people_v65.js": "people-dashboard/people_v65.js",
-    "/people-dashboard/stats_v65.js": "people-dashboard/stats_v65.js",
-    "/people-dashboard/stats_v65.css": "people-dashboard/stats_v65.css",
-    "/people-dashboard/stats_v66.js": "people-dashboard/stats_v66.js",
-    "/people-dashboard/stats_v66.css": "people-dashboard/stats_v66.css",
-    "/people-dashboard/stats_v68.js": "people-dashboard/stats_v68.js",
-    "/people-dashboard/stats_v74.js": "people-dashboard/stats_v74.js",
-    "/people-dashboard/stats_v69.js": "people-dashboard/stats_v69.js",
-    "/people-dashboard/stats_v74.css": "people-dashboard/stats_v74.css",
-    "/people-dashboard/stats_v68.css": "people-dashboard/stats_v68.css",
     "/people-dashboard/people_v50.css": "people-dashboard/people_v50.css",
     "/people-dashboard/people_v51.css": "people-dashboard/people_v51.css",
     "/chat-sidebar/context_v49.js": "chat-sidebar/context_v49.js",
@@ -100,7 +71,6 @@ ASSETS = {
     "/chat-sidebar/chat-sidebar_v49.js": "chat-sidebar/chat-sidebar_v49.js",
     "/chat-sidebar/chat-sidebar_v50.js": "chat-sidebar/chat-sidebar_v50.js",
     "/chat-sidebar/chat-sidebar_v51.js": "chat-sidebar/chat-sidebar_v51.js",
-    "/chat-sidebar/chat-sidebar_v71.js": "chat-sidebar/chat-sidebar_v71.js",
     "/maps/demo_v48.js": "maps/demo_v48.js",
     "/maps/demo_v50.js": "maps/demo_v50.js",
     "/maps/demo_v51.js": "maps/demo_v51.js",
@@ -152,12 +122,6 @@ ASSETS = {
     "/app_v42.js": "app_v42.js",
     "/app_v43.js": "app_v43.js",
     "/app_v44.js": "app_v44.js",
-    "/app_v67.js": "app_v67.js",
-    "/app_v76.js": "app_v76.js",
-    "/app_v71.js": "app_v71.js",
-    "/app_v65.js": "app_v65.js",
-    "/app_v64.js": "app_v64.js",
-    "/app_v61.js": "app_v61.js",
     "/people-dashboard/people.js": "people-dashboard/people.js",
     "/people-dashboard/people.css": "people-dashboard/people.css",
     "/app_v38.js": "app_v38.js",
@@ -238,7 +202,6 @@ ASSETS = {
     "/relife-intro-v50.js": "relife-intro-v50.js",
     "/target-mode/target-mode.css": "target-mode/target-mode.css",
     "/target-mode/target-mode.js": "target-mode/target-mode.js",
-    "/target-mode/target-mode_v62.js": "target-mode/target-mode_v62.js",
     "/style-guide/": "style-guide/index.html",
     "/styles.css": "styles.css",
     "/app.js": "app.js",
@@ -520,10 +483,45 @@ async def edit_person(request: Request, person_id: UUID, body: IdentifyPerson | 
 @app.post("/api/people/{person_id}/records", status_code=201)
 async def add_record(request: Request, person_id: UUID, body: ExistingPersonRecord):
     key = key_from_request(request)
-    canonical = json.dumps({"person_id": str(person_id), "payload": body.model_dump(mode="json")},
+    canonical = json.dumps({"person_id": str(person_id), "payload": submission_payload(body)},
                            sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     fingerprint = hashlib.sha256(canonical).hexdigest()
     return await execute(request, lambda conn: repository.create_submission(conn, body, key, fingerprint, person_id))
+
+
+@app.get("/api/match/searches")
+async def match_searches(request: Request):
+    return await execute(request, person_match.cases)
+
+
+@app.get("/api/match/searches/{search_id}/candidates")
+async def match_candidates(request: Request, search_id: UUID, auto: bool = True,
+                           status: SituationCode | Literal[""] = "",
+                           q: str = Query(default="", max_length=100),
+                           locality: str = Query(default="", max_length=100),
+                           trait: Literal["", "sex", "gender", "hair", "eyes", "glass", "build", "clothing", "height_cm", "weight_kg"] = "",
+                           value: str = Query(default="", max_length=100),
+                           min_age: int | None = Query(default=None, ge=0, le=130),
+                           max_age: int | None = Query(default=None, ge=0, le=130),
+                           page: int = Query(default=1, ge=1), limit: int = Query(default=10, ge=1, le=25)):
+    if min_age is not None and max_age is not None and min_age > max_age:
+        raise HTTPException(status_code=422, detail={"code": "invalid_age_range"})
+    return await execute(request, lambda conn: person_match.candidates(
+        conn, search_id, auto, status, q, locality, trait, value, min_age, max_age, page, limit
+    ))
+
+
+@app.post("/api/match/searches/{search_id}/confirm")
+async def match_confirm(request: Request, search_id: UUID, body: person_match.ApplyMatchInput):
+    key = key_from_request(request)
+    return await execute(request, lambda conn: person_match.apply(conn, search_id, body, key))
+
+
+@app.post("/api/match/decisions/{match_id}/{decision}")
+async def match_reconsider(request: Request, match_id: UUID, decision: Literal["reverse", "contest"],
+                           body: person_match.MatchDecisionInput):
+    status = "retracted" if decision == "reverse" else "contested"
+    return await execute(request, lambda conn: person_match.reconsider(conn, match_id, body, status))
 
 
 @app.get("/api/demo/school/batches")
@@ -565,12 +563,12 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v79.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v65.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index_v9.html")
+    return FileResponse(ROOT / "import-page/index_v10.html")
 
 
 def asset_endpoint(file: str):

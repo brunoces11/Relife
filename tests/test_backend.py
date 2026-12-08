@@ -52,50 +52,22 @@ def test_routes_and_static_allowlist(configured):
         assert 'src="./app-v59.js?revision=59"' in match.text
         assert client.get("/conform-demo/style_v59.css").status_code == 200
         assert client.get("/conform-demo/app-v59.js").status_code == 200
-        match_v61 = client.get("/conform-demo/index_v61.html")
-        assert match_v61.status_code == 200
-        assert 'src="./app-v61.js?revision=61"' in match_v61.text
-        match_v64 = client.get("/conform-demo/index_v64.html")
-        assert match_v64.status_code == 200
-        assert 'src="./app-v64.js?revision=64"' in match_v64.text
-        assert client.get("/conform-demo/app-v64.js").status_code == 200
-        assert "/conform-demo/index_v64.html?" in client.get("/app_v64.js").text
-        match_v67 = client.get("/conform-demo/index_v67.html")
-        assert match_v67.status_code == 200
-        assert 'src="./app-v67.js?revision=67"' in match_v67.text
-        assert client.get("/conform-demo/app-v67.js").status_code == 200
-        assert "/conform-demo/index_v67.html?" in client.get("/app_v67.js").text
-        assert "Synthetic case image" not in client.get("/conform-demo/app-v61.js").text
-        assert "/conform-demo/index_v61.html?" in client.get("/app_v61.js").text
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v79.js?revision=79"' in client.get("/").text
-        assert 'src="./export/export.js"' in client.get("/").text
-        assert 'src="./ontology/ontology.js"' in client.get("/").text
-        assert 'src="./relife-intro-v60.js"' in client.get("/").text
-        assert "/conform-demo/index_v71.html?" in client.get("/app_v71.js").text
-        assert client.get("/conform-demo/app-v71.js").status_code == 200
-        assert 'src="./target-mode/target-mode_v62.js"' in client.get("/").text
-        assert client.get("/target-mode/target-mode_v62.js").status_code == 200
-        assert 'src="./people-dashboard/people_v75.js"' in client.get("/").text
-        assert client.get("/people-dashboard/stats_v65.js").status_code == 200
-        assert client.get("/people-dashboard/stats_v65.css").status_code == 200
-        assert client.get("/people-dashboard/stats_v66.js").status_code == 200
-        assert client.get("/people-dashboard/stats_v66.css").status_code == 200
-        assert client.get("/people-dashboard/stats_v68.js").status_code == 200
-        assert client.get("/people-dashboard/stats_v69.js").status_code == 200
-        assert client.get("/people-dashboard/stats_v68.css").status_code == 200
-        assert client.get("/conform-demo/index_v65.html").status_code == 200
-        assert client.get("/conform-demo/app-v65.js").status_code == 200
+        assert 'src="./app_v65.js?revision=65"' in client.get("/").text
+        embedded_match = client.get("/conform-demo/index_v60.html")
+        assert 'src="./app-v60.js?revision=60"' in embedded_match.text
+        assert client.get("/conform-demo/app-v60.js").status_code == 200
+        assert 'src="./people-dashboard/people_v52.js"' in client.get("/").text
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
         assert 'src="./tabular/tabular_v63.js"' in client.get("/").text
-        assert 'src="./maps/demo_v79.js"' in client.get("/").text
+        assert 'src="./maps/demo_v51.js"' in client.get("/").text
         assert 'src="./graph/graph_v62.js"' in client.get("/").text
-        assert 'src="/import-assets/app_v8.js"' in client.get("/import").text
+        assert 'src="/import-assets/app_v10.js"' in client.get("/import").text
         assert client.get("/people-dashboard/people_v45.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.css").status_code == 200
-        assert 'src="./chat-sidebar/chat-sidebar_v71.js"' in client.get("/").text
+        assert 'src="./chat-sidebar/chat-sidebar_v51.js"' in client.get("/").text
         assert 'class="command-bar"' not in client.get("/app_v30.js").text
         assert 'const collapsedWidth = 32.4;' in client.get("/chat-sidebar/chat-sidebar_v30.js").text
         assert "<span>RELIFE<small>connect to find</small></span>" in client.get("/app_v23.js").text
@@ -112,8 +84,6 @@ def test_routes_and_static_allowlist(configured):
                      "/tabular/tabular_v50.css", "/people-dashboard/people_v50.css",
                      "/people-dashboard/people_v50.js", "/graph/graph_v50.js",
                      "/maps/demo_v50.js", "/relife-intro-v50.js", "/import-assets/app_v7.js",
-                     "/index_v77.html", "/app_v77.js", "/export/export.js", "/export/export.css",
-                     "/ontology/ontology.js", "/ontology/ontology.css", "/relife-intro-v60.js", "/relife-intro-v60.css",
                      "/index_v51.html", "/index_v52.html", "/index_v53.html",
                      "/index_v54.html", "/index_v55.html", "/index_v56.html", "/index_v57.html", "/index_v58.html", "/index_v59.html",
                      "/tabular/tabular_v51.js", "/tabular/tabular_v52.js",
