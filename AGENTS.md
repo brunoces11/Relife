@@ -169,3 +169,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v71.html`: derivada do `index_v70.html`; adiciona Ask AI ao Match com contexto explícito da busca e filtros sem truncamento.
 - `index_v72.html`: derivada do `index_v71.html`; adiciona controle para expandir e recolher a barra lateral esquerda, alinhado ao controle do chat.
 - `index_v73.html`: derivada do `index_v72.html`; altera o slogan da marca para RELATE TO LIFE.
+- `index_v74.html`: derivada do `index_v73.html`; remove o título STATS do card, preserva a posição da tabela e aumenta em 3 pt a fonte da primeira célula STATS.
