@@ -151,3 +151,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v59.html`: derivada do `index_v58.html`; adiciona Maria Julia como caso sintético padrão, retrato local e atributos da referência, além de STATS calculadas no Relate com drill-down para os registros de apoio.
 
 - `index_v60.html`: derivada do `index_v59.html`; usa `app_v60.js` e a versão integrada de Match para exibir STATS na barra lateral esquerda, com acesso aos registros de cada indicador.
+- `index_v61.html`: derivada do `index_v60.html`; move as consultas Cypher para a barra lateral de Graph e carrega a projeção operacional enquanto nenhuma consulta estiver selecionada.
