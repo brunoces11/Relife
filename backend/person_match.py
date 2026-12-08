@@ -178,7 +178,14 @@ def _trait_matches(observation, trait, value):
     return _normalize(value) in _normalize(observed)
 
 
-def candidates(conn, search_id, auto, status, query, locality, trait, value, min_age, max_age, page, limit):
+EVIDENCE_GROUPS = {
+    "name": {"name"}, "age": {"age"}, "appearance": {"hair", "eyes", "glass", "build", "clothing"},
+    "measurements": {"height_cm", "weight_kg"}, "location": {"location"}, "verified_match": {"verified_match"},
+}
+
+
+def candidates(conn, search_id, auto, status, query, locality, trait, value, min_age, max_age, page, limit,
+               age_match="", evidence=""):
     profiles = _snapshot(conn)
     target = next((person for person in profiles.values()
                    if any(search.action_id == search_id for search in person["searches"])), None)
@@ -188,6 +195,7 @@ def candidates(conn, search_id, auto, status, query, locality, trait, value, min
     confirmed = {item["candidate_id"] for item in _decisions(conn)
                  if item["state"] == "confirmed" and item["person_id"] == str(target["id"])}
     items = []
+    target_min_age, target_max_age = _interval(target["age"])
     for other in universe:
         if status and status not in other["statuses"]:
             continue
@@ -202,12 +210,19 @@ def candidates(conn, search_id, auto, status, query, locality, trait, value, min
         low, high = _interval(other["age"])
         if (min_age is not None and high < min_age) or (max_age is not None and low > max_age):
             continue
+        overlapping_age = low <= target_max_age and target_min_age <= high
+        if (age_match == "unknown" or (age_match == "compatible" and not overlapping_age)
+                or (age_match == "different" and overlapping_age)):
+            continue
         comparison = _compare(target, other)
         if str(other["id"]) in confirmed:
             comparison["eligible"] = True
             comparison["score"] += 8
             comparison["evidence"].append({"field": "verified_match", "state": "similar", "points": 8,
                                            "target": target["code"], "candidate": other["code"]})
+        if evidence and not any(item["field"] in EVIDENCE_GROUPS[evidence] and item["state"] != "missing"
+                                for item in comparison["evidence"]):
+            continue
         if not auto or comparison["eligible"]:
             items.append({**other, **comparison})
     items.sort(key=lambda item: (-(item["score"] if auto else 0), item["code"], str(item["id"])))

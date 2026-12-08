@@ -23,6 +23,9 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v81.html": "index_v81.html",
+    "/app_v81.js": "app_v81.js",
+    "/match/operational_v81.js": "match/operational_v81.js",
     "/index_v80.html": "index_v80.html",
     "/app_v80.js": "app_v80.js",
     "/chat-sidebar/context_v80.js": "chat-sidebar/context_v80.js",
@@ -542,6 +545,8 @@ async def match_searches(request: Request):
 @app.get("/api/match/searches/{search_id}/candidates")
 async def match_candidates(request: Request, search_id: UUID, auto: bool = True,
                            status: SituationCode | Literal[""] = "",
+                           age_match: Literal["", "compatible", "different", "unknown"] = "",
+                           evidence: Literal["", "name", "age", "appearance", "measurements", "location", "verified_match"] = "",
                            q: str = Query(default="", max_length=100),
                            locality: str = Query(default="", max_length=100),
                            trait: Literal["", "sex", "gender", "hair", "eyes", "glass", "build", "clothing", "height_cm", "weight_kg"] = "",
@@ -552,7 +557,7 @@ async def match_candidates(request: Request, search_id: UUID, auto: bool = True,
     if min_age is not None and max_age is not None and min_age > max_age:
         raise HTTPException(status_code=422, detail={"code": "invalid_age_range"})
     return await execute(request, lambda conn: person_match.candidates(
-        conn, search_id, auto, status, q, locality, trait, value, min_age, max_age, page, limit
+        conn, search_id, auto, status, q, locality, trait, value, min_age, max_age, page, limit, age_match, evidence
     ))
 
 
@@ -608,7 +613,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v80.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v81.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)

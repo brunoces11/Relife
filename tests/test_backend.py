@@ -54,10 +54,10 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/conform-demo/app-v59.js").status_code == 200
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v80.js?revision=80"' in client.get("/").text
-        integrated_match = client.get("/conform-demo/index_v73.html")
-        assert 'src="/match/operational_v80.js"' in integrated_match.text
-        assert client.get("/match/operational_v80.js").status_code == 200
+        assert 'src="./app_v81.js?revision=81"' in client.get("/").text
+        integrated_match = client.get("/conform-demo/index_v74.html")
+        assert 'src="/match/operational_v81.js"' in integrated_match.text
+        assert client.get("/match/operational_v81.js").status_code == 200
         assert client.get("/conform-demo/index_v72.html").status_code == 200
         for resource in ("/maps/demo_v79.js", "/ontology/ontology.js", "/export/export.js",
                          "/people-dashboard/stats_v74.js", "/chat-sidebar/chat-sidebar_v80.js"):

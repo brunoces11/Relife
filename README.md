@@ -1,6 +1,6 @@
 # RELIFE · Match review build
 
-This local review build extends the original RELIFE dashboard from commit `7cac26c`. Open **Match** to review operational searches. Use **Demonstration** on that tab to explore the disaster-response exercise, which uses sample records and keeps its review history in the current browser.
+This local review build extends the original RELIFE dashboard from commit `7cac26c`. Open **Match** to review operational searches. The [demonstration](http://127.0.0.1:18878/#conform?demo=1) uses sample records and keeps its review history in the current browser.
 
 ## Start the integrated application
 
@@ -45,7 +45,7 @@ Open [How it works](http://127.0.0.1:18878/#intro) from the left menu for the su
 
 ## Operational Match
 
-Open the Match tab to choose an active missing-person report. Use **Demonstration** to open the separate exercise. The operational search excludes the selected person and people loaded by the built-in demo seeders. The filters also work with Auto Mode off. Auto Mode uses comparison points, showing which observations agree, differ or are absent. Two categories of supporting evidence or a previously confirmed link qualify a lead for automatic inclusion. The locations are reported observations, and do not indicate where a person is now.
+Open the Match tab to choose an active missing-person report. The [demonstration](http://127.0.0.1:18878/#conform?demo=1) remains available as a separate exercise. The operational search excludes the selected person and people loaded by the built-in demo seeders. The filters also work with Auto Mode off. Auto Mode uses comparison points, showing which observations agree, differ or are absent. Two categories of supporting evidence or a previously confirmed link qualify a lead for automatic inclusion. The locations are reported observations, and do not indicate where a person is now.
 
 | Data | Storage |
 | --- | --- |
