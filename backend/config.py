@@ -8,7 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="RELIFE_", env_file=".env", extra="ignore")
 
-    database_path: Path
+    database_path: Path = Path(__file__).resolve().parent.parent / "data" / "base-compartilhada" / "graph" / "relife.rl"
     base_dataset_enabled: bool = True
     attachments_path: Path | None = None
     google_maps_api_key: str = ""  # Chave pública de navegador, restrita por domínio e API.

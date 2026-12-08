@@ -6,7 +6,7 @@ This local review build extends the original RELIFE dashboard from commit `7cac2
 
 The application initializes the synthetic school base from `datasets/school-match.json` once per database, preserving existing records. A persistent completion marker prevents repeated imports; interrupted imports can resume without duplicating records. The base contains fictional people, reports, georeferenced locations, actions and review decisions. Disable automatic initialization with `RELIFE_BASE_DATASET_ENABLED=false` when a database must not contain demonstration data. A database containing the older school demonstration load is rejected until it is migrated, to prevent duplicates.
 
-The repository also includes the shared database snapshot at `data/base-compartilhada/graph/relife.rl`. To use these exact records and identifiers, set `RELIFE_DATABASE_PATH` to its absolute path before starting the application. The snapshot is separate from the server's persistent database; deploying code does not overwrite server data.
+The shared database at `data/base-compartilhada/graph/relife.rl` is versioned with the project and used by default when `RELIFE_DATABASE_PATH` is not set. New branches based on a commit containing this file receive its saved records and identifiers. Commit and push database changes to share them; existing branches need to merge or update from that commit. A configured `RELIFE_DATABASE_PATH` overrides this default. The server's persistent database remains separate and is not overwritten on deploy.
 
 
 Use Python 3.14 from the repository root. The review archive includes the built Match assets. To rebuild them, run the commands under [Develop Match](#develop-match).
@@ -20,15 +20,12 @@ python -m pip install -r requirements.txt
 On macOS or Linux:
 
 ```bash
-python -m scripts.seed_demo --database data/relife-demo.rl
-RELIFE_DATABASE_PATH="$PWD/data/relife-demo.rl" python -m uvicorn backend.main:app --host 127.0.0.1 --port 18878
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 18878
 ```
 
 In PowerShell:
 
 ```powershell
-python -m scripts.seed_demo --database data/relife-demo.rl
-$env:RELIFE_DATABASE_PATH = Join-Path (Get-Location) 'data/relife-demo.rl'
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 18878
 ```
 
