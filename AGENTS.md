@@ -154,3 +154,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v61.html`: derivada do `index_v60.html`; move as consultas Cypher para a barra lateral de Graph e carrega a projeção operacional enquanto nenhuma consulta estiver selecionada.
 - `index_v62.html`: derivada do `index_v61.html`; abre o código Cypher e a tabela de resultados de Graph em uma janela ampla a partir da barra lateral.
 - `index_v63.html`: derivada do `index_v62.html`; agrupa filtros de Data e integra o exercício Escola Ipê Azul ao Match. `import-page/index_v9.html` adiciona a base e os três pacotes sintéticos em Field Data.
+- `index_v64.html`: derivada do `index_v63.html`; ajusta as colunas de Match após a movimentação de STATS e adapta os filtros e cartões à largura do painel.
