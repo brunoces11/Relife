@@ -302,13 +302,10 @@
           .embedded .match-filters > .match-filter-actions { grid-column: 5; grid-row: 1; display: flex; gap: 8px; white-space: nowrap; }
           .embedded .match-filters > label.match-filter:nth-of-type(-n+3) > select { appearance: none; padding-right: 26px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2324384a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 12px 12px; }
           @media (min-width: 951px) { .embedded .match-filters { grid-template-columns: max-content repeat(3, minmax(56px, 1fr)) max-content minmax(0, 3fr); } }
-          .embedded .match-filters { display: flex; flex-wrap: wrap; overflow-x: auto; }
-          .embedded .match-auto { flex: 0 0 auto; }
-          .embedded .match-filters > label.match-filter { flex: 0 0 160px; min-width: 160px; }
-          .embedded .match-filters > label.match-filter:nth-of-type(2) { flex-basis: 190px; min-width: 190px; }
-          .embedded .match-filters > label.match-filter:nth-of-type(3) { flex-basis: 170px; min-width: 170px; }
-          .embedded .match-filters > label.match-filter > select { box-sizing: border-box; width: 100%; min-width: 100%; }
-          .embedded .match-filters > .match-filter-actions { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; }
+          .embedded .match-filters { display: flex; flex-wrap: nowrap; overflow-x: auto; }
+          .embedded .match-auto, .embedded .match-filters > label.match-filter { flex: 0 0 auto; }
+          .embedded .match-filters > label.match-filter > select { box-sizing: border-box; width: auto; min-width: 0; field-sizing: content; }
+          .embedded .match-filters > .match-filter-actions { flex: 0 0 auto; flex-wrap: nowrap; }
           .embedded .match-filter-actions > button { flex: 0 0 auto; min-width: max-content; white-space: nowrap; }
         `;
         document.addEventListener('load', event => {
