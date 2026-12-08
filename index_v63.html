@@ -285,6 +285,9 @@
           .embedded .match-card-details { background: #fff; }
           @media (max-width: 950px) { .embedded .match-candidate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .embedded .match-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .embedded .match-filter-hint, .embedded .match-filter-actions { grid-column: 1 / -1; grid-row: auto; } .embedded .match-filter-actions { display: flex; } }
           @media (max-width: 650px) { .embedded main { padding: 16px 12px 0; } .embedded .match-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; } .embedded .match-profile, .embedded .match-stats, .embedded .match-results { grid-column: 1; grid-row: auto; } .embedded .match-profile { border-radius: 18px; } .embedded .match-profile-portrait { max-width: 280px; margin: auto; } .embedded .match-stats { border-radius: 12px; } .embedded .match-results { padding: 0 14px 14px; } .embedded .match-filters { margin: 0 -14px; padding: 12px 14px; } }
+          .embedded .match-filters { grid-template-columns: repeat(3, minmax(56px, 1fr)) max-content; gap: 6px; overflow-x: auto; }
+          .embedded .match-filters > .match-filter-actions { grid-column: 4; grid-row: 1; display: flex; white-space: nowrap; }
+          @media (min-width: 951px) { .embedded .match-filters { grid-template-columns: repeat(3, minmax(56px, 1fr)) max-content minmax(0, 3fr); } }
         `;
         document.addEventListener('load', event => {
           const frame = event.target;
