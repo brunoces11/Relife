@@ -23,6 +23,7 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v62.html": "index_v62.html",
     "/index_v61.html": "index_v61.html",
     "/index_v50.html": "index_v50.html",
     "/index_v51.html": "index_v51.html",
@@ -187,6 +188,7 @@ ASSETS = {
     "/relife-intro-v50.js": "relife-intro-v50.js",
     "/target-mode/target-mode.css": "target-mode/target-mode.css",
     "/target-mode/target-mode.js": "target-mode/target-mode.js",
+    "/target-mode/target-mode_v62.js": "target-mode/target-mode_v62.js",
     "/style-guide/": "style-guide/index.html",
     "/styles.css": "styles.css",
     "/app.js": "app.js",
@@ -490,7 +492,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v61.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v62.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)

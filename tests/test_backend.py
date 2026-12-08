@@ -60,6 +60,8 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
         assert 'src="./app_v61.js?revision=61"' in client.get("/").text
+        assert 'src="./target-mode/target-mode_v62.js"' in client.get("/").text
+        assert client.get("/target-mode/target-mode_v62.js").status_code == 200
         assert 'src="./people-dashboard/people_v52.js"' in client.get("/").text
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
         assert 'src="./tabular/tabular_v52.js"' in client.get("/").text

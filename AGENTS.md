@@ -150,3 +150,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v58.html`: derivada do `index_v57.html`; reorganiza Match com perfil do caso, grade de registros candidatos e filtros por status, evidência e compatibilidade etária, preservando a revisão de evidências e decisões.
 - `index_v59.html`: derivada do `index_v58.html`; adiciona Maria Julia como caso sintético padrão, retrato local e atributos da referência, além de STATS calculadas no Relate com drill-down para os registros de apoio.
 - `index_v61.html`: derivada do `index_v60.html`; usa `app_v61.js` e recursos versionados do Match para remover a nota lateral e o rótulo sobre o retrato e compactar os dados de Find People.
+- `index_v62.html`: derivada do `index_v61.html`; usa `target-mode/target-mode_v62.js` para inspecionar elementos dentro de iframes da mesma origem.
