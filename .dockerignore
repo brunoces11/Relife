@@ -40,6 +40,14 @@
 !people-dashboard/portraits/*.jpg
 !relife-intro.js
 !relife-intro.css
+!relife-intro-v60.js
+!relife-intro-v60.css
+!export/
+!export/*.js
+!export/*.css
+!ontology/
+!ontology/*.js
+!ontology/*.css
 !import-page/
 !import-page/*.html
 !import-page/*.js
