@@ -11,6 +11,7 @@ const db = new RelateDb();
 seed(db);
 const script = await readFile(new URL('../../people-dashboard/stats_v65.js',import.meta.url),'utf8');
 const script66 = await readFile(new URL('../../people-dashboard/stats_v66.js',import.meta.url),'utf8');
+const script68 = await readFile(new URL('../../people-dashboard/stats_v68.js',import.meta.url),'utf8');
 const tick = () => new Promise(resolve => setTimeout(resolve,0));
 
 function setup({failure=false,component=script}={}) {
@@ -109,6 +110,32 @@ test('v66 removes redundant labels and keeps both controls on every statistic wo
     const buttons=rows[index].querySelectorAll('button');
     assert.equal(buttons.length,2);
     for (const button of buttons) {
+      button.click();
+      await tick();
+      assert.equal(dialog.open,true);
+      assert.equal(dialog.querySelectorAll('li').length,metric.value);
+      dialog.querySelector('[data-close-stat]').click();
+    }
+  }
+  window.RelifeStats.unmount();
+  dom.window.close();
+});
+
+
+test('v68 keeps statistics accessible and both controls working after the visual changes',async()=>{
+  const {dom,window,host}=setup({component:script68});
+  window.RelifeStats.mount(host);
+  await tick();
+  const heading=host.querySelector('thead th:last-child');
+  assert.equal(heading.textContent,'#');
+  assert.equal(heading.getAttribute('aria-label'),'Count');
+  assert.equal(host.querySelector('.dashboard-stats__note'),null);
+  assert.equal(host.querySelector('[data-chat-context]').relifeChatContext().synthetic,true);
+  const rows=[...host.querySelectorAll('tbody tr')];
+  const dialog=host.querySelector('dialog');
+  assert.equal(rows.length,8);
+  for (const [index,metric] of stats(db).entries()) {
+    for (const button of rows[index].querySelectorAll('button')) {
       button.click();
       await tick();
       assert.equal(dialog.open,true);
