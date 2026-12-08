@@ -1,4 +1,4 @@
-.people-dashboard .people-layout{grid-template-columns:minmax(120.6px,154.1px) minmax(0,3fr) minmax(0,2fr)}
+.people-dashboard .people-layout{grid-template-columns:minmax(132.66px,169.51px) minmax(0,3fr) minmax(0,2fr)}
 .dashboard-stats{min-width:0;padding:9px 13px;border:1px solid #e1e6df;border-radius:12px;background:#fff;box-shadow:0 2px 3px #1a3c2710;color:#172620}
 .dashboard-stats header{padding:0 0 6px}.dashboard-stats h2{margin:0;font-size:16px}.dashboard-stats header p,.dashboard-stats__note{margin:4px 0 0;color:#5b6b62;font-size:11px;line-height:1.4}
 .dashboard-stats table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.2}.dashboard-stats th,.dashboard-stats td{padding:4px 4px;border-bottom:1px solid #edf0eb;text-align:left}.dashboard-stats th:last-child,.dashboard-stats td{text-align:right}.dashboard-stats thead th{font-size:10px;color:#5b6b62}.dashboard-stats thead th:last-child{width:20%}.dashboard-stats tbody th{font-weight:600}
