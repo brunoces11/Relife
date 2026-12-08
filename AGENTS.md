@@ -171,3 +171,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v73.html`: derivada do `index_v72.html`; altera o slogan da marca para RELATE TO LIFE.
 - `index_v74.html`: derivada do `index_v73.html`; remove o título STATS do card, preserva a posição da tabela e aumenta em 3 pt a fonte da primeira célula STATS.
 - `index_v75.html`: derivada do `index_v74.html`; remove o parágrafo descritivo abaixo de Pessoas Assistidas.
+- `index_v76.html`: derivada do `index_v75.html`; renomeia as abas Tabular data para Map e Local map para Data, preservando suas telas.
