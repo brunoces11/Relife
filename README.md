@@ -1,6 +1,6 @@
 # RELIFE · Match review build
 
-This local review build extends the original RELIFE dashboard from commit `7cac26c`. Open **Match** in the original navigation to explore an English-language disaster-response exercise. Match uses sample records and keeps the review history in the current browser.
+This local review build extends the original RELIFE dashboard from commit `7cac26c`. Open **Match** to review operational searches. Use **Demonstration** on that tab to explore the disaster-response exercise, which uses sample records and keeps its review history in the current browser.
 
 ## Start the integrated application
 
@@ -27,7 +27,7 @@ $env:RELIFE_DATABASE_PATH = Join-Path (Get-Location) 'data/relife-demo.rl'
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 18878
 ```
 
-Open [RELIFE → Match](http://127.0.0.1:18878/#conform). For a quick offline walkthrough, serve the bundled exercise directly with `python -m http.server 4173 --directory conform/dist` and open [the standalone exercise](http://localhost:4173/#conform).
+Open [RELIFE → Match](http://127.0.0.1:18878/#conform) for operational searches or [RELIFE → Demonstration](http://127.0.0.1:18878/#conform?demo=1) for sample records. For a quick offline walkthrough, serve the bundled exercise directly with `python -m http.server 4173 --directory conform/dist` and open [the standalone exercise](http://localhost:4173/#conform).
 
 The seed command accepts `--dataset conform` (the default) or `--dataset graph-operations`. The latter loads five fictional people, explicit sourced actions, a confirmed arrival, an open transfer, and reviewed closures for the operational Graph queries. Both datasets are marked synthetic and are seeded only into the dedicated `relife-demo.rl` database. For example, in PowerShell:
 

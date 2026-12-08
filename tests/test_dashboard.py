@@ -40,8 +40,8 @@ def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
         page = client.get("/")
         assert page.status_code == 200
         assert page.text.startswith("<!doctype html>")
-        assert "app_v65.js" in page.text
-        assert "chat-sidebar_v51.js" in page.text
+        assert "app_v80.js" in page.text
+        assert "chat-sidebar_v80.js" in page.text
         assert "graph_v62.js" in page.text
         for asset in (
             "/index_v58.html",

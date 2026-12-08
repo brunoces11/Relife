@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Relife connects reports, locations, and evidence in disaster response.">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Relife | Operations Center</title>
+  <link rel="stylesheet" href="./leaflet.css">
+  <link rel="stylesheet" href="./style_v59.css">
+  <script src="/match/operational_v80.js" defer></script>
+  <style>
+    .match-layout:not(:has(> .match-stats)){grid-template-columns:clamp(210px,23%,275px) minmax(0,1fr)}
+    @media(max-width:740px){.match-layout:not(:has(> .match-stats)){grid-template-columns:minmax(0,1fr)}}
+    .match-candidate-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+    .match-filters{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+    .match-filter-hint,.match-filter-actions{grid-column:1/-1;grid-row:auto}
+    .match-filter-actions{display:flex;flex-wrap:wrap;justify-content:flex-end}
+    .match-card-status{flex-wrap:wrap;justify-content:flex-start}
+    .match-card-details>small{overflow-wrap:anywhere}
+    .find-people{display:grid;gap:4px;color:#344f43;font-size:.75rem;font-weight:700}
+    .find-people select{max-width:100%}
+    .find-people svg{bottom:10px}
+    .school-match-portrait{display:block;aspect-ratio:3/4;width:100%;max-height:210px;object-fit:contain;background:#eef2f5}
+    .school-review-portrait{display:block;width:min(100%,120px);aspect-ratio:3/4;object-fit:cover;border-radius:8px}
+    .operational-match [hidden]{display:none!important}
+    .operational-match .match-profile label{display:grid;gap:5px;margin-bottom:12px}
+    .operational-match .match-profile select{width:100%}
+    .operational-match .match-profile [data-apply]{margin-top:14px;color:#28577b;background:#fff}
+    .operational-match .match-profile [data-status]{margin-top:10px}
+    .operational-match select,.operational-match input:not([type=checkbox]),.operational-match textarea{min-width:0;max-width:100%;padding:7px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font:inherit}
+    .operational-match .operational-filter-details,.operational-match .operational-history{margin-top:12px;padding:14px}
+    .operational-filter-details summary,.operational-history summary{cursor:pointer}
+    .operational-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin:10px 0}
+    .operational-filters label,.operational-match dialog label{display:grid;gap:5px}
+    .operational-match .match-photo-empty{font-size:1.35rem;font-weight:700}
+    .operational-match .match-card-details{color:var(--ink)}
+    .operational-match .operational-history ul{padding-left:20px}
+    .operational-match dialog{width:min(480px,calc(100% - 24px));max-height:85dvh;overflow:auto;color:var(--ink)}
+    .operational-match dialog::backdrop{background:#17293a70}
+  </style>
+</head>
+<body class="embedded">
+  <a href="#main" class="skip">Skip to content</a>
+  <div class="workspace"><main id="main" data-operational-host></main></div>
+</body>
+</html>

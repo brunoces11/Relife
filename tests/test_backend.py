@@ -54,20 +54,27 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/conform-demo/app-v59.js").status_code == 200
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v65.js?revision=65"' in client.get("/").text
+        assert 'src="./app_v80.js?revision=80"' in client.get("/").text
+        integrated_match = client.get("/conform-demo/index_v73.html")
+        assert 'src="/match/operational_v80.js"' in integrated_match.text
+        assert client.get("/match/operational_v80.js").status_code == 200
+        assert client.get("/conform-demo/index_v72.html").status_code == 200
+        for resource in ("/maps/demo_v79.js", "/ontology/ontology.js", "/export/export.js",
+                         "/people-dashboard/stats_v74.js", "/chat-sidebar/chat-sidebar_v80.js"):
+            assert client.get(resource).status_code == 200
         embedded_match = client.get("/conform-demo/index_v60.html")
         assert 'src="./app-v60.js?revision=60"' in embedded_match.text
         assert client.get("/conform-demo/app-v60.js").status_code == 200
-        assert 'src="./people-dashboard/people_v52.js"' in client.get("/").text
+        assert 'src="./people-dashboard/people_v75.js"' in client.get("/").text
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
         assert 'src="./tabular/tabular_v63.js"' in client.get("/").text
-        assert 'src="./maps/demo_v51.js"' in client.get("/").text
+        assert 'src="./maps/demo_v79.js"' in client.get("/").text
         assert 'src="./graph/graph_v62.js"' in client.get("/").text
         assert 'src="/import-assets/app_v10.js"' in client.get("/import").text
         assert client.get("/people-dashboard/people_v45.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.css").status_code == 200
-        assert 'src="./chat-sidebar/chat-sidebar_v51.js"' in client.get("/").text
+        assert 'src="./chat-sidebar/chat-sidebar_v80.js"' in client.get("/").text
         assert 'class="command-bar"' not in client.get("/app_v30.js").text
         assert 'const collapsedWidth = 32.4;' in client.get("/chat-sidebar/chat-sidebar_v30.js").text
         assert "<span>RELIFE<small>connect to find</small></span>" in client.get("/app_v23.js").text

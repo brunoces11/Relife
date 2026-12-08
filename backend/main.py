@@ -23,6 +23,51 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v80.html": "index_v80.html",
+    "/app_v80.js": "app_v80.js",
+    "/chat-sidebar/context_v80.js": "chat-sidebar/context_v80.js",
+    "/chat-sidebar/chat-sidebar_v80.js": "chat-sidebar/chat-sidebar_v80.js",
+    "/match/operational_v80.js": "match/operational_v80.js",
+    "/index_v79.html": "index_v79.html",
+    "/app_v79.js": "app_v79.js",
+    "/maps/demo_v79.js": "maps/demo_v79.js",
+    "/index_v78.html": "index_v78.html",
+    "/app_v78.js": "app_v78.js",
+    "/index_v77.html": "index_v77.html",
+    "/app_v77.js": "app_v77.js",
+    "/export/export.js": "export/export.js",
+    "/export/export.css": "export/export.css",
+    "/ontology/ontology.js": "ontology/ontology.js",
+    "/ontology/ontology.css": "ontology/ontology.css",
+    "/relife-intro-v60.js": "relife-intro-v60.js",
+    "/relife-intro-v60.css": "relife-intro-v60.css",
+    "/index_v76.html": "index_v76.html",
+    "/index_v75.html": "index_v75.html",
+    "/index_v74.html": "index_v74.html",
+    "/index_v73.html": "index_v73.html",
+    "/index_v72.html": "index_v72.html",
+    "/index_v71.html": "index_v71.html",
+    "/index_v70.html": "index_v70.html",
+    "/index_v69.html": "index_v69.html",
+    "/index_v68.html": "index_v68.html",
+    "/index_v67.html": "index_v67.html",
+    "/index_v66.html": "index_v66.html",
+    "/people-dashboard/people_v75.js": "people-dashboard/people_v75.js",
+    "/people-dashboard/people_v65.js": "people-dashboard/people_v65.js",
+    "/people-dashboard/stats_v65.js": "people-dashboard/stats_v65.js",
+    "/people-dashboard/stats_v65.css": "people-dashboard/stats_v65.css",
+    "/people-dashboard/stats_v66.js": "people-dashboard/stats_v66.js",
+    "/people-dashboard/stats_v66.css": "people-dashboard/stats_v66.css",
+    "/people-dashboard/stats_v68.js": "people-dashboard/stats_v68.js",
+    "/people-dashboard/stats_v74.js": "people-dashboard/stats_v74.js",
+    "/people-dashboard/stats_v69.js": "people-dashboard/stats_v69.js",
+    "/people-dashboard/stats_v74.css": "people-dashboard/stats_v74.css",
+    "/people-dashboard/stats_v68.css": "people-dashboard/stats_v68.css",
+    "/chat-sidebar/chat-sidebar_v71.js": "chat-sidebar/chat-sidebar_v71.js",
+    "/app_v67.js": "app_v67.js",
+    "/app_v76.js": "app_v76.js",
+    "/app_v71.js": "app_v71.js",
+    "/target-mode/target-mode_v62.js": "target-mode/target-mode_v62.js",
     "/index_v50.html": "index_v50.html",
     "/index_v51.html": "index_v51.html",
     "/index_v52.html": "index_v52.html",
@@ -563,7 +608,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v65.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v80.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
