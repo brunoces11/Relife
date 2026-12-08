@@ -146,3 +146,11 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v54.html`: derivada do `index_v53.html`; substitui a grade de avatares por uma lista pesquisável e paginada, e usa `app_v41.js` com navegação compacta e abas responsivas para telas móveis.
 - `index_v55.html`: derivada do `index_v54.html`; adiciona dez consultas Cypher somente leitura e executadas localmente na aba Graph, com evidências limitadas; o chat bloqueia a aba Graph e envia somente metadados básicos da tela, nunca registros ou conteúdo operacional.
 - `index_v56.html`: derivada do `index_v55.html`; restaura o contexto completo da tela para o chat nas abas fora do Graph, mantendo o bloqueio local do Graph e as dez consultas Cypher.
+
+- `index_v57.html`: derivada do `index_v56.html`; usa `app_v42.js` e recursos em `export/` para abrir pelo botão de exportação uma tela Export somente visual: modo simples com três atalhos (People list, Operation report, Full backup), período e aviso de privacidade; e "Advanced export" recolhido, com conjuntos de dados e contagens, formatos, filtros e avisos, com controles desativados e selo "Demo — not implemented".
+
+- `index_v58.html`: derivada do `index_v57.html`; usa `app_v43.js` e recursos em `ontology/` para abrir, pelo item "Project Ontology" do menu do perfil, um mapa mental da ontologia do grafo em SVG (layout radial fixo, Person no centro), com destaque ao passar o mouse e painel lateral de descrição, propriedades, relações e exemplo.
+
+- `index_v59.html`: derivada do `index_v58.html`; usa `relife-intro-v59.js` e `relife-intro-v59.css` para apresentar How it works como linha do tempo em 4 passos com ícones, códigos de situação, o caso RL-1055 em destaque (com link para o Conform) e papéis em cards curtos, sem a tabela "What the graph connects", mantendo a alternância EN/PT.
+
+- `index_v60.html`: derivada do `index_v59.html`; usa `relife-intro-v60.js` e `relife-intro-v60.css` para estender a linha do tempo do How it works a 5 passos (Register, Record actions, Find matches, Review, Identify & close), mover as situações para a faixa de códigos atualizados automaticamente e apresentar RL-1055 como Eduardo Martins, pessoa desaparecida, no exercício do Conform.
