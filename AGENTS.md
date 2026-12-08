@@ -182,3 +182,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v77.html`: derivada do `index_v76.html`; integra a prévia de exportação, a ontologia e o guia How it works da branch Ricardo, preservando as versões anteriores.
 - `index_v78.html`: derivada do `index_v77.html`; integra as consultas de Graph na barra lateral, filtros de Data e cenário escolar da branch Alessandra ao Match, preservando as funções existentes.
 - `import-page/index_v9.html`: derivada do `import-page/index_v8.html`; acrescenta os pacotes do cenário escolar sintético, disponíveis somente na base de demonstração dedicada.
+
+- `index_v79.html`: derivada do `index_v78.html`; corrige os títulos Map e Data e usa `maps/demo_v79.js` para empilhar D0 e imagens simuladas em ordem crescente, com controles mais recentes acima.
