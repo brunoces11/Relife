@@ -19,6 +19,13 @@ O arquivo `CONCEITO_RELIFE.TXT`, na raiz do projeto, é a referência principal 
 - Uma instrução explícita do usuário para não fazer commit ou push em determinada tarefa prevalece sobre esta autorização.
 - Ao concluir uma tarefa com execução, responda de forma extremamente sucinta: comece com "Na última execução eu executei:" e apresente uma lista numerada curta e condensada das principais tarefas realizadas. Se houver full push commit, inclua na lista que ele foi feito e sua mensagem. Informe falhas ou pendências relevantes, quando houver.
 
+## Aplicação imediata no front-end em execução (obrigatório)
+
+- Sempre que uma tarefa alterar arquivos do front-end, aplique a alteração à instância do projeto que já está em execução para que o usuário possa visualizá-la imediatamente. Salvar ou gerar os arquivos, por si só, não conclui essa etapa.
+- Identifique como a instância ativa serve a página e seus recursos. Use o hot reload disponível; se não houver, reinicie somente o processo que serve este front-end, faça a página ativa carregar a versão e os recursos novos e confira o resultado na interface.
+- Preserve os demais serviços e dados persistentes. Não reinicie banco de dados, containers ou processos alheios ao front-end para aplicar uma mudança visual.
+- Se não houver acesso à interface ativa ou não for possível recarregá-la com segurança, confirme que o servidor está servindo a versão nova, informe claramente o que não pôde ser aplicado ou verificado e qual ação ainda é necessária; não afirme que a mudança já está visível.
+
 ## Versionamento do front-end (obrigatório)
 
 Siga esta regra sem perguntar ao usuário. Ela vale para toda sessão nova e para toda modificação no front-end.
