@@ -152,3 +152,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v60.html`: derivada do `index_v59.html`; usa `app_v60.js` e a versão integrada de Match para exibir STATS na barra lateral esquerda, com acesso aos registros de cada indicador.
 - `index_v61.html`: derivada do `index_v60.html`; move as consultas Cypher para a barra lateral de Graph e carrega a projeção operacional enquanto nenhuma consulta estiver selecionada.
+- `index_v62.html`: derivada do `index_v61.html`; abre o código Cypher e a tabela de resultados de Graph em uma janela ampla a partir da barra lateral.
