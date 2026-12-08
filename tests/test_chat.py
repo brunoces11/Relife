@@ -34,7 +34,7 @@ def test_missing_key_is_explicit_and_secrets_are_not_served(configured):
         for path in ("/.env", "/.env.example", "/backend/chat.py"):
             assert client.get(path).status_code == 404
         html = client.get("/").text
-        assert 'chat-sidebar_v51.js' in html and 'context_v49.js' in html
+        assert 'chat-sidebar_v71.js' in html and 'context_v49.js' in html
         for path in ("/index_v49.html", "/operators/operators_v49.js", "/people-dashboard/people_v49.js", "/chat-sidebar/context_v49.js", "/index_v48.html", "/chat-sidebar/context_v48.js", "/chat-sidebar/chat-sidebar_v48.js",
                      "/index_v55.html", "/index_v56.html", "/index_v57.html", "/graph/graph_v51.js",
                      "/graph/graph_v52.js", "/graph/graph_v15.css",
@@ -108,6 +108,32 @@ def test_gateway_sends_instructions_history_and_fresh_non_graph_snapshot(configu
             assert not ({"conversation", "previous_response_id"} & seen[0].keys())
         finally:
             await service.close()
+    asyncio.run(run())
+
+
+def test_gateway_sends_match_search_and_question_to_openai(configured, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "test-private-key")
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json={"status": "completed", "output": [{"type": "message",
+            "content": [{"type": "output_text", "text": "Comparison"}]}]})
+
+    async def run():
+        service = ChatService(Settings(), httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+        try:
+            match = {"type": "matchSearch", "synthetic": True, "case": {"id": "RL-1062"},
+                     "filters": {"age": "compatible"}, "candidates": [{"id": "NI-028", "evidence": ["E01"]}]}
+            body = payload(message="Compare these records", uiContext={"capturedAt": "2026-12-05T12:00:00Z",
+                           "screen": {"tab": "conform"}, "components": [match]})
+            await service.respond(ChatInput.model_validate(body))
+            sent = json.loads(seen[0]["input"][-1]["content"])
+            assert sent["question"] == body["message"]
+            assert sent["uiContext"]["components"][0] == match
+        finally:
+            await service.close()
+
     asyncio.run(run())
 
 

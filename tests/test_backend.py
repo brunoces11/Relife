@@ -69,7 +69,9 @@ def test_routes_and_static_allowlist(configured):
         assert "/conform-demo/index_v61.html?" in client.get("/app_v61.js").text
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v67.js?revision=67"' in client.get("/").text
+        assert 'src="./app_v71.js?revision=71"' in client.get("/").text
+        assert "/conform-demo/index_v71.html?" in client.get("/app_v71.js").text
+        assert client.get("/conform-demo/app-v71.js").status_code == 200
         assert 'src="./target-mode/target-mode_v62.js"' in client.get("/").text
         assert client.get("/target-mode/target-mode_v62.js").status_code == 200
         assert 'src="./people-dashboard/people_v65.js"' in client.get("/").text
@@ -90,7 +92,7 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/people-dashboard/people_v45.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.css").status_code == 200
-        assert 'src="./chat-sidebar/chat-sidebar_v51.js"' in client.get("/").text
+        assert 'src="./chat-sidebar/chat-sidebar_v71.js"' in client.get("/").text
         assert 'class="command-bar"' not in client.get("/app_v30.js").text
         assert 'const collapsedWidth = 32.4;' in client.get("/chat-sidebar/chat-sidebar_v30.js").text
         assert "<span>RELIFE<small>connect to find</small></span>" in client.get("/app_v23.js").text

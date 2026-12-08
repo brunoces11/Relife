@@ -20,8 +20,8 @@ def test_current_dashboard_and_versioned_routes():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             current = await client.get("/")
-            latest = await client.get("/index_v69.html")
-            previous = await client.get("/index_v68.html")
+            latest = await client.get("/index_v71.html")
+            previous = await client.get("/index_v69.html")
             assert current.status_code == latest.status_code == previous.status_code == 200
             assert current.content == latest.content
             assert current.content != previous.content
@@ -56,14 +56,15 @@ def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
         page = client.get("/")
         assert page.status_code == 200
         assert page.text.startswith("<!doctype html>")
-        assert "app_v67.js" in page.text
-        assert "chat-sidebar_v51.js" in page.text
+        assert "app_v71.js" in page.text
+        assert "chat-sidebar_v71.js" in page.text
         assert "graph_v52.js" in page.text
         for asset in (
             "/index_v58.html",
             "/index_v59.html",
             "/app_v44.js",
             "/chat-sidebar/chat-sidebar_v51.js",
+            "/chat-sidebar/chat-sidebar_v71.js",
             "/graph/graph_v52.js",
         ):
             assert client.get(asset).status_code == 200

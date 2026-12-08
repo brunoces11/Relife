@@ -23,6 +23,7 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v71.html": "index_v71.html",
     "/index_v69.html": "index_v69.html",
     "/index_v68.html": "index_v68.html",
     "/index_v67.html": "index_v67.html",
@@ -71,6 +72,7 @@ ASSETS = {
     "/chat-sidebar/chat-sidebar_v49.js": "chat-sidebar/chat-sidebar_v49.js",
     "/chat-sidebar/chat-sidebar_v50.js": "chat-sidebar/chat-sidebar_v50.js",
     "/chat-sidebar/chat-sidebar_v51.js": "chat-sidebar/chat-sidebar_v51.js",
+    "/chat-sidebar/chat-sidebar_v71.js": "chat-sidebar/chat-sidebar_v71.js",
     "/maps/demo_v48.js": "maps/demo_v48.js",
     "/maps/demo_v50.js": "maps/demo_v50.js",
     "/maps/demo_v51.js": "maps/demo_v51.js",
@@ -123,6 +125,7 @@ ASSETS = {
     "/app_v43.js": "app_v43.js",
     "/app_v44.js": "app_v44.js",
     "/app_v67.js": "app_v67.js",
+    "/app_v71.js": "app_v71.js",
     "/app_v65.js": "app_v65.js",
     "/app_v64.js": "app_v64.js",
     "/app_v61.js": "app_v61.js",
@@ -510,7 +513,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v69.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v71.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
