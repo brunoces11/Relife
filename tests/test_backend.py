@@ -52,9 +52,14 @@ def test_routes_and_static_allowlist(configured):
         assert 'src="./app-v59.js?revision=59"' in match.text
         assert client.get("/conform-demo/style_v59.css").status_code == 200
         assert client.get("/conform-demo/app-v59.js").status_code == 200
+        match_v61 = client.get("/conform-demo/index_v61.html")
+        assert match_v61.status_code == 200
+        assert 'src="./app-v61.js?revision=61"' in match_v61.text
+        assert "Synthetic case image" not in client.get("/conform-demo/app-v61.js").text
+        assert "/conform-demo/index_v61.html?" in client.get("/app_v61.js").text
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v44.js?revision=59"' in client.get("/").text
+        assert 'src="./app_v61.js?revision=61"' in client.get("/").text
         assert 'src="./people-dashboard/people_v52.js"' in client.get("/").text
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
         assert 'src="./tabular/tabular_v52.js"' in client.get("/").text
