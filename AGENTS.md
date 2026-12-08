@@ -2,6 +2,11 @@
 
 O arquivo `CONCEITO_RELIFE.TXT`, na raiz do projeto, é a referência principal para o conceito e o escopo da aplicação. Consulte-o e respeite especialmente a ontologia e as regras de código, identificação e nomenclatura das pessoas ao analisar ou implementar funcionalidades relacionadas.
 
+## Regra numérica: orientação posterior do usuário
+
+- Após informar que a confiança ficou abaixo de uma regra N, uma ordem posterior clara como “execute agora”, “prossiga” ou “execute mesmo assim” autoriza continuar a tarefa no escopo solicitado, sem exigir que N seja atingido ou que a regra seja dispensada pelo nome.
+- Mantenha a avaliação de riscos, as verificações e as autorizações específicas exigidas para impactos destrutivos ou riscos relevantes não autorizados.
+
 ## Commit e push automáticos (full push commit obrigatório)
 
 - Está explicitamente autorizado e é obrigatório, ao final de cada tarefa solicitada pelo usuário que alterar arquivos deste projeto, executar automaticamente o commit e o push para o GitHub, sem pedir nova confirmação. Esta autorização inclui alterações de código, configurações e documentação.
@@ -153,3 +158,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v62.html`: derivada do `index_v61.html`; usa `target-mode/target-mode_v62.js` para inspecionar elementos dentro de iframes da mesma origem.
 - `index_v63.html`: derivada do `index_v62.html`; oculta os rótulos visuais dos filtros, a dica de características e o título Search Profile no Match, preservando a identificação acessível dos filtros.
 - `index_v64.html`: derivada do `index_v63.html`; exibe as sete situações no filtro do Match como indisponíveis enquanto os registros candidatos não estiverem vinculados a situações de pessoas.
+
+- `index_v65.html`: derivada do `index_v64.html`; move o STATS sintético da Match para a primeira coluna do Dashboard, preservando consultas e detalhes.

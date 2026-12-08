@@ -23,6 +23,7 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v65.html": "index_v65.html",
     "/index_v64.html": "index_v64.html",
     "/index_v63.html": "index_v63.html",
     "/index_v62.html": "index_v62.html",
@@ -44,6 +45,9 @@ ASSETS = {
     "/people-dashboard/people_v50.js": "people-dashboard/people_v50.js",
     "/people-dashboard/people_v51.js": "people-dashboard/people_v51.js",
     "/people-dashboard/people_v52.js": "people-dashboard/people_v52.js",
+    "/people-dashboard/people_v65.js": "people-dashboard/people_v65.js",
+    "/people-dashboard/stats_v65.js": "people-dashboard/stats_v65.js",
+    "/people-dashboard/stats_v65.css": "people-dashboard/stats_v65.css",
     "/people-dashboard/people_v50.css": "people-dashboard/people_v50.css",
     "/people-dashboard/people_v51.css": "people-dashboard/people_v51.css",
     "/chat-sidebar/context_v49.js": "chat-sidebar/context_v49.js",
@@ -109,6 +113,7 @@ ASSETS = {
     "/app_v42.js": "app_v42.js",
     "/app_v43.js": "app_v43.js",
     "/app_v44.js": "app_v44.js",
+    "/app_v65.js": "app_v65.js",
     "/app_v64.js": "app_v64.js",
     "/app_v61.js": "app_v61.js",
     "/people-dashboard/people.js": "people-dashboard/people.js",
@@ -495,7 +500,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v64.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v65.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)

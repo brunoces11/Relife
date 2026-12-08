@@ -64,10 +64,14 @@ def test_routes_and_static_allowlist(configured):
         assert "/conform-demo/index_v61.html?" in client.get("/app_v61.js").text
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v64.js?revision=64"' in client.get("/").text
+        assert 'src="./app_v65.js?revision=65"' in client.get("/").text
         assert 'src="./target-mode/target-mode_v62.js"' in client.get("/").text
         assert client.get("/target-mode/target-mode_v62.js").status_code == 200
-        assert 'src="./people-dashboard/people_v52.js"' in client.get("/").text
+        assert 'src="./people-dashboard/people_v65.js"' in client.get("/").text
+        assert client.get("/people-dashboard/stats_v65.js").status_code == 200
+        assert client.get("/people-dashboard/stats_v65.css").status_code == 200
+        assert client.get("/conform-demo/index_v65.html").status_code == 200
+        assert client.get("/conform-demo/app-v65.js").status_code == 200
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
         assert 'src="./tabular/tabular_v52.js"' in client.get("/").text
         assert 'src="./maps/demo_v51.js"' in client.get("/").text

@@ -12,9 +12,9 @@ for (const file of await readdir(fontDirectory)) {
 }
 await cp('node_modules/leaflet/dist/leaflet.css','dist/leaflet.css');
 await cp('node_modules/leaflet/dist/images','dist/images',{recursive:true});
-await build({entryPoints:{app:'src/app.js','app-v58':'src/app_v58.js','engine-core':'src/engine.js','app-v59':'src/app_v59.js','app-v61':'src/app_v61.js','app-v64':'src/app_v64.js','engine-core-v59':'src/engine_v59.js'},bundle:true,format:'esm',minify:true,target:'es2022',
+await build({entryPoints:{app:'src/app.js','app-v58':'src/app_v58.js','engine-core':'src/engine.js','app-v59':'src/app_v59.js','app-v61':'src/app_v61.js','app-v64':'src/app_v64.js','app-v65':'src/app_v65.js','engine-core-v59':'src/engine_v59.js'},bundle:true,format:'esm',minify:true,target:'es2022',
   outdir:'dist', legalComments:'linked'});
-for (const version of [59,61,64]) {
+for (const version of [59,61,64,65]) {
   const licensePath=`dist/app-v${version}.js.LEGAL.txt`;
   await writeFile(licensePath,(await readFile(licensePath,'utf8')).split(/\r?\n/).map(line=>line.trimEnd()).join('\n'));
 }
