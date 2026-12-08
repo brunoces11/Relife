@@ -70,6 +70,8 @@ def test_routes_and_static_allowlist(configured):
         assert 'src="./people-dashboard/people_v65.js"' in client.get("/").text
         assert client.get("/people-dashboard/stats_v65.js").status_code == 200
         assert client.get("/people-dashboard/stats_v65.css").status_code == 200
+        assert client.get("/people-dashboard/stats_v66.js").status_code == 200
+        assert client.get("/people-dashboard/stats_v66.css").status_code == 200
         assert client.get("/conform-demo/index_v65.html").status_code == 200
         assert client.get("/conform-demo/app-v65.js").status_code == 200
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text

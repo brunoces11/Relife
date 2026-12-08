@@ -10,9 +10,10 @@ await init({module_or_path:bytes});
 const db = new RelateDb();
 seed(db);
 const script = await readFile(new URL('../../people-dashboard/stats_v65.js',import.meta.url),'utf8');
+const script66 = await readFile(new URL('../../people-dashboard/stats_v66.js',import.meta.url),'utf8');
 const tick = () => new Promise(resolve => setTimeout(resolve,0));
 
-function setup({failure=false}={}) {
+function setup({failure=false,component=script}={}) {
   const dom = new JSDOM('<!doctype html><div id="host"></div>',{runScripts:'outside-only',url:'http://localhost/'});
   const {window} = dom;
   window.HTMLDialogElement.prototype.showModal = function() { this.setAttribute('open',''); };
@@ -30,7 +31,7 @@ function setup({failure=false}={}) {
     }
     terminate() { this.terminated=true; }
   };
-  window.eval(script);
+  window.eval(component);
   return {dom,window,host:window.document.querySelector('#host'),instances};
 }
 
@@ -91,5 +92,30 @@ test('Dashboard places synthetic STATS before the existing directory and details
   assert.equal(children[0].querySelectorAll('tbody tr').length,8);
   window.RelifeStats.unmount();
   assert.equal(instances[0].terminated,true);
+  dom.window.close();
+});
+
+
+test('v66 removes redundant labels and keeps both controls on every statistic working',async()=>{
+  const {dom,window,host}=setup({component:script66});
+  window.RelifeStats.mount(host);
+  await tick();
+  const rows=[...host.querySelectorAll('tbody tr')];
+  assert.equal(rows.length,8);
+  assert.equal(host.querySelectorAll('tbody small').length,0);
+  assert.doesNotMatch(host.querySelector('tbody').textContent,/View records/i);
+  const dialog=host.querySelector('dialog');
+  for (const [index,metric] of stats(db).entries()) {
+    const buttons=rows[index].querySelectorAll('button');
+    assert.equal(buttons.length,2);
+    for (const button of buttons) {
+      button.click();
+      await tick();
+      assert.equal(dialog.open,true);
+      assert.equal(dialog.querySelectorAll('li').length,metric.value);
+      dialog.querySelector('[data-close-stat]').click();
+    }
+  }
+  window.RelifeStats.unmount();
   dom.window.close();
 });

@@ -160,3 +160,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v64.html`: derivada do `index_v63.html`; exibe as sete situações no filtro do Match como indisponíveis enquanto os registros candidatos não estiverem vinculados a situações de pessoas.
 
 - `index_v65.html`: derivada do `index_v64.html`; move o STATS sintético da Match para a primeira coluna do Dashboard, preservando consultas e detalhes.
+- `index_v66.html`: derivada do `index_v65.html`; compacta STATS, remove os rótulos repetidos e redistribui as colunas do Dashboard.
