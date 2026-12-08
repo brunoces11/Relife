@@ -21,7 +21,7 @@ def test_current_dashboard_and_versioned_routes():
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             current = await client.get("/")
             latest = await client.get("/index_v71.html")
-            previous = await client.get("/index_v69.html")
+            previous = await client.get("/index_v70.html")
             assert current.status_code == latest.status_code == previous.status_code == 200
             assert current.content == latest.content
             assert current.content != previous.content

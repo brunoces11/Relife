@@ -24,6 +24,7 @@ from backend.storage import Storage
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
     "/index_v71.html": "index_v71.html",
+    "/index_v70.html": "index_v70.html",
     "/index_v69.html": "index_v69.html",
     "/index_v68.html": "index_v68.html",
     "/index_v67.html": "index_v67.html",
