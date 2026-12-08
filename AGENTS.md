@@ -180,3 +180,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v75.html`: derivada do `index_v74.html`; remove o parágrafo descritivo abaixo de Pessoas Assistidas.
 - `index_v76.html`: derivada do `index_v75.html`; renomeia as abas Tabular data para Map e Local map para Data, preservando suas telas.
 - `index_v77.html`: derivada do `index_v76.html`; integra a prévia de exportação, a ontologia e o guia How it works da branch Ricardo, preservando as versões anteriores.
+- `index_v78.html`: derivada do `index_v77.html`; integra as consultas de Graph na barra lateral, filtros de Data e cenário escolar da branch Alessandra ao Match, preservando as funções existentes.
+- `import-page/index_v9.html`: derivada do `import-page/index_v8.html`; acrescenta os pacotes do cenário escolar sintético, disponíveis somente na base de demonstração dedicada.

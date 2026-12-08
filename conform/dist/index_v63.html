@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Relife connects reports, locations, and evidence in disaster response.">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Relife | Operations Center</title>
+  <link rel="stylesheet" href="./leaflet.css">
+  <link rel="stylesheet" href="./style_v59.css">
+  <script type="module" src="./app-v63.js?revision=63"></script>
+  <style>
+    .find-people{display:grid;gap:4px;color:#344f43;font-size:.75rem;font-weight:700}
+    .find-people select{max-width:100%}
+    .find-people svg{bottom:10px}
+    .school-match-portrait{display:block;aspect-ratio:3/4;width:100%;max-height:210px;object-fit:contain;background:#eef2f5}
+    .school-review-portrait{display:block;width:min(100%,120px);aspect-ratio:3/4;object-fit:cover;border-radius:8px}
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <div id="app"></div>
+  <dialog id="dialog"><div id="dialog-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

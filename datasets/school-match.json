@@ -1,0 +1,406 @@
+{
+  "synthetic": true,
+  "evidence": {
+    "school": [
+      "Same school roster",
+      "Location",
+      1
+    ],
+    "age": [
+      "Age in the 8–10 interval",
+      "Age",
+      1
+    ],
+    "uniform": [
+      "Blue school uniform",
+      "Appearance",
+      1
+    ],
+    "hair": [
+      "Brown hair",
+      "Appearance",
+      1
+    ],
+    "backpack": [
+      "Yellow backpack with ipê key ring",
+      "Personal item",
+      3
+    ],
+    "wristband": [
+      "School wristband IPE-042",
+      "Document",
+      4
+    ],
+    "manifest": [
+      "Teacher’s Class B reunification roster",
+      "Document",
+      5
+    ]
+  },
+  "people": [
+    {
+      "id": "p01",
+      "name": "Maria Julia",
+      "age": 9,
+      "evidence": [
+        "school",
+        "age",
+        "uniform",
+        "hair"
+      ],
+      "location": "Escola Ipê Azul",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Relato inicial da turma da Escola Ipê Azul.",
+      "action": "MISSING_REPORTED"
+    },
+    {
+      "id": "p02",
+      "name": null,
+      "age": 9,
+      "evidence": [
+        "school",
+        "age",
+        "uniform",
+        "hair"
+      ],
+      "location": "Escola Ipê Azul",
+      "source": "Equipe de triagem",
+      "time": "08:15",
+      "description": "Aluna observada na triagem com uniforme azul e cabelo castanho.",
+      "action": "SIGHTED",
+      "portrait": 1
+    },
+    {
+      "id": "p03",
+      "name": "Ana Luiza",
+      "age": 9,
+      "evidence": [
+        "school",
+        "age",
+        "uniform",
+        "hair"
+      ],
+      "location": "Escola Ipê Azul",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Relato inicial da turma da Escola Ipê Azul.",
+      "action": "SIGHTED",
+      "portrait": 2
+    },
+    {
+      "id": "p04",
+      "name": "Beatriz Alves",
+      "age": 8,
+      "evidence": [
+        "school",
+        "age",
+        "uniform",
+        "hair"
+      ],
+      "location": "Escola Ipê Azul",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Relato inicial da turma da Escola Ipê Azul.",
+      "action": "SIGHTED",
+      "portrait": 3
+    },
+    {
+      "id": "p05",
+      "name": "Clara Dias",
+      "age": 10,
+      "evidence": [
+        "school",
+        "age",
+        "uniform",
+        "hair"
+      ],
+      "location": "Escola Ipê Azul",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Relato inicial da turma da Escola Ipê Azul.",
+      "action": "SIGHTED",
+      "portrait": 4
+    },
+    {
+      "id": "p06",
+      "name": "Elisa Rocha",
+      "age": 9,
+      "evidence": [
+        "school",
+        "age",
+        "uniform",
+        "hair"
+      ],
+      "location": "Escola Ipê Azul",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Relato inicial da turma da Escola Ipê Azul.",
+      "action": "SIGHTED",
+      "portrait": 5
+    },
+    {
+      "id": "p07",
+      "name": "Laura Melo",
+      "age": 10,
+      "evidence": [
+        "school",
+        "age",
+        "uniform",
+        "hair"
+      ],
+      "location": "Escola Ipê Azul",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Relato inicial da turma da Escola Ipê Azul.",
+      "action": "SIGHTED",
+      "portrait": 6
+    },
+    {
+      "id": "p08",
+      "name": "Sofia Reis",
+      "age": 7,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p09",
+      "name": "Rafael Luz",
+      "age": 11,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p10",
+      "name": "Lucas Prado",
+      "age": 11,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p11",
+      "name": "Manuela Pires",
+      "age": 7,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p12",
+      "name": "Helena Lima",
+      "age": 8,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p13",
+      "name": "Isabela Nunes",
+      "age": 11,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p14",
+      "name": "Arthur Lopes",
+      "age": 12,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p15",
+      "name": "Pedro Paiva",
+      "age": 8,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p16",
+      "name": "Lívia Matos",
+      "age": 12,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p17",
+      "name": "Miguel Ramos",
+      "age": 10,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p18",
+      "name": "Alice Moraes",
+      "age": 7,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p19",
+      "name": "Gabriel Leal",
+      "age": 11,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    },
+    {
+      "id": "p20",
+      "name": "Júlia Castro",
+      "age": 8,
+      "evidence": [],
+      "location": "Centro comunitário Girassol",
+      "source": "Cadastro fictício da escola",
+      "time": "08:15",
+      "description": "Cadastro do ponto de atendimento comunitário.",
+      "action": "SIGHTED"
+    }
+  ],
+  "packages": [
+    {
+      "id": "package-1",
+      "title": "Triagem no abrigo",
+      "records": [
+        {
+          "id": "new-1",
+          "name": "Luana Dias",
+          "age": 11,
+          "evidence": [],
+          "location": "Abrigo Ipê Azul",
+          "source": "Ficha de triagem",
+          "description": "Novo cadastro fictício recebido no ponto de atendimento.",
+          "time": "11:00",
+          "action": "INTAKE_STARTED"
+        },
+        {
+          "id": "followup-1",
+          "person": "p02",
+          "age": 9,
+          "evidence": [
+            "backpack"
+          ],
+          "location": "Abrigo Ipê Azul",
+          "source": "Ficha de triagem",
+          "description": "Mochila amarela com chaveiro de ipê identificada na triagem.",
+          "time": "11:05",
+          "action": "INTAKE_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "package-2",
+      "title": "Atendimento de saúde",
+      "records": [
+        {
+          "id": "new-2",
+          "name": "Vitor Luz",
+          "age": 11,
+          "evidence": [],
+          "location": "Posto de saúde Girassol",
+          "source": "Ficha do posto de saúde",
+          "description": "Novo cadastro fictício recebido no ponto de atendimento.",
+          "time": "12:00",
+          "action": "INTAKE_STARTED"
+        },
+        {
+          "id": "followup-2",
+          "person": "p02",
+          "age": 9,
+          "evidence": [
+            "wristband"
+          ],
+          "location": "Posto de saúde Girassol",
+          "source": "Ficha do posto de saúde",
+          "description": "Pulseira escolar IPE-042 conferida pela enfermeira.",
+          "time": "12:05",
+          "action": "CARE_STARTED"
+        }
+      ]
+    },
+    {
+      "id": "package-3",
+      "title": "Conferência da escola",
+      "records": [
+        {
+          "id": "new-3",
+          "name": "Marina Nunes",
+          "age": 11,
+          "evidence": [],
+          "location": "Ponto de reencontro Ipê Azul",
+          "source": "Lista da professora",
+          "description": "Novo cadastro fictício recebido no ponto de atendimento.",
+          "time": "13:00",
+          "action": "INTAKE_STARTED"
+        },
+        {
+          "id": "followup-3",
+          "person": "p02",
+          "age": 9,
+          "evidence": [
+            "manifest"
+          ],
+          "location": "Ponto de reencontro Ipê Azul",
+          "source": "Lista da professora",
+          "description": "A professora registrou a chegada da aluna no ponto de reencontro na lista da turma B.",
+          "time": "13:05",
+          "action": "SIGHTED"
+        },
+        {
+          "id": "shelter-3",
+          "person": "p03",
+          "age": 9,
+          "evidence": [],
+          "location": "Abrigo Ipê Azul",
+          "source": "Confirmação do abrigo",
+          "description": "Acolhimento registrado após a conferência da lista.",
+          "time": "13:10",
+          "action": "INTAKE_STARTED"
+        }
+      ]
+    }
+  ]
+}

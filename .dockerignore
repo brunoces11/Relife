@@ -74,3 +74,6 @@
 !conform/
 !conform/dist/
 !conform/dist/**
+
+!datasets/
+!datasets/school-match.json

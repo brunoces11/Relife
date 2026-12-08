@@ -69,7 +69,7 @@ def test_routes_and_static_allowlist(configured):
         assert "/conform-demo/index_v61.html?" in client.get("/app_v61.js").text
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v77.js?revision=77"' in client.get("/").text
+        assert 'src="./app_v78.js?revision=78"' in client.get("/").text
         assert 'src="./export/export.js"' in client.get("/").text
         assert 'src="./ontology/ontology.js"' in client.get("/").text
         assert 'src="./relife-intro-v60.js"' in client.get("/").text
@@ -88,9 +88,9 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/conform-demo/index_v65.html").status_code == 200
         assert client.get("/conform-demo/app-v65.js").status_code == 200
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
-        assert 'src="./tabular/tabular_v52.js"' in client.get("/").text
+        assert 'src="./tabular/tabular_v63.js"' in client.get("/").text
         assert 'src="./maps/demo_v51.js"' in client.get("/").text
-        assert 'src="./graph/graph_v52.js"' in client.get("/").text
+        assert 'src="./graph/graph_v62.js"' in client.get("/").text
         assert 'src="/import-assets/app_v8.js"' in client.get("/import").text
         assert client.get("/people-dashboard/people_v45.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.js").status_code == 200

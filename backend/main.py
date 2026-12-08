@@ -17,12 +17,20 @@ from backend.contracts import (ActionDecisionInput, ActionType, CorrectPerson,
                                ExistingPersonRecord, IdentifyPerson, LocationInput, OperatorCreate,
                                PersonActionInput, SituationCode, SubmissionKey, SupplyInput,
                                parse_submission_payload, submission_fingerprint)
-from backend import attachments, chat, dashboard_demo, graph_queries, repository
+from backend import attachments, chat, dashboard_demo, graph_queries, repository, school_demo
 from backend.storage import Storage
 
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v78.html": "index_v78.html",
+    "/app_v78.js": "app_v78.js",
+    "/app_v60.js": "app_v60.js",
+    "/app_v63.js": "app_v63.js",
+    "/graph/graph_v61.js": "graph/graph_v61.js",
+    "/graph/graph_v62.js": "graph/graph_v62.js",
+    "/tabular/tabular_v63.js": "tabular/tabular_v63.js",
+    "/import-assets/school-demo.js": "import-page/school-demo.js",
     "/index_v77.html": "index_v77.html",
     "/app_v77.js": "app_v77.js",
     "/export/export.js": "export/export.js",
@@ -246,6 +254,7 @@ async def lifespan(app: FastAPI):
     storage = Storage(settings.database_path)
     await storage.start()
     app.state.storage = storage
+    app.state.school_demo_enabled = settings.database_path.name == "relife-demo.rl"
     app.state.google_maps_api_key = settings.google_maps_api_key.strip()
     chat_service = None
     try:
@@ -514,6 +523,28 @@ async def add_record(request: Request, person_id: UUID, body: ExistingPersonReco
     return await execute(request, lambda conn: repository.create_submission(conn, body, key, fingerprint, person_id))
 
 
+@app.get("/api/demo/school/batches")
+async def school_batches(request: Request):
+    if not request.app.state.school_demo_enabled:
+        return []
+    return await execute(request, school_demo.batches)
+
+
+@app.post("/api/demo/school/batches/{batch_id}")
+async def school_batch_apply(request: Request, batch_id: str):
+    if not request.app.state.school_demo_enabled:
+        raise HTTPException(status_code=404, detail={"code": "school_demo_unavailable"})
+    return await execute(request, lambda conn: school_demo.apply(conn, batch_id))
+
+
+@app.get("/api/demo/school/match")
+async def school_match(request: Request):
+    if not request.app.state.school_demo_enabled:
+        return {"case": None, "records": [], "signals": [], "links": []}
+    result = await execute(request, school_demo.match_snapshot)
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok"}
@@ -531,12 +562,12 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v77.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v78.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index_v8.html")
+    return FileResponse(ROOT / "import-page/index_v9.html")
 
 
 def asset_endpoint(file: str):
