@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#336d99">
+    <meta name="description" content="RELIFE — an interface to bring information together and support the search for people.">
+    <title>RELIFE</title>
+    <link rel="stylesheet" href="./styles_v2.css">
+    <link rel="stylesheet" href="./assistant.css?revision=4">
+    <link rel="stylesheet" href="./chat-sidebar/chat-sidebar.css">
+    <link rel="stylesheet" href="./operators/operators_v34.css">
+    <style>
+      .intro-nav [data-open-chat][aria-pressed="true"],.intro-nav [data-tab="intro"][data-intro-selected]{background:#3f789e;color:#fff;border-color:#3f789e}
+      .intro-nav [data-open-chat][aria-pressed="true"] .add-icon,.intro-nav [data-tab="intro"][data-intro-selected] .add-icon{background:rgba(255,255,255,.16);color:#fff}
+      .intro-nav [data-tab="intro"][aria-current="page"]:not([data-intro-selected]){background:#f7faff}
+      .chat-sidebar__header .chat-sidebar__mark > svg{width:21.6px;height:21.6px}
+      .chat-sidebar__header > div > h2{font-size:calc(14px + 2pt)}
+      .chat-sidebar__header{gap:8px;padding-left:16px;padding-right:16px;flex-wrap:wrap;flex-shrink:0}
+      .chat-sidebar__heading{flex:none}
+      .chat-sidebar__header .chat-sidebar__heading p{font-size:10px}
+      .chat-sidebar__actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:1 1 263px;min-width:0}
+      .chat-sidebar__sessions,.chat-sidebar__new{height:32px;border:1px solid #dce4ec;border-radius:8px;background:#fff;color:#355a77}
+      .chat-sidebar__sessions{flex:0 1 225px;min-width:0;width:225px;padding:0 5px;font:inherit;font-size:11px;text-overflow:ellipsis}
+      .chat-sidebar__new{display:grid;place-items:center;flex:none;width:32px;padding:0}
+      .chat-sidebar__new:hover{background:#e5edf5}
+      .chat-sidebar__new:focus-visible,.chat-sidebar__sessions:focus-visible{outline:2px solid #336d99;outline-offset:2px}
+      .chat-sidebar__new svg{width:16px;height:16px}
+      .chat-sidebar__empty,.chat-sidebar__status{margin:0;color:#586978;font-size:12px;line-height:1.5}
+      .chat-sidebar__empty{margin:auto;text-align:center;max-width:250px}
+      .chat-sidebar__empty strong{display:block;margin-bottom:8px;color:#355a77;font-size:15px}
+      .chat-sidebar__bubble{white-space:pre-wrap}
+      .chat-sidebar__bubble{overflow-wrap:anywhere;line-height:1.55}
+      .chat-sidebar__bubble > :first-child{margin-top:0}
+      .chat-sidebar__bubble > :last-child{margin-bottom:0}
+      .chat-sidebar__bubble h2,.chat-sidebar__bubble h3{margin:12px 0 6px;color:#355a77;line-height:1.3}
+      .chat-sidebar__bubble h2{font-size:15px}.chat-sidebar__bubble h3{font-size:13px}
+      .chat-sidebar__bubble p,.chat-sidebar__bubble ul,.chat-sidebar__bubble ol,.chat-sidebar__bubble blockquote{margin:7px 0}
+      .chat-sidebar__bubble ul,.chat-sidebar__bubble ol{padding-left:22px}
+      .chat-sidebar__bubble blockquote{padding:3px 10px;border-left:3px solid #cbd7df;color:#586978}
+      .chat-sidebar__bubble pre{max-width:100%;overflow:auto;padding:9px;border-radius:7px;background:#f3f6f8;white-space:pre}
+      .chat-sidebar__bubble code{font-family:Consolas,monospace;font-size:.92em}
+      .chat-sidebar__bubble a{color:#28577b;text-decoration:underline}
+      .chat-sidebar__status{color:#8b352d}
+      .chat-sidebar__status:empty{display:none}
+      .chat-sidebar__match-context{display:flex;align-items:center;gap:8px;margin:8px 18px 0;padding:8px 10px;border:1px solid #c5dbea;border-radius:10px;background:#eaf3f9;color:#28577b;font-size:11px;line-height:1.4}
+      .chat-sidebar__match-context[hidden]{display:none}
+      .chat-sidebar__match-context span{flex:1}
+      .chat-sidebar__match-context button{flex:none;border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer}
+      .chat-sidebar__retry{align-self:flex-start;padding:7px 10px;border:1px solid #dce4ec;border-radius:8px;background:#fff;color:#355a77;font:inherit;font-size:12px}
+      .chat-sidebar__send:disabled{opacity:.5;cursor:wait}
+    </style>
+    <style>
+      @media(max-width:760px){.chat-sidebar.is-collapsed{width:32.4px}.chat-sidebar.is-collapsed .chat-sidebar__toggle{left:4.2px}}
+      html,body{width:100%;max-width:100%;overflow-x:clip}
+      #app{padding:0;min-width:0;max-width:100%}.app-frame{width:100%;min-width:0;max-width:100%;min-height:100vh;border:0;border-radius:0;box-shadow:none}
+      #app > .app-frame > .main-area{min-width:0;max-width:100%}
+      #app > .app-frame > .main-area > .navigation{min-width:0;max-width:100%}
+      #app > .app-frame > .main-area > .navigation{overflow-x:hidden}
+      #app > .app-frame > .main-area > .navigation > .tabs{min-width:0}
+      #app > .app-frame > .main-area > #workspace.workspace{min-width:0;max-width:100%;overflow-x:hidden;overflow-wrap:anywhere}
+      #app > .app-frame > .main-area > #workspace.workspace > *{min-width:0;max-width:100%}
+      #app > .app-frame > .main-area > .navigation .tab span{min-width:0;overflow-wrap:anywhere}
+      #app .relife-table .table-scroll{overflow:hidden}
+      #app .relife-table table{width:100%;min-width:0;table-layout:fixed}
+      #app .relife-table th,#app .relife-table td{overflow-wrap:anywhere}
+      .relife-graph,.graph-query-panel,.graph-stage,.graph-canvas{min-width:0;max-width:100%}
+      #app > .app-frame > .sidebar > .brand{font-size:calc(23px + 2pt);font-weight:800;width:fit-content;transform:scale(1.15);transform-origin:left center}
+      #app > .app-frame > .sidebar > .brand small{font-size:calc(10px + 2pt);margin-top:4.5px}
+      #app > .app-frame > .sidebar > .brand > .brand-mark{position:relative;flex:none;background:transparent;border-radius:0;filter:drop-shadow(0 3px 2px rgba(108,35,37,.22))}
+      #app > .app-frame > .sidebar > .brand > .brand-mark::before{content:"";width:32px;height:32px;clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%);background:linear-gradient(135deg,#f18b81 0%,#d95c55 42%,#a93838 100%);box-shadow:inset 1px 1px 2px rgba(255,255,255,.55),inset -2px -2px 2px rgba(100,22,28,.35)}
+      #app > .app-frame > .sidebar > .brand > .brand-mark .icon{display:none}
+      @media(max-width:760px){#app > .app-frame > .sidebar > .brand{font-size:calc(20px + 2pt)}}
+      #app > .app-frame > .sidebar > .sidebar-content > .add-list > .add-button:nth-of-type(-n+3) > span:nth-of-type(2){font-size:calc(1em + 2pt)}
+      #app > .app-frame > .main-area{padding:22.5px 25.5px 14.25px}
+      #app > .app-frame > .main-area > #workspace.workspace{padding:23.49px 34.8px 31.32px}
+      #app > .app-frame > .main-area > #workspace.workspace > .welcome-card{margin-top:0}
+      #app > .app-frame > .main-area > #workspace.workspace{flex:none;min-height:0;border-radius:0 0 20px 20px}
+      @media(min-width:761px){#app > .app-frame > .main-area > #workspace.workspace{margin-bottom:17px}}
+      #app > .app-frame > .main-area > #workspace.workspace > .steps{margin-top:20px}
+      @media(max-width:1050px){#app > .app-frame > .main-area{padding:19.5px 16.5px 13.5px}#app > .app-frame > .main-area > #workspace.workspace{padding:19.575px 26.1px 26.1px}}
+      @media(max-width:760px){#app > .app-frame > .main-area{padding:15px 11.25px}#app > .app-frame > .main-area > #workspace.workspace{padding:16.3125px 18.27px 21.75px}}
+      #app > .app-frame > .main-area > .navigation{padding-left:0}
+      #app > .app-frame > .main-area > .navigation .tab,#app > .app-frame > .main-area > .navigation > .export-button{height:43.35px}
+      @media(max-width:760px){#app > .app-frame > .main-area > .navigation .tab,#app > .app-frame > .main-area > .navigation > .export-button{height:38.25px}}
+      #app > .app-frame > .main-area > .navigation .tab{font-size:13px;font-weight:700}
+      @media(max-width:1050px){#app > .app-frame > .main-area > .navigation .tab{font-size:12px}}
+      #app > .app-frame > .main-area > .navigation > .tabs > .tab:nth-of-type(-n+5) > span{font-size:calc(1em + 2pt)}
+      #app > .app-frame > .main-area > .command-bar{position:sticky;z-index:2;bottom:19px;flex-shrink:0;margin-top:auto;height:48.45px;padding-top:2px;padding-bottom:2px}
+      #app > .app-frame > .main-area > .command-bar > button{border-radius:50%;flex:none}
+      #app > .app-frame > .main-area > #workspace.workspace:has(.conform-frame){padding:0}
+      .conform-frame{display:block;width:100%;min-height:720px;height:78vh;border:0;border-radius:0 0 20px 20px}
+      @media(max-width:1050px){#app > .app-frame > .main-area > .command-bar{bottom:18px}}
+      @media(max-width:760px){#app > .app-frame > .main-area > .command-bar{position:fixed;bottom:20px;left:15px;right:15px}}
+      @media(min-width:761px) and (max-width:1050px){
+        #app > .app-frame > .main-area > .navigation{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:stretch}
+        #app > .app-frame > .main-area > .navigation > .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:none}
+        #app > .app-frame > .main-area > .navigation .tab{display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;gap:2px;height:auto;min-height:43px;padding:4px 2px;border-radius:10px;text-align:center;white-space:normal;font-size:10px;overflow-wrap:anywhere}
+        #app > .app-frame > .main-area > .navigation .tab .icon{width:14px;height:14px;margin:0 auto}
+        #app > .app-frame > .main-area > .navigation > .export-button{grid-column:2;grid-row:1/3;align-self:stretch;width:40px;height:auto;border-radius:10px}
+      }
+      @media(max-width:760px){
+        #app .relife-table .table-scroll{overflow:hidden}
+        .relife-table table,.relife-table tbody{display:block;width:100%}
+        .relife-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+        .relife-table tbody tr{display:block;margin:10px 0;padding:7px 10px;border:1px solid #e2e9ef;border-radius:10px;background:#fff}
+        .relife-table tbody td{display:grid;grid-template-columns:minmax(90px,34%) minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid #edf0f3}
+        .relife-table tbody td:last-child{border-bottom:0}
+        .relife-table tbody td[colspan]{display:block}
+        .relife-table tbody td[colspan]::before{content:none}
+        .relife-table tbody td::before{content:attr(data-label);font-size:11px;font-weight:650;color:#667485}
+        .relife-table tbody td:nth-of-type(1)::before{content:"Código"}
+        .relife-table tbody td:nth-of-type(2)::before{content:"Nome ou descrição"}
+        .relife-table tbody td:nth-of-type(3)::before{content:"Idade/faixa"}
+        .relife-table tbody td:nth-of-type(4)::before{content:"Identificação"}
+        .relife-table tbody td:nth-of-type(5)::before{content:"Situações"}
+        .relife-table tbody td:nth-of-type(6)::before{content:"Ações"}
+        .relife-table tbody td:nth-of-type(7)::before{content:"Local mencionado"}
+        .relife-table .pager{flex-wrap:wrap}
+        #app .graph-query-table-wrap{overflow:visible}
+        .graph-query-results table,.graph-query-results tbody{display:block;width:100%}
+        .graph-query-results thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+        .graph-query-results tr{display:block;margin:8px 0;padding:6px 9px;border:1px solid #e3eaf0;border-radius:8px}
+        .graph-query-results td{display:grid;grid-template-columns:minmax(88px,34%) minmax(0,1fr);gap:7px;padding:6px 0}
+        .graph-query-results td::before{content:attr(data-label);font-weight:650;color:#586978}
+      }
+      #app:has(> .app-frame > .main-area > #workspace > .relife-graph){min-height:100dvh}
+      #app > .app-frame:has(> .main-area > #workspace > .relife-graph){height:100dvh;min-height:0}
+      #app > .app-frame > .main-area:has(> #workspace > .relife-graph){min-height:0}
+      #app > .app-frame > .main-area > #workspace.workspace:has(> .relife-graph){flex:1 1 0;min-height:0;overflow:hidden}
+      #app > .app-frame > .main-area > #workspace > .relife-graph{height:100%;min-height:0;display:flex;flex-direction:column}
+      #app > .app-frame > .main-area > #workspace > .relife-graph > [data-graph-limit]:empty{display:none}
+      #app > .app-frame > .main-area > #workspace > .relife-graph > .graph-stage{flex:1 1 0;min-height:0}
+      #app > .app-frame > .main-area > #workspace > .relife-graph > .graph-stage > .graph-canvas{height:100%;margin:0}
+      @media(max-width:760px){
+        #app > .app-frame:has(> .main-area > #workspace > .relife-graph){display:flex;flex-direction:column}
+        #app > .app-frame > .main-area:has(> #workspace > .relife-graph){flex:1 1 0}
+        #app > .app-frame > .main-area:has(> #workspace > .relife-graph) > .command-bar{position:static;margin-top:17px}
+      }
+    </style>
+    <link rel="stylesheet" href="./target-mode/target-mode.css">
+    <link rel="stylesheet" href="./tabular/tabular_v50.css">
+    <link rel="stylesheet" href="./graph/graph_v15.css">
+    <link rel="stylesheet" href="./maps/maps.css">
+    <link rel="stylesheet" href="./maps/demo_v20.css?revision=8">
+    <link rel="stylesheet" href="./maps/demo_v25.css">
+    <style>.relife-map__detail:not(:has(> .relife-map__browse:not([hidden]))) { display: none; }.relife-map__add-image:disabled { opacity: 1; background: #173d60; cursor: default; }</style>
+    <script src="./tabular/tabular_v52.js" defer></script>
+    <script src="./graph/g6-5.1.1.min.js" defer></script>
+    <script src="./graph/graph_v52.js" defer></script>
+    <script src="./maps/maps_v3.js" defer></script>
+    <script src="./maps/demo_v51.js" defer></script>
+    <link rel="stylesheet" href="./relife-intro.css">
+    <script src="./relife-intro-v50.js" defer></script>
+    <script src="./operators/operators_v49.js" defer></script>
+    <link rel="stylesheet" href="./people-dashboard/people_v43.css">
+    <link rel="stylesheet" href="./people-dashboard/people_v51.css">
+    <style>.people-dashboard > .people-heading [data-open-location], .people-dashboard > .people-location-create > summary { display: none; }</style>
+    <link rel="stylesheet" href="./people-dashboard/stats_v74.css">
+    <script src="./people-dashboard/stats_v74.js" defer></script>
+    <script src="./people-dashboard/people_v75.js" defer></script>
+    <script src="./app_v71.js?revision=71" defer></script>
+    <script src="./chat-sidebar/context_v49.js" defer></script>
+    <script src="./chat-sidebar/chat-sidebar_v71.js" defer></script>
+    <script src="./target-mode/target-mode_v62.js" defer></script>
+    <script>
+      (() => {
+        const key = 'relife.dashboard.reload.v24';
+        const selectors = ['#workspace', '.sidebar-content', '.navigation', '.table-scroll'];
+        const readPosition = element => ({left: element.scrollLeft, top: element.scrollTop});
+
+        window.addEventListener('pagehide', () => {
+          const active = document.querySelector('.tab.active, [data-tab="intro"][aria-current="page"]');
+          if (!active) return;
+          const scroll = Object.fromEntries(selectors.map(selector => {
+            const element = document.querySelector(selector);
+            return [selector, element ? readPosition(element) : null];
+          }));
+          try {
+            sessionStorage.setItem(key, JSON.stringify({tab: active.dataset.tab, scroll,
+              window: {left: window.scrollX, top: window.scrollY}}));
+          } catch (_) { /* A página continua utilizável se o armazenamento estiver indisponível. */ }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+          if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') return;
+          let saved;
+          try { saved = JSON.parse(sessionStorage.getItem(key)); } catch (_) { return; }
+          if (!saved || !['intro', 'painel', 'mapa', 'grafo', 'dados', 'conform'].includes(saved.tab)) return;
+          const tab = [...document.querySelectorAll('[data-tab]')].find(item => item.dataset.tab === saved.tab);
+          if (!tab) return;
+          if (!tab.classList.contains('active') && tab.getAttribute('aria-current') !== 'page' && !location.hash) {
+            tab.click();
+            if (saved.tab === 'intro') tab.removeAttribute('data-intro-selected');
+          }
+
+          let frame = 0, stopped = false;
+          const restore = () => {
+            frame = 0;
+            for (const selector of selectors) {
+              const element = document.querySelector(selector), position = saved.scroll?.[selector];
+              if (element && Number.isFinite(position?.left) && Number.isFinite(position?.top)) {
+                element.scrollLeft = position.left;
+                element.scrollTop = position.top;
+              }
+            }
+            if (Number.isFinite(saved.window?.left) && Number.isFinite(saved.window?.top)) {
+              window.scrollTo(saved.window.left, saved.window.top);
+            }
+          };
+          const schedule = () => { if (!stopped && !frame) frame = requestAnimationFrame(restore); };
+          const observer = new MutationObserver(schedule);
+          const stop = () => {
+            stopped = true;
+            observer.disconnect();
+            if (frame) cancelAnimationFrame(frame);
+            window.removeEventListener('load', schedule);
+            for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+              window.removeEventListener(event, stop, true);
+            }
+          };
+          observer.observe(document.querySelector('#workspace'), {childList: true, subtree: true});
+          for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+            window.addEventListener(event, stop, {capture: true, once: true});
+          }
+          window.addEventListener('load', schedule, {once: true});
+          setTimeout(stop, 30000);
+          schedule();
+        }, {once: true});
+      })();
+    </script>
+    <style>
+      .mobile-menu-toggle{display:none}
+      @media(max-width:760px){
+        .sidebar{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+        .mobile-menu-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 13px;border:1px solid #d9e4ef;border-radius:11px;background:#fff;color:#355a77;font-size:12px;font-weight:700}
+        .mobile-menu-toggle:focus-visible{outline:3px solid #75a8c6;outline-offset:2px}
+        .sidebar-content{display:none;grid-row:2;grid-column:1/-1;padding-top:0}
+        .sidebar.is-menu-open .sidebar-content{display:block}
+        .profile-wrap{grid-column:3;grid-row:1}
+        .intro-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:12px}
+        .intro-nav-link{min-height:44px;padding:8px;font-size:12px}
+        .section-label{margin-bottom:8px}
+        .add-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+        .add-button{min-height:50px}
+        .navigation{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:stretch;gap:6px;overflow:visible}
+        .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0;flex:none}
+        .tab{display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;gap:2px;height:auto;min-height:42px;padding:4px 2px;border-radius:10px;border:1px solid transparent;text-align:center;white-space:normal;font-size:10px;overflow-wrap:anywhere}
+        .tab .icon{width:14px;height:14px;margin:0 auto}
+        .export-button{grid-column:2;grid-row:1/3;align-self:stretch;width:40px;height:auto;border-radius:10px}
+      }
+    </style>
+    <style>
+      .left-sidebar__toggle{position:absolute;z-index:4;top:20px;display:grid;place-items:center;width:24px;height:24px;padding:4px;border:1px solid #e1e6eb;border-radius:50%;background:#fff;color:#788695;box-shadow:0 3px 8px rgba(31,42,55,.13);transition:background .15s,color .15s}
+      .left-sidebar__toggle:hover{background:#f3f6f9;color:#28577b}
+      .left-sidebar__toggle svg{width:12px;height:12px}
+      @media(min-width:761px){
+        #app > .app-frame > .sidebar{z-index:11;transition:width .3s}
+        #app > .app-frame > .sidebar.is-collapsed{width:32.4px;padding-left:0;padding-right:0}
+        .sidebar > .left-sidebar__toggle{left:auto;right:-12px}
+        .sidebar.is-collapsed > .left-sidebar__toggle{right:4.2px}
+      }
+      .sidebar.is-collapsed > :not(.left-sidebar__toggle){display:none}
+      @media(max-width:760px){
+        #app > .app-frame > .sidebar{padding-left:40px}
+        #app > .app-frame > .sidebar.is-collapsed{display:block;height:64px;padding:0}
+        .sidebar > .left-sidebar__toggle{position:fixed;top:20px;left:4.2px}
+        .chat-sidebar.is-collapsed .chat-sidebar__toggle{top:4px}
+      }
+    </style>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const sidebar = document.querySelector('#app > .app-frame > .sidebar');
+        if (!sidebar) return;
+        sidebar.querySelector('.brand small').textContent = 'RELATE TO LIFE';
+        const key = 'relife.left-sidebar.collapsed.v1';
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'left-sidebar__toggle';
+        sidebar.id = 'left-sidebar';
+        toggle.setAttribute('aria-controls', sidebar.id);
+        sidebar.prepend(toggle);
+        let collapsed = false;
+        try { collapsed = localStorage.getItem(key) === 'true'; } catch (_) { /* Storage is optional. */ }
+        function render() {
+          sidebar.classList.toggle('is-collapsed', collapsed);
+          for (const child of sidebar.children) if (child !== toggle) child.inert = collapsed;
+          toggle.setAttribute('aria-expanded', String(!collapsed));
+          toggle.setAttribute('aria-label', collapsed ? 'Expand navigation sidebar' : 'Collapse navigation sidebar');
+          toggle.title = toggle.getAttribute('aria-label');
+          toggle.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${collapsed ? 'm9 18 6-6-6-6' : 'm15 18-6-6 6-6'}"/></svg>`;
+        }
+        toggle.addEventListener('click', () => {
+          collapsed = !collapsed;
+          render();
+          try { localStorage.setItem(key, String(collapsed)); } catch (_) { /* Storage is optional. */ }
+        });
+        render();
+      }, {once: true});
+    </script>
+    <!-- Match visual treatment, derived from index_v59.html; the embedded application retains its existing behavior. -->
+    <script>
+      (() => {
+        const css = `
+          .embedded { background: #fff; font-family: "Segoe UI", Arial, sans-serif; }
+          .embedded main { max-width: none; padding: 28px 30px 0; }
+          .embedded .page-intro { margin-bottom: 18px; }
+          .embedded .page-intro h1 { color: #28577b; font-size: 1.3rem; letter-spacing: 0; }
+          .embedded .page-intro p { font-size: .75rem; }
+          .embedded .match-layout { display: grid; grid-template-columns: minmax(225px, 280px) minmax(0, 1fr); gap: 16px 0; align-items: start; }
+          .embedded .match-profile { grid-column: 1; grid-row: 1; display: block; padding: 20px 21px; color: #fff; background: #407ba1; border: 0; border-radius: 24px 24px 0 0; box-shadow: none; }
+          .embedded .match-profile::before { content: "Find People"; display: block; margin-bottom: 18px; color: #fff; font-size: 1.6rem; line-height: 1.2; font-weight: 700; text-align: center; }
+          .embedded .match-profile-portrait { height: auto; min-height: 0; aspect-ratio: 1.15; border: 8px solid #fff; border-radius: 0; }
+          .embedded .match-profile-portrait.has-photo img { object-fit: cover; }
+          .embedded .match-profile-heading { padding: 13px 0 7px; }
+          .embedded .match-profile-heading h2 { color: #fff; font-size: 1.45rem; letter-spacing: 0; }
+          .embedded .match-profile-heading p, .embedded .match-profile-heading .eyebrow { color: #e5f0f7; }
+          .embedded .match-profile-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; font-size: .8rem; line-height: 1.2; }
+          .embedded .match-profile-facts > div { display: block; padding: 3px 6px; border: 1px solid #c5dce9; }
+          .embedded .match-profile-facts dt { color: #dbeaf3; }
+          .embedded .match-profile-facts dd { margin: 0; color: #fff; text-align: left; }
+          .embedded .match-profile-note { color: #e4f0f6; background: #366b8b; }
+          .embedded .match-stats { grid-column: 1; grid-row: 2; border-radius: 0 0 18px 18px; }
+          .embedded .match-results { grid-column: 2; grid-row: 1 / span 2; align-content: start; gap: 16px; padding: 0 24px 24px; background: #e9edf3; }
+          .embedded .match-filters { margin: 0 -24px; padding: 12px 24px; border: 0; border-radius: 0; background: #fff; box-shadow: none; }
+          .embedded .match-filter { color: #687789; }
+          .embedded .match-filters > label.match-filter:nth-of-type(-n+3) > span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+          .embedded .match-filters > span.match-filter-hint { display: none; }
+          .embedded .match-layout > aside.match-profile > div.match-profile-heading:nth-of-type(2) > span.eyebrow { display: none; }
+          .embedded .match-filter select { background: #e9edf3; border: 0; color: #24384a; }
+          .embedded .match-results-heading { align-items: center; }
+          .embedded .match-results-heading h2 { color: #407ba1; font-size: 1.18rem; }
+          .embedded .match-results-heading p { color: #687789; }
+          .embedded .match-result-count { color: #407ba1; font-size: 1rem; }
+          .embedded .match-candidate-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+          .embedded .match-candidate { border: 7px solid #fff; border-radius: 0; box-shadow: none; }
+          .embedded .match-candidate.selected { border-color: #407ba1; }
+          .embedded .match-candidate-photo { height: auto; aspect-ratio: 1.05; }
+          .embedded .match-photo-empty { background: #e9edf3; color: #687789; }
+          .embedded .match-card-details { background: #fff; }
+          @media (max-width: 950px) { .embedded .match-candidate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .embedded .match-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .embedded .match-filter-hint, .embedded .match-filter-actions { grid-column: 1 / -1; grid-row: auto; } .embedded .match-filter-actions { display: flex; } }
+          @media (max-width: 650px) { .embedded main { padding: 16px 12px 0; } .embedded .match-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; } .embedded .match-profile, .embedded .match-stats, .embedded .match-results { grid-column: 1; grid-row: auto; } .embedded .match-profile { border-radius: 18px; } .embedded .match-profile-portrait { max-width: 280px; margin: auto; } .embedded .match-stats { border-radius: 12px; } .embedded .match-results { padding: 0 14px 14px; } .embedded .match-filters { margin: 0 -14px; padding: 12px 14px; } }
+          .embedded .match-filters { grid-template-columns: max-content repeat(3, minmax(56px, 1fr)) max-content; gap: 8px; overflow-x: auto; align-items: center; }
+          .embedded .match-auto { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 10px; color: #687789; white-space: nowrap; font-size: .85rem; }
+          .embedded .match-auto input { appearance: none; width: 42px; height: 24px; margin: 0; border: 0; border-radius: 20px; background: #a8b3be; cursor: pointer; position: relative; flex: none; }
+          .embedded .match-auto input:checked { background: #407ba1; }
+          .embedded .match-auto input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+          .embedded .match-auto input:checked::after { left: 21px; }
+          .embedded .match-auto input:focus-visible { outline: 2px solid #173d60; outline-offset: 3px; }
+          .embedded .match-filters > .match-filter-actions { grid-column: 5; grid-row: 1; display: flex; gap: 8px; white-space: nowrap; }
+          .embedded .match-filters > label.match-filter:nth-of-type(-n+3) > select { appearance: none; padding-right: 26px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2324384a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 12px 12px; }
+          @media (min-width: 951px) { .embedded .match-filters { grid-template-columns: max-content repeat(3, minmax(56px, 1fr)) max-content minmax(0, 3fr); } }
+          .embedded .match-filters { display: flex; flex-wrap: nowrap; overflow-x: auto; }
+          .embedded .match-auto, .embedded .match-filters > label.match-filter { flex: 0 0 auto; }
+          .embedded .match-filters > label.match-filter > select { box-sizing: border-box; width: auto; min-width: 0; field-sizing: content; }
+          .embedded .match-filters > .match-filter-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+          .embedded .match-filter-actions > button { flex: 0 0 auto; min-width: max-content; white-space: nowrap; }
+        `;
+        document.addEventListener('load', event => {
+          const frame = event.target;
+          if (!(frame instanceof HTMLIFrameElement) || !frame.classList.contains('conform-frame')) return;
+          try {
+            const doc = frame.contentDocument;
+            if (!doc || !doc.body.classList.contains('embedded') || doc.getElementById('relife-match-v61-style')) return;
+            const style = doc.createElement('style');
+            style.id = 'relife-match-v61-style';
+            style.textContent = css;
+            doc.head.appendChild(style);
+          } catch (_) { /* Keep the embedded application usable if its document is inaccessible. */ }
+        }, true);
+      })();
+    </script>
+  </head>
+  <body data-page="dashboard" data-root=".">
+    <div id="app"></div>
+    <noscript>Enable JavaScript to view the RELIFE interface.</noscript>
+  </body>
+</html>
