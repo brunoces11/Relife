@@ -179,3 +179,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v74.html`: derivada do `index_v73.html`; remove o título STATS do card, preserva a posição da tabela e aumenta em 3 pt a fonte da primeira célula STATS.
 - `index_v75.html`: derivada do `index_v74.html`; remove o parágrafo descritivo abaixo de Pessoas Assistidas.
 - `index_v76.html`: derivada do `index_v75.html`; renomeia as abas Tabular data para Map e Local map para Data, preservando suas telas.
+- `index_v77.html`: derivada do `index_v76.html`; integra a prévia de exportação, a ontologia e o guia How it works da branch Ricardo, preservando as versões anteriores.

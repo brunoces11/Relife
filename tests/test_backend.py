@@ -69,7 +69,10 @@ def test_routes_and_static_allowlist(configured):
         assert "/conform-demo/index_v61.html?" in client.get("/app_v61.js").text
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v76.js?revision=76"' in client.get("/").text
+        assert 'src="./app_v77.js?revision=77"' in client.get("/").text
+        assert 'src="./export/export.js"' in client.get("/").text
+        assert 'src="./ontology/ontology.js"' in client.get("/").text
+        assert 'src="./relife-intro-v60.js"' in client.get("/").text
         assert "/conform-demo/index_v71.html?" in client.get("/app_v71.js").text
         assert client.get("/conform-demo/app-v71.js").status_code == 200
         assert 'src="./target-mode/target-mode_v62.js"' in client.get("/").text
@@ -109,6 +112,8 @@ def test_routes_and_static_allowlist(configured):
                      "/tabular/tabular_v50.css", "/people-dashboard/people_v50.css",
                      "/people-dashboard/people_v50.js", "/graph/graph_v50.js",
                      "/maps/demo_v50.js", "/relife-intro-v50.js", "/import-assets/app_v7.js",
+                     "/index_v77.html", "/app_v77.js", "/export/export.js", "/export/export.css",
+                     "/ontology/ontology.js", "/ontology/ontology.css", "/relife-intro-v60.js", "/relife-intro-v60.css",
                      "/index_v51.html", "/index_v52.html", "/index_v53.html",
                      "/index_v54.html", "/index_v55.html", "/index_v56.html", "/index_v57.html", "/index_v58.html", "/index_v59.html",
                      "/tabular/tabular_v51.js", "/tabular/tabular_v52.js",

@@ -1,0 +1,49 @@
+/* How it works v59: complementa relife-intro.css (que também estiliza o menu lateral). */
+.intro-v59{gap:18px}
+.intro-v59 .intro-banner p{max-width:62ch}
+.intro-timeline-wrap{border:1px solid #e0e7ef;border-radius:14px;padding:18px 20px 16px}
+.intro-timeline-wrap h2{margin-bottom:16px}
+.intro-timeline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+.intro-timeline::before{content:"";position:absolute;top:23px;left:12.5%;right:12.5%;height:2px;background:linear-gradient(90deg,#9fbdd6,#e6b77a,#b9a6d1,#7fb39a)}
+.intro-step{position:relative;text-align:center;padding:0 4px}
+.intro-step-icon{position:relative;z-index:1;display:grid;place-items:center;width:48px;height:48px;margin:0 auto 10px;border-radius:50%;border:2px solid;background:#fff}
+.intro-step-icon svg{width:22px;height:22px}
+.intro-step-icon b{position:absolute;top:-5px;right:-7px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px}
+.intro-step--register .intro-step-icon{border-color:var(--primary);color:var(--primary)}.intro-step--register b{background:var(--primary)}
+.intro-step--action .intro-step-icon{border-color:#d48a2c;color:#b06f1b}.intro-step--action b{background:#d48a2c}
+.intro-step--situation .intro-step-icon{border-color:#8a6bb0;color:#6f53a0}.intro-step--situation b{background:#8a6bb0}
+.intro-step--review .intro-step-icon{border-color:var(--green);color:var(--green)}.intro-step--review b{background:var(--green)}
+.intro-v59 .intro-step h3{font-size:14px;margin:0 0 4px}
+.intro-v59 .intro-step p{font-size:12.5px;line-height:1.5;margin:0}
+.intro-codes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:16px;padding-top:14px;border-top:1px dashed #e0e7ef}
+.intro-codes-label{margin-right:4px;color:#7b8794;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.intro-codes [role="listitem"]{padding:3px 9px;border-radius:20px;background:#f4f0f9;color:#5d447f;font-size:11.5px}
+.intro-codes b{font-size:10.5px;letter-spacing:.04em}
+.intro-case{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 22px;border-radius:16px;background:linear-gradient(120deg,#1f4f74,#336d99);color:#fff}
+.intro-case-copy{min-width:0}
+.intro-case-eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;color:#bcd6ec}
+.intro-v59 .intro-case h2{margin:6px 0 6px;font-size:21px;color:#fff;letter-spacing:-.02em}
+.intro-v59 .intro-case p{color:#e3eef7;font-size:13.5px;max-width:68ch}
+.intro-case-facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0}
+.intro-case-facts li{display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border-radius:9px;background:rgba(255,255,255,.12);font-size:12px}
+.intro-case-facts b{padding:2px 7px;border-radius:6px;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.intro-case-facts .is-supported b{background:#d9efe3;color:#2f5e49}
+.intro-case-facts .is-blocked b{background:#f7dcd8;color:#8b352d}
+.intro-case-link{display:inline-flex;align-items:center;gap:8px;flex:none;padding:11px 15px;border-radius:10px;background:#fff;color:var(--primary-dark);font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 6px 16px rgba(10,30,50,.2)}
+.intro-case-link svg{width:16px;height:16px}
+.intro-case-link:hover{background:#eef5fb}
+.intro-case-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.intro-team h2{margin-bottom:10px}
+.intro-team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+.intro-team-grid div{padding:12px 13px;border:1px solid #e0e7ef;border-radius:12px}
+.intro-v59 .intro-team-grid dt{font-size:13px;font-weight:750;color:var(--ink)}
+.intro-v59 .intro-team-grid dd{margin:3px 0 0;font-size:12px;line-height:1.5}
+@media(max-width:1050px){.intro-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .intro-timeline{grid-template-columns:1fr;gap:12px}
+  .intro-timeline::before{top:24px;bottom:24px;left:23px;right:auto;width:2px;height:auto;background:linear-gradient(180deg,#9fbdd6,#e6b77a,#b9a6d1,#7fb39a)}
+  .intro-step{display:grid;grid-template-columns:48px 1fr;column-gap:12px;text-align:left;padding:0}
+  .intro-step-icon{grid-row:1/3;margin:0}
+  .intro-case{flex-direction:column;align-items:flex-start}
+  .intro-team-grid{grid-template-columns:1fr}
+}

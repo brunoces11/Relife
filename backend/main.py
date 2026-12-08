@@ -23,6 +23,14 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v77.html": "index_v77.html",
+    "/app_v77.js": "app_v77.js",
+    "/export/export.js": "export/export.js",
+    "/export/export.css": "export/export.css",
+    "/ontology/ontology.js": "ontology/ontology.js",
+    "/ontology/ontology.css": "ontology/ontology.css",
+    "/relife-intro-v60.js": "relife-intro-v60.js",
+    "/relife-intro-v60.css": "relife-intro-v60.css",
     "/index_v76.html": "index_v76.html",
     "/index_v75.html": "index_v75.html",
     "/index_v74.html": "index_v74.html",
@@ -523,7 +531,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v76.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v77.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
