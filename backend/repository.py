@@ -480,58 +480,67 @@ def situations_for_person(person, actions, records=()):
 
 
 def create_submission(conn, payload, key, fingerprint, person_id=None, attachments=()):
-    def work():
-        previous = _existing_submission(conn, key, fingerprint, allow_pending=bool(attachments))
-        if previous:
-            return previous
-        operator, sequence = _operator(conn, payload.operator_id)
-        if person_id is None:
-            if not isinstance(payload, InitialSubmission):
-                raise DomainError("invalid_submission", 422)
-            person = Person(id=uuid4(), code=f"{operator.code}-{sequence:03d}",
-                            operator_id=operator.id, sequence=sequence, initial=payload.person,
-                            current_age=payload.person.age)
-            _create(conn, "Person", _props(person))
-            _link(conn, "Operator", operator.id, "REGISTERED", "Person", person.id)
-            conn.execute("MATCH (o:Operator {id: $id}) SET o.next_sequence = $next",
-                         {"id": str(operator.id), "next": sequence + 1}).consume()
-        else:
-            person = _model(Person, _get(conn, "Person", person_id))
-            if payload.corrects_record_id:
-                original = _model(Record, _get(conn, "Record", payload.corrects_record_id))
-                if original.person_id != person.id:
-                    raise DomainError("not_found", 404)
-        submission = Submission(id=uuid4(), operator_id=operator.id, person_id=person.id,
-                                record_id=uuid4(), received_at=datetime.now(timezone.utc),
-                                status="pending" if attachments else "completed")
-        _create(conn, "Submission", {**_props(submission), "idempotency_key": key, "fingerprint": fingerprint})
-        record = _record(conn, submission, payload.record, getattr(payload, "corrects_record_id", None))
-        if payload.action is not None:
-            if payload.action.type == "IDENTIFIED":
-                raise DomainError("use_person_identification", 422)
-            _create_action(conn, person.id, operator.id, payload.action, record_id=record.id)
-        rows = conn.execute("MATCH (p:Person {id: $id})-[:HAS_ATTACHMENT]->(a:Attachment) "
-                            "RETURN a.stored_name AS name", {"id": str(person.id)}).data() if attachments else []
-        sequences = []
-        for row in rows:
-            match = re.fullmatch(re.escape(person.code) + r"_([1-9][0-9]*)\.[a-z0-9]+", row["name"])
-            if not match:
-                raise RuntimeError("Nome de anexo inconsistente no grafo")
-            sequences.append(int(match.group(1)))
-        next_sequence = max(sequences, default=0) + 1
-        for sequence, part in enumerate(attachments, next_sequence):
-            attachment = Attachment(id=part["id"], submission_id=submission.id,
-                                    person_id=person.id, record_id=submission.record_id,
-                                    original_name=part["original_name"],
-                                    stored_name=f'{person.code}_{sequence}{part["extension"]}',
-                                    content_type=part["content_type"], size=part["size"],
-                                    sha256=part["sha256"], status="pending")
-            _create(conn, "Attachment", _props(attachment))
-            _link(conn, "Submission", submission.id, "CONTAINS", "Attachment", attachment.id)
-            _link(conn, "Person", person.id, "HAS_ATTACHMENT", "Attachment", attachment.id)
-            _link(conn, "Record", submission.record_id, "HAS_ATTACHMENT", "Attachment", attachment.id)
-        return submission
-    return _transaction(conn, work)
+    return _transaction(conn, lambda: _save_submission(conn, payload, key, fingerprint, person_id, attachments))
+
+
+def create_submission_batch(conn, submissions):
+    return _transaction(conn, lambda: [
+        _save_submission(conn, payload, key, fingerprint, person_id, ())
+        for payload, key, fingerprint, person_id in submissions
+    ])
+
+
+def _save_submission(conn, payload, key, fingerprint, person_id, attachments):
+    previous = _existing_submission(conn, key, fingerprint, allow_pending=bool(attachments))
+    if previous:
+        return previous
+    operator, sequence = _operator(conn, payload.operator_id)
+    if person_id is None:
+        if not isinstance(payload, InitialSubmission):
+            raise DomainError("invalid_submission", 422)
+        person = Person(id=uuid4(), code=f"{operator.code}-{sequence:03d}",
+                        operator_id=operator.id, sequence=sequence, initial=payload.person,
+                        current_age=payload.person.age)
+        _create(conn, "Person", _props(person))
+        _link(conn, "Operator", operator.id, "REGISTERED", "Person", person.id)
+        conn.execute("MATCH (o:Operator {id: $id}) SET o.next_sequence = $next",
+                     {"id": str(operator.id), "next": sequence + 1}).consume()
+    else:
+        person = _model(Person, _get(conn, "Person", person_id))
+        if payload.corrects_record_id:
+            original = _model(Record, _get(conn, "Record", payload.corrects_record_id))
+            if original.person_id != person.id:
+                raise DomainError("not_found", 404)
+    submission = Submission(id=uuid4(), operator_id=operator.id, person_id=person.id,
+                            record_id=uuid4(), received_at=datetime.now(timezone.utc),
+                            status="pending" if attachments else "completed")
+    _create(conn, "Submission", {**_props(submission), "idempotency_key": key, "fingerprint": fingerprint})
+    record = _record(conn, submission, payload.record, getattr(payload, "corrects_record_id", None))
+    if payload.action is not None:
+        if payload.action.type == "IDENTIFIED":
+            raise DomainError("use_person_identification", 422)
+        _create_action(conn, person.id, operator.id, payload.action, record_id=record.id)
+    rows = conn.execute("MATCH (p:Person {id: $id})-[:HAS_ATTACHMENT]->(a:Attachment) "
+                        "RETURN a.stored_name AS name", {"id": str(person.id)}).data() if attachments else []
+    sequences = []
+    for row in rows:
+        match = re.fullmatch(re.escape(person.code) + r"_([1-9][0-9]*)\.[a-z0-9]+", row["name"])
+        if not match:
+            raise RuntimeError("Nome de anexo inconsistente no grafo")
+        sequences.append(int(match.group(1)))
+    next_sequence = max(sequences, default=0) + 1
+    for sequence, part in enumerate(attachments, next_sequence):
+        attachment = Attachment(id=part["id"], submission_id=submission.id,
+                                person_id=person.id, record_id=submission.record_id,
+                                original_name=part["original_name"],
+                                stored_name=f'{person.code}_{sequence}{part["extension"]}',
+                                content_type=part["content_type"], size=part["size"],
+                                sha256=part["sha256"], status="pending")
+        _create(conn, "Attachment", _props(attachment))
+        _link(conn, "Submission", submission.id, "CONTAINS", "Attachment", attachment.id)
+        _link(conn, "Person", person.id, "HAS_ATTACHMENT", "Attachment", attachment.id)
+        _link(conn, "Record", submission.record_id, "HAS_ATTACHMENT", "Attachment", attachment.id)
+    return submission
 
 
 def submission_attachments(conn, submission_id):
