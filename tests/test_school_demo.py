@@ -55,10 +55,10 @@ def test_school_community_expansion_preserves_existing_batches(monkeypatch, tmp_
     people = [record for record in records if "person" not in record]
     children = [person for person in people if person["age"] < 12]
     girls = [person for person in children if person["perfil_sintetico"]["genero"] == "feminino"]
-    assert len(records) == 50
-    assert len(people) == 46
+    assert len(records) == 54
+    assert len(people) == 50
     assert sum(record["age"] < 12 for record in records) == 25
-    assert len({record["id"] for record in records}) == 50
+    assert len({record["id"] for record in records}) == 54
     assert sum(person["perfil_sintetico"]["ascendencia_informada"] == "europeia" for person in children) / len(children) >= .55
     assert len(girls) / len(children) >= .60
     european_girls = [person for person in girls if person["perfil_sintetico"]["ascendencia_informada"] == "europeia"]
@@ -72,10 +72,12 @@ def test_school_community_expansion_preserves_existing_batches(monkeypatch, tmp_
         assert client.post(f"{endpoint}/school").status_code == 200
         response = client.post(f"{endpoint}/package-4")
         assert response.status_code == 200, response.text
-        assert response.json()[-1]["created"] == 23
-        assert response.json()[-1]["applied"]
+        assert response.json()[4]["created"] == 23
+        assert response.json()[4]["applied"]
         assert client.post(f"{endpoint}/package-4").json() == response.json()
         assert client.get("/api/people/table").json()["total"] == 43
+        assert client.post(f"{endpoint}/package-5").status_code == 200
+        assert client.get("/api/people/table").json()["total"] == 47
         assert len(client.get("/api/demo/school/match").json()["records"]) == 6
 
 
@@ -92,7 +94,7 @@ def test_school_observations_and_locations_follow_contracts():
 
     records = DATASET["people"] + [record for package in DATASET["packages"] for record in package["records"]]
     people = {record["id"]: record for record in records if "person" not in record}
-    assert len(people) == 46
+    assert len(people) == 50
     for record in records:
         assert record["location"] in locations
         if "person" in record:
@@ -105,3 +107,62 @@ def test_school_observations_and_locations_follow_contracts():
         assert traits.glass is profile["usa_oculos"]
         assert traits.height_cm.minimum <= profile["altura_cm_aproximada"] <= traits.height_cm.maximum
         assert traits.weight_kg.minimum <= profile["peso_kg_aproximado"] <= traits.weight_kg.maximum
+
+
+def test_school_scenario_actions_produce_valid_situations():
+    from collections import Counter, defaultdict
+    from datetime import datetime
+    from types import SimpleNamespace
+    from uuid import NAMESPACE_URL, uuid5
+
+    from backend.contracts import Action, ActionDecisionInput, ActionInput, Source
+    from backend.repository import situations_for_person
+    from backend.school_demo import DATASET
+
+    identifier = lambda value: uuid5(NAMESPACE_URL, f"school-scenario:{value}")
+    records = DATASET["people"] + [record for package in DATASET["packages"] for record in package["records"]]
+    people = {record["id"]: record for record in records if "person" not in record}
+    locations = {item["id"] for item in DATASET["locations"]}
+    operators = {item["id"] for item in DATASET["scenario_operators"]}
+    action_items = DATASET["scenario_actions"]
+    by_id = {item["id"]: item for item in action_items}
+    assert len(by_id) == len(action_items)
+    decisions = {item["action"]: item for item in DATASET["scenario_decisions"]}
+    assert len(decisions) == 2
+    for action_id, decision in decisions.items():
+        assert action_id in by_id and decision["operator"] in operators
+        ActionDecisionInput.model_validate({"expected_revision": 1, "status": decision["status"],
+            "reason": decision["reason"], "source": decision["source"], "operator_id": identifier(decision["operator"])})
+
+    actions = defaultdict(list)
+    for item in action_items:
+        assert item["person"] in people and item["operator"] in operators and item["location"] in locations
+        related_id = item.get("related_action")
+        if related_id:
+            related = by_id[related_id]
+            assert related["person"] == item["person"] and related["type"] == "CARE_STARTED"
+            assert item["type"] == "DISCHARGED" and related["occurred_at"] < item["occurred_at"]
+        payload = {"type": item["type"], "occurred_at": item["occurred_at"], "time_precision": item["time_precision"],
+                   "location_id": identifier(item["location"]), "source": item["source"],
+                   "related_action_id": identifier(related_id) if related_id else None}
+        parsed = ActionInput.model_validate(payload)
+        action = Action(id=identifier(item["id"]), person_id=identifier(item["person"]),
+                        recorded_by=identifier(item["operator"]), received_at=datetime.fromisoformat(item["occurred_at"]),
+                        confirmation=decisions.get(item["id"], {}).get("status", "reported"), **parsed.model_dump())
+        actions[item["person"]].append({"action": action})
+
+    first = people["p01"]
+    actions["p01"].append({"action": Action(id=identifier("original-p01"), person_id=identifier("p01"),
+        recorded_by=identifier("school-team"), type=first["action"], received_at=datetime.fromisoformat("2026-12-03T08:15:00-03:00"),
+        source=Source(supplied_by=first["source"]))})
+    codes = Counter()
+    for person_id, person in people.items():
+        simulated_person = SimpleNamespace(initial=SimpleNamespace(name=person["name"]), identification=None)
+        situations = situations_for_person(simulated_person, actions[person_id])
+        assert situations, person_id
+        codes.update({situation.code for situation in situations})
+    assert codes["DISC"] == 2
+    assert codes["DECE"] == 2
+    assert codes["MISS"] == 1
+    assert codes["UNID"] == 1
+    assert all(codes[code] > 0 for code in ("CARE", "INTA", "HOME"))

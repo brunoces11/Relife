@@ -73,7 +73,11 @@
         "weight_kg": {
           "minimum": 28,
           "maximum": 32
-        }
+        },
+        "sex": "female",
+        "eyes": "castanhos",
+        "build": "esguia",
+        "clothing": "uniforme escolar azul"
       }
     },
     {
@@ -112,7 +116,11 @@
         "weight_kg": {
           "minimum": 27,
           "maximum": 31
-        }
+        },
+        "sex": "female",
+        "eyes": "castanhos",
+        "build": "média",
+        "clothing": "uniforme escolar azul"
       }
     },
     {
@@ -151,7 +159,11 @@
         "weight_kg": {
           "minimum": 29,
           "maximum": 33
-        }
+        },
+        "sex": "female",
+        "eyes": "verdes",
+        "build": "robusta",
+        "clothing": "uniforme escolar azul"
       }
     },
     {
@@ -190,7 +202,11 @@
         "weight_kg": {
           "minimum": 25,
           "maximum": 29
-        }
+        },
+        "sex": "female",
+        "eyes": "azuis",
+        "build": "esguia",
+        "clothing": "uniforme escolar azul"
       }
     },
     {
@@ -229,7 +245,11 @@
         "weight_kg": {
           "minimum": 32,
           "maximum": 36
-        }
+        },
+        "sex": "female",
+        "eyes": "castanhos",
+        "build": "média",
+        "clothing": "uniforme escolar azul"
       }
     },
     {
@@ -268,7 +288,11 @@
         "weight_kg": {
           "minimum": 28,
           "maximum": 32
-        }
+        },
+        "sex": "female",
+        "eyes": "castanhos",
+        "build": "robusta",
+        "clothing": "uniforme escolar azul"
       }
     },
     {
@@ -307,7 +331,11 @@
         "weight_kg": {
           "minimum": 33,
           "maximum": 37
-        }
+        },
+        "sex": "female",
+        "eyes": "verdes",
+        "build": "esguia",
+        "clothing": "uniforme escolar azul"
       }
     },
     {
@@ -340,7 +368,11 @@
         "weight_kg": {
           "minimum": 23,
           "maximum": 27
-        }
+        },
+        "sex": "female",
+        "eyes": "azuis",
+        "build": "média",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -373,7 +405,11 @@
         "weight_kg": {
           "minimum": 37,
           "maximum": 41
-        }
+        },
+        "sex": "male",
+        "eyes": "castanhos",
+        "build": "robusta",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -406,7 +442,11 @@
         "weight_kg": {
           "minimum": 36,
           "maximum": 40
-        }
+        },
+        "sex": "male",
+        "eyes": "castanhos",
+        "build": "esguia",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -439,7 +479,11 @@
         "weight_kg": {
           "minimum": 24,
           "maximum": 28
-        }
+        },
+        "sex": "female",
+        "eyes": "verdes",
+        "build": "média",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -472,7 +516,11 @@
         "weight_kg": {
           "minimum": 26,
           "maximum": 30
-        }
+        },
+        "sex": "female",
+        "eyes": "azuis",
+        "build": "robusta",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -505,7 +553,11 @@
         "weight_kg": {
           "minimum": 36,
           "maximum": 40
-        }
+        },
+        "sex": "female",
+        "eyes": "castanhos",
+        "build": "esguia",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -538,7 +590,11 @@
         "weight_kg": {
           "minimum": 40,
           "maximum": 44
-        }
+        },
+        "sex": "male",
+        "eyes": "castanhos",
+        "build": "média",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -571,7 +627,11 @@
         "weight_kg": {
           "minimum": 27,
           "maximum": 31
-        }
+        },
+        "sex": "male",
+        "eyes": "verdes",
+        "build": "robusta",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -604,7 +664,11 @@
         "weight_kg": {
           "minimum": 41,
           "maximum": 45
-        }
+        },
+        "sex": "female",
+        "eyes": "azuis",
+        "build": "esguia",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -637,7 +701,11 @@
         "weight_kg": {
           "minimum": 32,
           "maximum": 36
-        }
+        },
+        "sex": "male",
+        "eyes": "castanhos",
+        "build": "média",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -670,7 +738,11 @@
         "weight_kg": {
           "minimum": 23,
           "maximum": 27
-        }
+        },
+        "sex": "female",
+        "eyes": "castanhos",
+        "build": "robusta",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -703,7 +775,11 @@
         "weight_kg": {
           "minimum": 38,
           "maximum": 42
-        }
+        },
+        "sex": "male",
+        "eyes": "verdes",
+        "build": "esguia",
+        "clothing": "roupa escolar casual"
       }
     },
     {
@@ -736,7 +812,11 @@
         "weight_kg": {
           "minimum": 26,
           "maximum": 30
-        }
+        },
+        "sex": "female",
+        "eyes": "azuis",
+        "build": "média",
+        "clothing": "roupa escolar casual"
       }
     }
   ],
@@ -775,7 +855,11 @@
             "weight_kg": {
               "minimum": 37,
               "maximum": 41
-            }
+            },
+            "sex": "female",
+            "eyes": "castanhos",
+            "build": "robusta",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -827,7 +911,11 @@
             "weight_kg": {
               "minimum": 36,
               "maximum": 40
-            }
+            },
+            "sex": "male",
+            "eyes": "castanhos",
+            "build": "esguia",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -879,7 +967,11 @@
             "weight_kg": {
               "minimum": 35,
               "maximum": 39
-            }
+            },
+            "sex": "female",
+            "eyes": "verdes",
+            "build": "média",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -942,7 +1034,11 @@
             "weight_kg": {
               "minimum": 45,
               "maximum": 49
-            }
+            },
+            "sex": "female",
+            "eyes": "azuis",
+            "build": "robusta",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -975,7 +1071,11 @@
             "weight_kg": {
               "minimum": 50,
               "maximum": 54
-            }
+            },
+            "sex": "male",
+            "eyes": "castanhos",
+            "build": "esguia",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -1008,7 +1108,11 @@
             "weight_kg": {
               "minimum": 52,
               "maximum": 56
-            }
+            },
+            "sex": "female",
+            "eyes": "castanhos",
+            "build": "média",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -1041,7 +1145,11 @@
             "weight_kg": {
               "minimum": 54,
               "maximum": 58
-            }
+            },
+            "sex": "female",
+            "eyes": "verdes",
+            "build": "robusta",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -1074,7 +1182,11 @@
             "weight_kg": {
               "minimum": 44,
               "maximum": 48
-            }
+            },
+            "sex": "male",
+            "eyes": "azuis",
+            "build": "esguia",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -1107,7 +1219,11 @@
             "weight_kg": {
               "minimum": 51,
               "maximum": 55
-            }
+            },
+            "sex": "female",
+            "eyes": "castanhos",
+            "build": "média",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -1140,7 +1256,11 @@
             "weight_kg": {
               "minimum": 52,
               "maximum": 56
-            }
+            },
+            "sex": "male",
+            "eyes": "castanhos",
+            "build": "robusta",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -1173,7 +1293,11 @@
             "weight_kg": {
               "minimum": 50,
               "maximum": 54
-            }
+            },
+            "sex": "female",
+            "eyes": "verdes",
+            "build": "esguia",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -1206,7 +1330,11 @@
             "weight_kg": {
               "minimum": 60,
               "maximum": 64
-            }
+            },
+            "sex": "male",
+            "eyes": "azuis",
+            "build": "média",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -1239,7 +1367,11 @@
             "weight_kg": {
               "minimum": 44,
               "maximum": 48
-            }
+            },
+            "sex": "female",
+            "eyes": "castanhos",
+            "build": "robusta",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -1272,7 +1404,11 @@
             "weight_kg": {
               "minimum": 63,
               "maximum": 67
-            }
+            },
+            "sex": "male",
+            "eyes": "castanhos",
+            "build": "esguia",
+            "clothing": "roupa escolar casual"
           }
         },
         {
@@ -1305,7 +1441,11 @@
             "weight_kg": {
               "minimum": 62,
               "maximum": 66
-            }
+            },
+            "sex": "female",
+            "eyes": "verdes",
+            "build": "média",
+            "clothing": "roupa casual"
           }
         },
         {
@@ -1338,7 +1478,11 @@
             "weight_kg": {
               "minimum": 77,
               "maximum": 81
-            }
+            },
+            "sex": "male",
+            "eyes": "azuis",
+            "build": "robusta",
+            "clothing": "roupa casual"
           }
         },
         {
@@ -1371,7 +1515,11 @@
             "weight_kg": {
               "minimum": 60,
               "maximum": 64
-            }
+            },
+            "sex": "female",
+            "eyes": "castanhos",
+            "build": "esguia",
+            "clothing": "roupa casual"
           }
         },
         {
@@ -1404,7 +1552,11 @@
             "weight_kg": {
               "minimum": 71,
               "maximum": 75
-            }
+            },
+            "sex": "male",
+            "eyes": "castanhos",
+            "build": "média",
+            "clothing": "roupa casual"
           }
         },
         {
@@ -1437,7 +1589,11 @@
             "weight_kg": {
               "minimum": 67,
               "maximum": 71
-            }
+            },
+            "sex": "female",
+            "eyes": "verdes",
+            "build": "robusta",
+            "clothing": "roupa casual"
           }
         },
         {
@@ -1470,7 +1626,11 @@
             "weight_kg": {
               "minimum": 78,
               "maximum": 82
-            }
+            },
+            "sex": "male",
+            "eyes": "azuis",
+            "build": "esguia",
+            "clothing": "roupa casual"
           }
         },
         {
@@ -1503,7 +1663,11 @@
             "weight_kg": {
               "minimum": 64,
               "maximum": 68
-            }
+            },
+            "sex": "female",
+            "eyes": "castanhos",
+            "build": "média",
+            "clothing": "roupa casual"
           }
         },
         {
@@ -1536,7 +1700,11 @@
             "weight_kg": {
               "minimum": 76,
               "maximum": 80
-            }
+            },
+            "sex": "male",
+            "eyes": "castanhos",
+            "build": "robusta",
+            "clothing": "roupa casual"
           }
         },
         {
@@ -1569,7 +1737,11 @@
             "weight_kg": {
               "minimum": 65,
               "maximum": 69
-            }
+            },
+            "sex": "female",
+            "eyes": "verdes",
+            "build": "esguia",
+            "clothing": "roupa casual"
           }
         },
         {
@@ -1602,7 +1774,11 @@
             "weight_kg": {
               "minimum": 73,
               "maximum": 77
-            }
+            },
+            "sex": "male",
+            "eyes": "azuis",
+            "build": "média",
+            "clothing": "roupa casual"
           }
         },
         {
@@ -1635,7 +1811,11 @@
             "weight_kg": {
               "minimum": 68,
               "maximum": 72
-            }
+            },
+            "sex": "female",
+            "eyes": "castanhos",
+            "build": "robusta",
+            "clothing": "roupa casual"
           }
         },
         {
@@ -1668,7 +1848,165 @@
             "weight_kg": {
               "minimum": 66,
               "maximum": 70
-            }
+            },
+            "sex": "male",
+            "eyes": "castanhos",
+            "build": "esguia",
+            "clothing": "roupa casual"
+          }
+        }
+      ]
+    },
+    {
+      "id": "package-5",
+      "title": "Cadastros adicionais da comunidade escolar",
+      "records": [
+        {
+          "id": "community-24",
+          "name": "Raquel Barros",
+          "age": 14,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de aluna vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:24",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "latino-americana",
+            "cor_pele": "morena",
+            "cor_cabelo": "castanho",
+            "altura_cm_aproximada": 158,
+            "peso_kg_aproximado": 49,
+            "usa_oculos": true
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "castanho",
+            "glass": true,
+            "height_cm": {
+              "minimum": 156,
+              "maximum": 160
+            },
+            "weight_kg": {
+              "minimum": 47,
+              "maximum": 51
+            },
+            "sex": "female",
+            "eyes": "verdes",
+            "build": "média",
+            "clothing": "roupa escolar casual"
+          }
+        },
+        {
+          "id": "community-25",
+          "name": "Rosana Lima",
+          "age": 39,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de responsável por aluno vinculada à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:25",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "feminino",
+            "ascendencia_informada": "africana",
+            "cor_pele": "negra",
+            "cor_cabelo": "preto",
+            "altura_cm_aproximada": 165,
+            "peso_kg_aproximado": 68,
+            "usa_oculos": false
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "preto",
+            "glass": false,
+            "height_cm": {
+              "minimum": 163,
+              "maximum": 167
+            },
+            "weight_kg": {
+              "minimum": 66,
+              "maximum": 70
+            },
+            "sex": "female",
+            "eyes": "azuis",
+            "build": "robusta",
+            "clothing": "roupa casual"
+          }
+        },
+        {
+          "id": "community-26",
+          "name": "Caio Oliveira",
+          "age": 44,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de funcionário da escola vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:26",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "europeia",
+            "cor_pele": "clara",
+            "cor_cabelo": "castanho",
+            "altura_cm_aproximada": 175,
+            "peso_kg_aproximado": 78,
+            "usa_oculos": true
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "castanho",
+            "glass": true,
+            "height_cm": {
+              "minimum": 173,
+              "maximum": 177
+            },
+            "weight_kg": {
+              "minimum": 76,
+              "maximum": 80
+            },
+            "sex": "male",
+            "eyes": "castanhos",
+            "build": "esguia",
+            "clothing": "roupa casual"
+          }
+        },
+        {
+          "id": "community-27",
+          "name": "Alberto Dias",
+          "age": 70,
+          "evidence": [],
+          "location": "Centro comunitário Girassol",
+          "source": "Cadastro fictício do ponto de atendimento",
+          "description": "Registro sintético de avô de aluna vinculado à comunidade da Escola Ipê Azul no ponto de atendimento.",
+          "time": "14:27",
+          "action": "SIGHTED",
+          "perfil_sintetico": {
+            "genero": "masculino",
+            "ascendencia_informada": "latino-americana",
+            "cor_pele": "morena",
+            "cor_cabelo": "grisalho",
+            "altura_cm_aproximada": 169,
+            "peso_kg_aproximado": 72,
+            "usa_oculos": true
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "grisalho",
+            "glass": true,
+            "height_cm": {
+              "minimum": 167,
+              "maximum": 171
+            },
+            "weight_kg": {
+              "minimum": 70,
+              "maximum": 74
+            },
+            "sex": "male",
+            "eyes": "castanhos",
+            "build": "média",
+            "clothing": "roupa casual"
           }
         }
       ]
@@ -1720,5 +2058,755 @@
   "synthetic_measurement_margin": {
     "height_cm": 2,
     "weight_kg": 2
-  }
+  },
+  "synthetic_profile_note": "Sexo, gênero, aparência, medidas e ascendência foram criados para o exercício fictício; ascendência não é inferência de etnia.",
+  "scenario_operators": [
+    {
+      "id": "school-team",
+      "declared_name": "Demo · Escola Ipê Azul",
+      "role": "Equipe de registro do exercício"
+    }
+  ],
+  "scenario_actions": [
+    {
+      "id": "scenario-p02",
+      "person": "p02",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p03",
+      "person": "p03",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p04",
+      "person": "p04",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p05",
+      "person": "p05",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p06",
+      "person": "p06",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p07",
+      "person": "p07",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p08",
+      "person": "p08",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p09",
+      "person": "p09",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p10",
+      "person": "p10",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p11",
+      "person": "p11",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p12",
+      "person": "p12",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p13",
+      "person": "p13",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p14",
+      "person": "p14",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p15",
+      "person": "p15",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p16",
+      "person": "p16",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p17",
+      "person": "p17",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p18",
+      "person": "p18",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p19",
+      "person": "p19",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-p20",
+      "person": "p20",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-new-1",
+      "person": "new-1",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-new-2",
+      "person": "new-2",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-new-3",
+      "person": "new-3",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-01",
+      "person": "community-01",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-02",
+      "person": "community-02",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-03",
+      "person": "community-03",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-04",
+      "person": "community-04",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-05",
+      "person": "community-05",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-06",
+      "person": "community-06",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-07",
+      "person": "community-07",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-08",
+      "person": "community-08",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-09",
+      "person": "community-09",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-10",
+      "person": "community-10",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-11",
+      "person": "community-11",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-12",
+      "person": "community-12",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-13",
+      "person": "community-13",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-14",
+      "person": "community-14",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-15",
+      "person": "community-15",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-16",
+      "person": "community-16",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-17",
+      "person": "community-17",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-18",
+      "person": "community-18",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-19",
+      "person": "community-19",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-20",
+      "person": "community-20",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-21",
+      "person": "community-21",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-22",
+      "person": "community-22",
+      "operator": "school-team",
+      "type": "DEATH_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-23",
+      "person": "community-23",
+      "operator": "school-team",
+      "type": "DEATH_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-24",
+      "person": "community-24",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-25",
+      "person": "community-25",
+      "operator": "school-team",
+      "type": "CARE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-26",
+      "person": "community-26",
+      "operator": "school-team",
+      "type": "INTAKE_STARTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "shelter",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-community-27",
+      "person": "community-27",
+      "operator": "school-team",
+      "type": "HOMELESS_REPORTED",
+      "occurred_at": "2026-12-03T16:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "community",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-discharge-community-12",
+      "person": "community-12",
+      "operator": "school-team",
+      "type": "DISCHARGED",
+      "occurred_at": "2026-12-03T17:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "related_action": "scenario-community-12",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    },
+    {
+      "id": "scenario-discharge-community-13",
+      "person": "community-13",
+      "operator": "school-team",
+      "type": "DISCHARGED",
+      "occurred_at": "2026-12-03T17:00:00-03:00",
+      "time_precision": "approximate",
+      "location": "health",
+      "related_action": "scenario-community-13",
+      "source": {
+        "supplied_by": "Equipe fictícia de registro da Escola Ipê Azul",
+        "classification": "Exercício sintético",
+        "note": "Situação fictícia para demonstração; ação relatada pela equipe."
+      }
+    }
+  ],
+  "scenario_decisions": [
+    {
+      "id": "confirm-discharge-community-12",
+      "action": "scenario-discharge-community-12",
+      "operator": "school-team",
+      "status": "confirmed",
+      "reason": "Alta fictícia conferida pela equipe de atendimento no exercício.",
+      "source": {
+        "supplied_by": "Equipe fictícia de atendimento",
+        "classification": "Revisão de exercício sintético"
+      }
+    },
+    {
+      "id": "confirm-discharge-community-13",
+      "action": "scenario-discharge-community-13",
+      "operator": "school-team",
+      "status": "confirmed",
+      "reason": "Alta fictícia conferida pela equipe de atendimento no exercício.",
+      "source": {
+        "supplied_by": "Equipe fictícia de atendimento",
+        "classification": "Revisão de exercício sintético"
+      }
+    }
+  ]
 }
