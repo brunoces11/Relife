@@ -285,8 +285,9 @@
           .embedded .match-card-details { background: #fff; }
           @media (max-width: 950px) { .embedded .match-candidate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .embedded .match-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .embedded .match-filter-hint, .embedded .match-filter-actions { grid-column: 1 / -1; grid-row: auto; } .embedded .match-filter-actions { display: flex; } }
           @media (max-width: 650px) { .embedded main { padding: 16px 12px 0; } .embedded .match-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; } .embedded .match-profile, .embedded .match-stats, .embedded .match-results { grid-column: 1; grid-row: auto; } .embedded .match-profile { border-radius: 18px; } .embedded .match-profile-portrait { max-width: 280px; margin: auto; } .embedded .match-stats { border-radius: 12px; } .embedded .match-results { padding: 0 14px 14px; } .embedded .match-filters { margin: 0 -14px; padding: 12px 14px; } }
-          .embedded .match-filters { grid-template-columns: repeat(3, minmax(56px, 1fr)) max-content; gap: 6px; overflow-x: auto; }
-          .embedded .match-filters > .match-filter-actions { grid-column: 4; grid-row: 1; display: flex; white-space: nowrap; }
+          .embedded .match-filters { grid-template-columns: repeat(3, minmax(56px, 1fr)) max-content; gap: 8px; overflow-x: auto; }
+          .embedded .match-filters > .match-filter-actions { grid-column: 4; grid-row: 1; display: flex; gap: 8px; white-space: nowrap; }
+          .embedded .match-filters > label.match-filter:nth-of-type(-n+3) > select { appearance: none; padding-right: 26px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2324384a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 12px 12px; }
           @media (min-width: 951px) { .embedded .match-filters { grid-template-columns: repeat(3, minmax(56px, 1fr)) max-content minmax(0, 3fr); } }
         `;
         document.addEventListener('load', event => {
