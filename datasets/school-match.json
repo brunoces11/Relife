@@ -61,6 +61,19 @@
         "altura_cm_aproximada": 134,
         "peso_kg_aproximado": 30,
         "usa_oculos": true
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "castanho",
+        "glass": true,
+        "height_cm": {
+          "minimum": 132,
+          "maximum": 136
+        },
+        "weight_kg": {
+          "minimum": 28,
+          "maximum": 32
+        }
       }
     },
     {
@@ -87,6 +100,19 @@
         "altura_cm_aproximada": 132,
         "peso_kg_aproximado": 29,
         "usa_oculos": true
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "castanho",
+        "glass": true,
+        "height_cm": {
+          "minimum": 130,
+          "maximum": 134
+        },
+        "weight_kg": {
+          "minimum": 27,
+          "maximum": 31
+        }
       }
     },
     {
@@ -113,6 +139,19 @@
         "altura_cm_aproximada": 136,
         "peso_kg_aproximado": 31,
         "usa_oculos": true
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "castanho",
+        "glass": true,
+        "height_cm": {
+          "minimum": 134,
+          "maximum": 138
+        },
+        "weight_kg": {
+          "minimum": 29,
+          "maximum": 33
+        }
       }
     },
     {
@@ -139,6 +178,19 @@
         "altura_cm_aproximada": 129,
         "peso_kg_aproximado": 27,
         "usa_oculos": false
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "castanho",
+        "glass": false,
+        "height_cm": {
+          "minimum": 127,
+          "maximum": 131
+        },
+        "weight_kg": {
+          "minimum": 25,
+          "maximum": 29
+        }
       }
     },
     {
@@ -165,6 +217,19 @@
         "altura_cm_aproximada": 139,
         "peso_kg_aproximado": 34,
         "usa_oculos": true
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "castanho",
+        "glass": true,
+        "height_cm": {
+          "minimum": 137,
+          "maximum": 141
+        },
+        "weight_kg": {
+          "minimum": 32,
+          "maximum": 36
+        }
       }
     },
     {
@@ -191,6 +256,19 @@
         "altura_cm_aproximada": 133,
         "peso_kg_aproximado": 30,
         "usa_oculos": false
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "castanho",
+        "glass": false,
+        "height_cm": {
+          "minimum": 131,
+          "maximum": 135
+        },
+        "weight_kg": {
+          "minimum": 28,
+          "maximum": 32
+        }
       }
     },
     {
@@ -217,6 +295,19 @@
         "altura_cm_aproximada": 140,
         "peso_kg_aproximado": 35,
         "usa_oculos": true
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "castanho",
+        "glass": true,
+        "height_cm": {
+          "minimum": 138,
+          "maximum": 142
+        },
+        "weight_kg": {
+          "minimum": 33,
+          "maximum": 37
+        }
       }
     },
     {
@@ -237,6 +328,19 @@
         "altura_cm_aproximada": 123,
         "peso_kg_aproximado": 25,
         "usa_oculos": false
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "preto",
+        "glass": false,
+        "height_cm": {
+          "minimum": 121,
+          "maximum": 125
+        },
+        "weight_kg": {
+          "minimum": 23,
+          "maximum": 27
+        }
       }
     },
     {
@@ -257,6 +361,19 @@
         "altura_cm_aproximada": 146,
         "peso_kg_aproximado": 39,
         "usa_oculos": false
+      },
+      "traits": {
+        "gender": "masculino",
+        "hair": "loiro",
+        "glass": false,
+        "height_cm": {
+          "minimum": 144,
+          "maximum": 148
+        },
+        "weight_kg": {
+          "minimum": 37,
+          "maximum": 41
+        }
       }
     },
     {
@@ -277,6 +394,19 @@
         "altura_cm_aproximada": 144,
         "peso_kg_aproximado": 38,
         "usa_oculos": true
+      },
+      "traits": {
+        "gender": "masculino",
+        "hair": "castanho",
+        "glass": true,
+        "height_cm": {
+          "minimum": 142,
+          "maximum": 146
+        },
+        "weight_kg": {
+          "minimum": 36,
+          "maximum": 40
+        }
       }
     },
     {
@@ -297,6 +427,19 @@
         "altura_cm_aproximada": 124,
         "peso_kg_aproximado": 26,
         "usa_oculos": true
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "loiro",
+        "glass": true,
+        "height_cm": {
+          "minimum": 122,
+          "maximum": 126
+        },
+        "weight_kg": {
+          "minimum": 24,
+          "maximum": 28
+        }
       }
     },
     {
@@ -317,6 +460,19 @@
         "altura_cm_aproximada": 129,
         "peso_kg_aproximado": 28,
         "usa_oculos": false
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "loiro",
+        "glass": false,
+        "height_cm": {
+          "minimum": 127,
+          "maximum": 131
+        },
+        "weight_kg": {
+          "minimum": 26,
+          "maximum": 30
+        }
       }
     },
     {
@@ -337,6 +493,19 @@
         "altura_cm_aproximada": 145,
         "peso_kg_aproximado": 38,
         "usa_oculos": true
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "loiro",
+        "glass": true,
+        "height_cm": {
+          "minimum": 143,
+          "maximum": 147
+        },
+        "weight_kg": {
+          "minimum": 36,
+          "maximum": 40
+        }
       }
     },
     {
@@ -357,6 +526,19 @@
         "altura_cm_aproximada": 150,
         "peso_kg_aproximado": 42,
         "usa_oculos": false
+      },
+      "traits": {
+        "gender": "masculino",
+        "hair": "castanho",
+        "glass": false,
+        "height_cm": {
+          "minimum": 148,
+          "maximum": 152
+        },
+        "weight_kg": {
+          "minimum": 40,
+          "maximum": 44
+        }
       }
     },
     {
@@ -377,6 +559,19 @@
         "altura_cm_aproximada": 130,
         "peso_kg_aproximado": 29,
         "usa_oculos": false
+      },
+      "traits": {
+        "gender": "masculino",
+        "hair": "preto",
+        "glass": false,
+        "height_cm": {
+          "minimum": 128,
+          "maximum": 132
+        },
+        "weight_kg": {
+          "minimum": 27,
+          "maximum": 31
+        }
       }
     },
     {
@@ -397,6 +592,19 @@
         "altura_cm_aproximada": 151,
         "peso_kg_aproximado": 43,
         "usa_oculos": true
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "castanho",
+        "glass": true,
+        "height_cm": {
+          "minimum": 149,
+          "maximum": 153
+        },
+        "weight_kg": {
+          "minimum": 41,
+          "maximum": 45
+        }
       }
     },
     {
@@ -417,6 +625,19 @@
         "altura_cm_aproximada": 140,
         "peso_kg_aproximado": 34,
         "usa_oculos": false
+      },
+      "traits": {
+        "gender": "masculino",
+        "hair": "castanho",
+        "glass": false,
+        "height_cm": {
+          "minimum": 138,
+          "maximum": 142
+        },
+        "weight_kg": {
+          "minimum": 32,
+          "maximum": 36
+        }
       }
     },
     {
@@ -437,6 +658,19 @@
         "altura_cm_aproximada": 125,
         "peso_kg_aproximado": 25,
         "usa_oculos": true
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "loiro",
+        "glass": true,
+        "height_cm": {
+          "minimum": 123,
+          "maximum": 127
+        },
+        "weight_kg": {
+          "minimum": 23,
+          "maximum": 27
+        }
       }
     },
     {
@@ -457,6 +691,19 @@
         "altura_cm_aproximada": 147,
         "peso_kg_aproximado": 40,
         "usa_oculos": false
+      },
+      "traits": {
+        "gender": "masculino",
+        "hair": "preto",
+        "glass": false,
+        "height_cm": {
+          "minimum": 145,
+          "maximum": 149
+        },
+        "weight_kg": {
+          "minimum": 38,
+          "maximum": 42
+        }
       }
     },
     {
@@ -477,6 +724,19 @@
         "altura_cm_aproximada": 130,
         "peso_kg_aproximado": 28,
         "usa_oculos": true
+      },
+      "traits": {
+        "gender": "feminino",
+        "hair": "loiro",
+        "glass": true,
+        "height_cm": {
+          "minimum": 128,
+          "maximum": 132
+        },
+        "weight_kg": {
+          "minimum": 26,
+          "maximum": 30
+        }
       }
     }
   ],
@@ -503,6 +763,19 @@
             "altura_cm_aproximada": 146,
             "peso_kg_aproximado": 39,
             "usa_oculos": false
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "loiro",
+            "glass": false,
+            "height_cm": {
+              "minimum": 144,
+              "maximum": 148
+            },
+            "weight_kg": {
+              "minimum": 37,
+              "maximum": 41
+            }
           }
         },
         {
@@ -542,6 +815,19 @@
             "altura_cm_aproximada": 145,
             "peso_kg_aproximado": 38,
             "usa_oculos": false
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "castanho",
+            "glass": false,
+            "height_cm": {
+              "minimum": 143,
+              "maximum": 147
+            },
+            "weight_kg": {
+              "minimum": 36,
+              "maximum": 40
+            }
           }
         },
         {
@@ -581,6 +867,19 @@
             "altura_cm_aproximada": 144,
             "peso_kg_aproximado": 37,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "ruivo",
+            "glass": true,
+            "height_cm": {
+              "minimum": 142,
+              "maximum": 146
+            },
+            "weight_kg": {
+              "minimum": 35,
+              "maximum": 39
+            }
           }
         },
         {
@@ -631,6 +930,19 @@
             "altura_cm_aproximada": 155,
             "peso_kg_aproximado": 47,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "castanho",
+            "glass": true,
+            "height_cm": {
+              "minimum": 153,
+              "maximum": 157
+            },
+            "weight_kg": {
+              "minimum": 45,
+              "maximum": 49
+            }
           }
         },
         {
@@ -651,6 +963,19 @@
             "altura_cm_aproximada": 162,
             "peso_kg_aproximado": 52,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "preto",
+            "glass": true,
+            "height_cm": {
+              "minimum": 160,
+              "maximum": 164
+            },
+            "weight_kg": {
+              "minimum": 50,
+              "maximum": 54
+            }
           }
         },
         {
@@ -671,6 +996,19 @@
             "altura_cm_aproximada": 160,
             "peso_kg_aproximado": 54,
             "usa_oculos": false
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "preto",
+            "glass": false,
+            "height_cm": {
+              "minimum": 158,
+              "maximum": 162
+            },
+            "weight_kg": {
+              "minimum": 52,
+              "maximum": 56
+            }
           }
         },
         {
@@ -691,6 +1029,19 @@
             "altura_cm_aproximada": 165,
             "peso_kg_aproximado": 56,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "loiro",
+            "glass": true,
+            "height_cm": {
+              "minimum": 163,
+              "maximum": 167
+            },
+            "weight_kg": {
+              "minimum": 54,
+              "maximum": 58
+            }
           }
         },
         {
@@ -711,6 +1062,19 @@
             "altura_cm_aproximada": 156,
             "peso_kg_aproximado": 46,
             "usa_oculos": false
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "castanho",
+            "glass": false,
+            "height_cm": {
+              "minimum": 154,
+              "maximum": 158
+            },
+            "weight_kg": {
+              "minimum": 44,
+              "maximum": 48
+            }
           }
         },
         {
@@ -731,6 +1095,19 @@
             "altura_cm_aproximada": 162,
             "peso_kg_aproximado": 53,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "preto",
+            "glass": true,
+            "height_cm": {
+              "minimum": 160,
+              "maximum": 164
+            },
+            "weight_kg": {
+              "minimum": 51,
+              "maximum": 55
+            }
           }
         },
         {
@@ -751,6 +1128,19 @@
             "altura_cm_aproximada": 164,
             "peso_kg_aproximado": 54,
             "usa_oculos": false
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "preto",
+            "glass": false,
+            "height_cm": {
+              "minimum": 162,
+              "maximum": 166
+            },
+            "weight_kg": {
+              "minimum": 52,
+              "maximum": 56
+            }
           }
         },
         {
@@ -771,6 +1161,19 @@
             "altura_cm_aproximada": 161,
             "peso_kg_aproximado": 52,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "ruivo",
+            "glass": true,
+            "height_cm": {
+              "minimum": 159,
+              "maximum": 163
+            },
+            "weight_kg": {
+              "minimum": 50,
+              "maximum": 54
+            }
           }
         },
         {
@@ -791,6 +1194,19 @@
             "altura_cm_aproximada": 171,
             "peso_kg_aproximado": 62,
             "usa_oculos": false
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "castanho",
+            "glass": false,
+            "height_cm": {
+              "minimum": 169,
+              "maximum": 173
+            },
+            "weight_kg": {
+              "minimum": 60,
+              "maximum": 64
+            }
           }
         },
         {
@@ -811,6 +1227,19 @@
             "altura_cm_aproximada": 154,
             "peso_kg_aproximado": 46,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "preto",
+            "glass": true,
+            "height_cm": {
+              "minimum": 152,
+              "maximum": 156
+            },
+            "weight_kg": {
+              "minimum": 44,
+              "maximum": 48
+            }
           }
         },
         {
@@ -831,6 +1260,19 @@
             "altura_cm_aproximada": 173,
             "peso_kg_aproximado": 65,
             "usa_oculos": false
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "preto",
+            "glass": false,
+            "height_cm": {
+              "minimum": 171,
+              "maximum": 175
+            },
+            "weight_kg": {
+              "minimum": 63,
+              "maximum": 67
+            }
           }
         },
         {
@@ -851,6 +1293,19 @@
             "altura_cm_aproximada": 165,
             "peso_kg_aproximado": 64,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "castanho",
+            "glass": true,
+            "height_cm": {
+              "minimum": 163,
+              "maximum": 167
+            },
+            "weight_kg": {
+              "minimum": 62,
+              "maximum": 66
+            }
           }
         },
         {
@@ -871,6 +1326,19 @@
             "altura_cm_aproximada": 176,
             "peso_kg_aproximado": 79,
             "usa_oculos": false
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "castanho",
+            "glass": false,
+            "height_cm": {
+              "minimum": 174,
+              "maximum": 178
+            },
+            "weight_kg": {
+              "minimum": 77,
+              "maximum": 81
+            }
           }
         },
         {
@@ -891,6 +1359,19 @@
             "altura_cm_aproximada": 163,
             "peso_kg_aproximado": 62,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "preto",
+            "glass": true,
+            "height_cm": {
+              "minimum": 161,
+              "maximum": 165
+            },
+            "weight_kg": {
+              "minimum": 60,
+              "maximum": 64
+            }
           }
         },
         {
@@ -911,6 +1392,19 @@
             "altura_cm_aproximada": 174,
             "peso_kg_aproximado": 73,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "preto",
+            "glass": true,
+            "height_cm": {
+              "minimum": 172,
+              "maximum": 176
+            },
+            "weight_kg": {
+              "minimum": 71,
+              "maximum": 75
+            }
           }
         },
         {
@@ -931,6 +1425,19 @@
             "altura_cm_aproximada": 167,
             "peso_kg_aproximado": 69,
             "usa_oculos": false
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "castanho",
+            "glass": false,
+            "height_cm": {
+              "minimum": 165,
+              "maximum": 169
+            },
+            "weight_kg": {
+              "minimum": 67,
+              "maximum": 71
+            }
           }
         },
         {
@@ -951,6 +1458,19 @@
             "altura_cm_aproximada": 175,
             "peso_kg_aproximado": 80,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "grisalho",
+            "glass": true,
+            "height_cm": {
+              "minimum": 173,
+              "maximum": 177
+            },
+            "weight_kg": {
+              "minimum": 78,
+              "maximum": 82
+            }
           }
         },
         {
@@ -971,6 +1491,19 @@
             "altura_cm_aproximada": 164,
             "peso_kg_aproximado": 66,
             "usa_oculos": false
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "preto",
+            "glass": false,
+            "height_cm": {
+              "minimum": 162,
+              "maximum": 166
+            },
+            "weight_kg": {
+              "minimum": 64,
+              "maximum": 68
+            }
           }
         },
         {
@@ -991,6 +1524,19 @@
             "altura_cm_aproximada": 172,
             "peso_kg_aproximado": 78,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "grisalho",
+            "glass": true,
+            "height_cm": {
+              "minimum": 170,
+              "maximum": 174
+            },
+            "weight_kg": {
+              "minimum": 76,
+              "maximum": 80
+            }
           }
         },
         {
@@ -1011,6 +1557,19 @@
             "altura_cm_aproximada": 158,
             "peso_kg_aproximado": 67,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "grisalho",
+            "glass": true,
+            "height_cm": {
+              "minimum": 156,
+              "maximum": 160
+            },
+            "weight_kg": {
+              "minimum": 65,
+              "maximum": 69
+            }
           }
         },
         {
@@ -1031,6 +1590,19 @@
             "altura_cm_aproximada": 170,
             "peso_kg_aproximado": 75,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "grisalho",
+            "glass": true,
+            "height_cm": {
+              "minimum": 168,
+              "maximum": 172
+            },
+            "weight_kg": {
+              "minimum": 73,
+              "maximum": 77
+            }
           }
         },
         {
@@ -1051,6 +1623,19 @@
             "altura_cm_aproximada": 160,
             "peso_kg_aproximado": 70,
             "usa_oculos": false
+          },
+          "traits": {
+            "gender": "feminino",
+            "hair": "grisalho",
+            "glass": false,
+            "height_cm": {
+              "minimum": 158,
+              "maximum": 162
+            },
+            "weight_kg": {
+              "minimum": 68,
+              "maximum": 72
+            }
           }
         },
         {
@@ -1071,9 +1656,69 @@
             "altura_cm_aproximada": 168,
             "peso_kg_aproximado": 68,
             "usa_oculos": true
+          },
+          "traits": {
+            "gender": "masculino",
+            "hair": "grisalho",
+            "glass": true,
+            "height_cm": {
+              "minimum": 166,
+              "maximum": 170
+            },
+            "weight_kg": {
+              "minimum": 66,
+              "maximum": 70
+            }
           }
         }
       ]
     }
-  ]
+  ],
+  "locations": [
+    {
+      "id": "school",
+      "description": "Escola Ipê Azul",
+      "kind": "school",
+      "operational_role": "registration",
+      "latitude": -30.0202,
+      "longitude": -51.2144
+    },
+    {
+      "id": "community",
+      "description": "Centro comunitário Girassol",
+      "kind": "other",
+      "operational_role": "registration",
+      "latitude": -30.0158,
+      "longitude": -51.2082
+    },
+    {
+      "id": "shelter",
+      "description": "Abrigo Ipê Azul",
+      "kind": "shelter",
+      "operational_role": "shelter",
+      "latitude": -30.0134,
+      "longitude": -51.216
+    },
+    {
+      "id": "health",
+      "description": "Posto de saúde Girassol",
+      "kind": "aid_post",
+      "operational_role": "care",
+      "latitude": -30.035,
+      "longitude": -51.2097
+    },
+    {
+      "id": "reunion",
+      "description": "Ponto de reencontro Ipê Azul",
+      "kind": "other",
+      "operational_role": "registration",
+      "latitude": -30.0221,
+      "longitude": -51.2028
+    }
+  ],
+  "location_coordinates_are_synthetic": true,
+  "synthetic_measurement_margin": {
+    "height_cm": 2,
+    "weight_kg": 2
+  }
 }

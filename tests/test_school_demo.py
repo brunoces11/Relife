@@ -77,3 +77,31 @@ def test_school_community_expansion_preserves_existing_batches(monkeypatch, tmp_
         assert client.post(f"{endpoint}/package-4").json() == response.json()
         assert client.get("/api/people/table").json()["total"] == 43
         assert len(client.get("/api/demo/school/match").json()["records"]) == 6
+
+
+def test_school_observations_and_locations_follow_contracts():
+    from backend.contracts import LocationInput, ObservedTraits
+    from backend.school_demo import DATASET
+
+    locations = {item["description"]: item for item in DATASET["locations"]}
+    assert DATASET["location_coordinates_are_synthetic"] is True
+    assert len(locations) == len(DATASET["locations"]) == 5
+    for item in locations.values():
+        location = LocationInput.model_validate({key: value for key, value in item.items() if key != "id"})
+        assert location.latitude is not None and location.longitude is not None
+
+    records = DATASET["people"] + [record for package in DATASET["packages"] for record in package["records"]]
+    people = {record["id"]: record for record in records if "person" not in record}
+    assert len(people) == 46
+    for record in records:
+        assert record["location"] in locations
+        if "person" in record:
+            assert record["person"] in people
+            continue
+        profile = record["perfil_sintetico"]
+        traits = ObservedTraits.model_validate(record["traits"])
+        assert traits.gender == profile["genero"]
+        assert traits.hair == profile["cor_cabelo"]
+        assert traits.glass is profile["usa_oculos"]
+        assert traits.height_cm.minimum <= profile["altura_cm_aproximada"] <= traits.height_cm.maximum
+        assert traits.weight_kg.minimum <= profile["peso_kg_aproximado"] <= traits.weight_kg.maximum
