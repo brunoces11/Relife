@@ -33,6 +33,8 @@ ASSETS = {
     "/index_v57.html": "index_v57.html",
     "/index_v58.html": "index_v58.html",
     "/index_v59.html": "index_v59.html",
+    "/index_v60.html": "index_v60.html",
+    "/app_v60.js": "app_v60.js",
     "/index_v49.html": "index_v49.html",
     "/operators/operators_v49.js": "operators/operators_v49.js",
     "/people-dashboard/people_v49.js": "people-dashboard/people_v49.js",
@@ -487,7 +489,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v59.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v60.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/import", include_in_schema=False)
