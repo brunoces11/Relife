@@ -1,5 +1,6 @@
 import asyncio
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -12,6 +13,21 @@ def configured(monkeypatch, tmp_path):
     monkeypatch.setenv("RELIFE_DATABASE_PATH", str(path))
     monkeypatch.setenv("RELATE_DURABILITY_MODE", "full")
     return path
+
+
+def test_current_dashboard_and_versioned_routes():
+    async def check_routes():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            current = await client.get("/")
+            latest = await client.get("/index_v60.html")
+            previous = await client.get("/index_v59.html")
+            assert current.status_code == latest.status_code == previous.status_code == 200
+            assert current.content == latest.content
+            assert current.content != previous.content
+            assert current.headers["cache-control"] == "no-store"
+
+    asyncio.run(check_routes())
 
 
 def test_dashboard_reads_static_examples_without_writing_to_operational_graph(configured):
