@@ -23,6 +23,7 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/maps/demo_v82.js": "maps/demo_v82.js",
     "/index_v82.html": "index_v82.html",
     "/app_v82.js": "app_v82.js",
     "/index_v81.html": "index_v81.html",
