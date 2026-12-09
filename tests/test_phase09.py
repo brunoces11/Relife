@@ -12,7 +12,7 @@ def test_current_dashboard_serves_g6_and_keeps_legacy_assets(monkeypatch, tmp_pa
         page = client.get('/')
         assert page.status_code == 200
         assert '/graph/g6-5.1.1.min.js' in page.text
-        assert '/graph/graph_v62.js' in page.text
+        assert '/graph/graph_v93.js' in page.text
         assert 'cytoscape' not in page.text.lower()
         for asset in ('/graph/g6-5.1.1.min.js', '/graph/graph_v13.js', '/graph/graph_v14.js', '/graph/graph_v15.js', '/graph/graph_v16.js', '/graph/graph_v17.js', '/graph/graph_v19.js', '/graph/graph_v14.css',
                       '/graph/graph_v48.js', '/graph/graph_v50.js', '/graph/graph_v51.js', '/graph/graph_v52.js',

@@ -213,3 +213,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v91.html`: deriva da v90; move os pontos de atendimento para o início do Dashboard, acrescenta ícones de localização e usa cinza chumbo nos cabeçalhos selecionados.
 
 - `index_v92.html`: deriva da v91; destaca as legendas do gráfico, amplia as séries simuladas para 30 dias e permite zoom horizontal por arraste ou teclado.
+
+- `index_v93.html`: derivada da v92; usa `graph/graph_v93.js` para adaptar o canvas do Graph ao redimensionamento da área disponível.

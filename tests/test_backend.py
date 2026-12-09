@@ -68,7 +68,7 @@ def test_routes_and_static_allowlist(configured):
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
         assert 'src="./tabular/tabular_v63.js"' in client.get("/").text
         assert 'src="./maps/demo_v82.js"' in client.get("/").text
-        assert 'src="./graph/graph_v62.js"' in client.get("/").text
+        assert 'src="./graph/graph_v93.js"' in client.get("/").text
         assert 'src="/import-assets/app_v10.js"' in client.get("/import").text
         assert client.get("/people-dashboard/people_v45.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.js").status_code == 200
