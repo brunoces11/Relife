@@ -712,6 +712,11 @@ async def dashboard():
     return FileResponse(ROOT / "index_v93.html", headers={"Cache-Control": "no-store"})
 
 
+@app.get("/landing", include_in_schema=False)
+async def landing_page():
+    return FileResponse(ROOT / "landing/index.html", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/images/{filename}", include_in_schema=False)
 async def person_image(filename: str):
     if len(filename) > 100 or not re.fullmatch(r"[a-z0-9-]+_[a-z0-9_]+\.png", filename):
