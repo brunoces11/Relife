@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
     "/landing/index.html": "landing/index.html",
     "/landing/index_v1.html": "landing/index_v1.html",
+    "/landing/index_v2.html": "landing/index_v2.html",
     "/people-dashboard/overview_v92.css": "people-dashboard/overview_v92.css",
     "/people-dashboard/overview_v92.js": "people-dashboard/overview_v92.js",
     "/index_v93.html": "index_v93.html",
@@ -716,7 +717,7 @@ async def dashboard():
 
 @app.get("/landing", include_in_schema=False)
 async def landing_page():
-    return FileResponse(ROOT / "landing/index_v1.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "landing/index_v2.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/images/{filename}", include_in_schema=False)

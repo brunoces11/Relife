@@ -51,6 +51,7 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 ### Histórico de versões
 
 - `landing/index_v1.html`: derivada de `landing/index.html`; atualiza a chamada da hero, padroniza RELIFE em caixa alta e adiciona uma rede interativa demonstrativa com retratos e detalhes.
+- `landing/index_v2.html`: derivada de `landing/index_v1.html`; integra o Target Mode, amplia a marca e os textos do cabeçalho e distribui a rede interativa em uma área maior com conexões animadas.
 
 - `index.html`: painel original.
 - `index_v1.html`: derivada do `index.html`; carrega o Target Mode (JavaScript e CSS puros em `target-mode/`, cópia da referência standalone da skill `target-mode`) uma vez no `<head>`, ativado por Ctrl + Shift + H. Depois, moldura removida (`<style>` no próprio HTML): o app ocupa a tela inteira, sem margem, borda, cantos nem sombra.
