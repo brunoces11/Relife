@@ -197,3 +197,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v83.html`: deriva da v82 e apresenta retratos do diretório images no perfil e no Match operacional, usando iniciais quando indisponíveis; o Match usa `conform/public/index_v75.html` e `match/operational_v83.js`.
 
 - `index_v84.html`: deriva da v83 e usa a v76 para o Match demonstrativo, com Dashboard e STATS consultando a mesma conexão Relate. O Match operacional usa a v75.
+
+- `index_v85.html`: deriva da v84 e apresenta Dashboard demonstrativo, com Stats, sete séries temporais, fichas e quatro pontos de atendimento. A visão operacional anterior continua disponível abaixo da demonstração.
