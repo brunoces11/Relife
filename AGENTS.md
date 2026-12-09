@@ -50,6 +50,8 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 ### Histórico de versões
 
+- `landing/index_v1.html`: derivada de `landing/index.html`; atualiza a chamada da hero, padroniza RELIFE em caixa alta e adiciona uma rede interativa demonstrativa com retratos e detalhes.
+
 - `index.html`: painel original.
 - `index_v1.html`: derivada do `index.html`; carrega o Target Mode (JavaScript e CSS puros em `target-mode/`, cópia da referência standalone da skill `target-mode`) uma vez no `<head>`, ativado por Ctrl + Shift + H. Depois, moldura removida (`<style>` no próprio HTML): o app ocupa a tela inteira, sem margem, borda, cantos nem sombra.
 - `index_v2.html`: derivada do `index_v1.html`; variação cromática mais neutra e adulta em `styles_v2.css` (cópia do `styles.css`): base branca e cinza neutro, azul `#336d99` como primária, toques de vermelho `#c65d55` (Localidade) e verde `#4f8a70` (Dados de campo), com fundos pastel de cada cor. Depois, acima de 760px, o sidebar fica fixo na altura da tela (`position:sticky`), a `.sidebar-content` rola sozinha quando não cabe, e o perfil (`.profile-wrap`) fica sempre visível no rodapé, fora dessa rolagem.
