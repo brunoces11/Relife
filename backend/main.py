@@ -717,7 +717,22 @@ async def dashboard():
 
 @app.get("/landing", include_in_schema=False)
 async def landing_page():
-    return FileResponse(ROOT / "landing/index.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "landing/index_v1.html", headers={"Cache-Control": "no-store"})
+
+
+CREDITS_IMAGES = {"bruno-cesar.jpg", "ricardo.jpg"}
+
+
+@app.get("/credits", include_in_schema=False)
+async def credits_page():
+    return FileResponse(ROOT / "credits/index.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/credits/{filename}", include_in_schema=False)
+async def credits_image(filename: str):
+    if filename not in CREDITS_IMAGES:
+        raise HTTPException(status_code=404, detail="Imagem não encontrada")
+    return FileResponse(ROOT / "credits" / filename, media_type="image/jpeg", headers={"X-Content-Type-Options": "nosniff"})
 
 
 @app.get("/images/{filename}", include_in_schema=False)
