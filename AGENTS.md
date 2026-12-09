@@ -199,3 +199,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v84.html`: deriva da v83 e usa a v76 para o Match demonstrativo, com Dashboard e STATS consultando a mesma conexão Relate. O Match operacional usa a v75.
 
 - `index_v85.html`: deriva da v84 e apresenta Dashboard demonstrativo, com Stats, sete séries temporais, fichas e quatro pontos de atendimento. A visão operacional anterior continua disponível abaixo da demonstração.
+
+- `index_v86.html`: deriva da v85 e mantém a cruz e os ícones acionáveis da barra lateral visíveis quando compactada.
