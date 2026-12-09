@@ -24,6 +24,11 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/people-dashboard/people_v90.js": "people-dashboard/people_v90.js",
+    "/people-dashboard/overview_v90.css": "people-dashboard/overview_v90.css",
+    "/people-dashboard/overview_v90.js": "people-dashboard/overview_v90.js",
+    "/app_v90.js": "app_v90.js",
+    "/index_v90.html": "index_v90.html",
     "/index_v89.html": "index_v89.html",
     "/chat-sidebar/chat-sidebar_v89.js": "chat-sidebar/chat-sidebar_v89.js",
     "/index_v88.html": "index_v88.html",
@@ -696,7 +701,7 @@ async def ready(request: Request):
 @app.get("/", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v89.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v90.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/images/{filename}", include_in_schema=False)

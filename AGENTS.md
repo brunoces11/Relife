@@ -207,3 +207,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v88.html`: deriva da v87; permite a quebra dos controles do Match operacional sem rolagem e altera o título para Missing People.
 
 - `index_v89.html`: deriva da v88; amplia a tipografia do chat, destaca negritos Markdown e remove o subtítulo do cabeçalho usando `chat-sidebar/chat-sidebar_v89.js`.
+
+- `index_v90.html`: deriva da v89, com Dashboard em inglês, dados contextuais por situação e ajustes de tipografia, espaços e cores.
