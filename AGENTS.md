@@ -209,3 +209,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v89.html`: deriva da v88; amplia a tipografia do chat, destaca negritos Markdown e remove o subtítulo do cabeçalho usando `chat-sidebar/chat-sidebar_v89.js`.
 
 - `index_v90.html`: deriva da v89, com Dashboard em inglês, dados contextuais por situação e ajustes de tipografia, espaços e cores.
+
+- `index_v91.html`: deriva da v90; move os pontos de atendimento para o início do Dashboard, acrescenta ícones de localização e usa cinza chumbo nos cabeçalhos selecionados.

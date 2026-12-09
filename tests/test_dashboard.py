@@ -42,6 +42,10 @@ def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
         assert page.text.startswith("<!doctype html>")
         assert "app_v90.js" in page.text
         assert client.get("/dashboard").text == page.text
+        assert "overview_v91.js" in page.text
+        assert "overview_v91.css" in page.text
+        assert client.get("/people-dashboard/overview_v91.js").status_code == 200
+        assert client.get("/people-dashboard/overview_v91.css").status_code == 200
         assert client.get("/people-dashboard/overview_v90.js").status_code == 200
         assert client.get("/people-dashboard/overview_v90.css").status_code == 200
         assert "chat-sidebar_v89.js" in page.text
