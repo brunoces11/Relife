@@ -65,7 +65,7 @@ def _snapshot(conn):
                 provenance[key] = {"record_id": record.id, "observed_at": record.occurred_at,
                                    "source": record.source, "location_context": record.location_context}
         profiles[person.id] = {
-            "id": person.id, "code": person.code,
+            "id": person.id, "code": person.code, "image_filename": person.image_filename,
             "name": person.identification.name if person.identification else person.initial.name,
             "age": person.current_age, "traits": person.initial.characteristics,
             "observations": ObservedTraits.model_validate(values) if values else None,

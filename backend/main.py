@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 import hashlib
 import json
+import re
 from pathlib import Path
 from uuid import UUID
 
@@ -23,6 +24,10 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v83.html": "index_v83.html",
+    "/app_v83.js": "app_v83.js",
+    "/match/operational_v83.js": "match/operational_v83.js",
+    "/people-dashboard/people_v83.js": "people-dashboard/people_v83.js",
     "/maps/demo_v82.js": "maps/demo_v82.js",
     "/index_v82.html": "index_v82.html",
     "/app_v82.js": "app_v82.js",
@@ -618,7 +623,18 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v82.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v83.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/images/{filename}", include_in_schema=False)
+async def person_image(filename: str):
+    if len(filename) > 100 or not re.fullmatch(r"[a-z0-9-]+_[a-z0-9_]+\.png", filename):
+        raise HTTPException(status_code=404, detail="Imagem não encontrada")
+    directory = (ROOT / "images").resolve()
+    image = (directory / filename).resolve()
+    if image.parent != directory or not image.is_file():
+        raise HTTPException(status_code=404, detail="Imagem não encontrada")
+    return FileResponse(image, media_type="image/png", headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
 
 
 @app.get("/import", include_in_schema=False)

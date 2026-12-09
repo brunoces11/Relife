@@ -40,7 +40,7 @@ def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
         page = client.get("/")
         assert page.status_code == 200
         assert page.text.startswith("<!doctype html>")
-        assert "app_v82.js" in page.text
+        assert "app_v83.js" in page.text
         assert "chat-sidebar_v80.js" in page.text
         assert "graph_v62.js" in page.text
         for asset in (
@@ -53,6 +53,22 @@ def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
             "/graph/graph_v52.js",
         ):
             assert client.get(asset).status_code == 200
+
+
+def test_person_image_route_serves_only_valid_existing_filenames(configured, monkeypatch, tmp_path):
+    from backend import main
+    from PIL import Image
+
+    directory = tmp_path / 'images'
+    directory.mkdir()
+    Image.new('RGB', (2, 2), 'red').save(directory / 'p01_maria.png')
+    monkeypatch.setattr(main, 'ROOT', tmp_path)
+    with TestClient(app) as client:
+        response = client.get('/images/p01_maria.png')
+        assert response.status_code == 200
+        assert response.headers['content-type'] == 'image/png'
+        assert client.get('/images/p02_sem_nome.png').status_code == 404
+        assert client.get('/images/not-valid.txt').status_code == 404
 
 
 def test_dashboard_examples_are_reloaded_from_static_file_after_restart(configured):

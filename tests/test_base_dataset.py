@@ -21,6 +21,9 @@ def test_base_school_is_persistent_idempotent_and_queryable(monkeypatch, tmp_pat
         match = client.get('/api/match/searches').json()
         assert match['missing'] == 1
         assert match['located'] == 0
+        candidates = client.get(f"/api/match/searches/{match['searches'][0]['id']}/candidates?auto=false").json()
+        assert candidates['target']['image_filename'] == 'p01_maria.png'
+        assert all(item['image_filename'] for item in candidates['items'])
         situations = client.get('/api/dashboard/situations').json()
         assert situations['people'] == 50
         assert sum(situations['counts']['DISC'].values()) == 2

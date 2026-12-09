@@ -6,6 +6,8 @@ This local review build extends the original RELIFE dashboard from commit `7cac2
 
 The application initializes the synthetic school base from `datasets/school-match.json` once per database, preserving existing records. A persistent completion marker prevents repeated imports; interrupted imports can resume without duplicating records. The base contains fictional people, reports, georeferenced locations, actions and review decisions. Disable automatic initialization with `RELIFE_BASE_DATASET_ENABLED=false` when a database must not contain demonstration data. A database containing the older school demonstration load is rejected until it is migrated, to prevent duplicates.
 
+Place synthetic PNG portraits in the root `images/` directory using the `image_filename` from each school dataset person, for example `p01_maria.png`. The Match and person profile display the portrait when available and use initials otherwise. Include the images in version control and rebuild the container when distributing new portraits.
+
 The shared database at `data/base-compartilhada/graph/relife.rl` is versioned with the project and used by default when `RELIFE_DATABASE_PATH` is not set. New branches based on a commit containing this file receive its saved records and identifiers. Commit and push database changes to share them; existing branches need to merge or update from that commit. A configured `RELIFE_DATABASE_PATH` overrides this default. The server's persistent database remains separate and is not overwritten on deploy.
 
 
