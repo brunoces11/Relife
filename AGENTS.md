@@ -22,13 +22,28 @@ O arquivo `CONCEITO_RELIFE.TXT`, na raiz do projeto, é a referência principal 
 
 - Está explicitamente autorizado e é obrigatório, ao final de cada tarefa solicitada pelo usuário que alterar arquivos deste projeto, executar automaticamente o commit e o push para o GitHub, sem pedir nova confirmação. Esta autorização inclui alterações de código, configurações e documentação.
 - Conclua a implementação, execute as verificações pertinentes e revise o diff antes do commit. Depois do full push commit, aplique e verifique a versão na instância local em execução como última etapa operacional, conforme a regra de prioridade no início deste arquivo.
-- Inclua no commit somente as alterações pertencentes à tarefa concluída. Preserve e não inclua alterações preexistentes ou arquivos alheios à solicitação; não use `git add .` ou `git add -A` indiscriminadamente.
+- O full push inclui automaticamente todas as alterações dos arquivos já versionados, inclusive preexistentes, `images/` e `data/base-compartilhada/graph/relife.rl`. Não escolha nem omita arquivos por avaliação do LLM. Inclua também arquivos novos não ignorados, exceto novos arquivos em `data/` e `.codex-attachments/` (bancos de testes, backups e anexos da conversa); essas exclusões são fixas e não excluem modificações em arquivos já versionados.
 - Faça o commit na branch em que a tarefa foi executada e o push para a branch de mesmo nome no remoto `origin` (`https://github.com/brunoces11/Relife.git`); na configuração atual, `main` para `origin/main`. Se necessário, configure o upstream dessa mesma branch, sem trocar de branch apenas para realizar o envio.
 - Use uma mensagem de commit personalizada, sucinta e em português, que descreva claramente as modificações efetivamente feitas na tarefa. Evite mensagens genéricas.
 - Não crie commits vazios nem faça commit ou push em tarefas sem alterações de arquivos, como perguntas, análises e planejamento.
 - Nunca use `--force`, `--no-verify` ou equivalentes sem pedido explícito do usuário. Se alguma verificação, o commit ou o push falhar, informe o erro exato e não contorne a falha nem declare sucesso.
 - Uma instrução explícita do usuário para não fazer commit ou push em determinada tarefa prevalece sobre esta autorização.
 - Ao concluir uma tarefa com execução, responda de forma extremamente sucinta: comece com "Na última execução eu executei:" e apresente uma lista numerada curta e condensada das principais tarefas realizadas. Se houver full push commit, inclua na lista que ele foi feito e sua mensagem. Informe falhas ou pendências relevantes, quando houver.
+
+### Execução determinística obrigatória
+
+- Execute o comando abaixo na raiz do projeto, substituindo somente a mensagem do commit. Não o substitua por seleção manual de caminhos. A revisão do diff continua obrigatória; se houver conflito, segredo exposto ou impedimento, interrompa e informe, sem excluir arquivos silenciosamente.
+- Antes da captura do banco, garanta ausência de gravações concorrentes usando o `MaintenanceLock` existente; se necessário, encerre graciosamente a instância local identificada e retome-a após o push conforme as regras acima. Não copie nem versione um banco em gravação, e não substitua o banco do VPS por consequência deste procedimento.
+- Execute somente quando houver alterações para registrar. O comando inclui todas as mudanças rastreadas por `git commit -am`, impede novos arquivos previamente staged nas pastas excluídas, verifica pendências e interrompe diante de qualquer falha.
+
+```powershell
+& { $branchAtual = git branch --show-current; if ($LASTEXITCODE -ne 0 -or -not $branchAtual) { throw 'Branch inválida.' }; $novosExcluidos = git diff --cached --name-only --diff-filter=A -- data .codex-attachments; if ($LASTEXITCODE -ne 0 -or $novosExcluidos) { throw 'Há arquivos novos staged nas pastas excluídas; interrompa e informe.' }; git add -A -- . ':(top,exclude)data/**' ':(top,exclude).codex-attachments/**'; if ($LASTEXITCODE -ne 0) { throw 'Falha no git add.' }; git commit -am 'MENSAGEM_PERSONALIZADA_EM_PORTUGUES'; if ($LASTEXITCODE -ne 0) { throw 'Falha no commit.' }; git diff --quiet HEAD --; if ($LASTEXITCODE -ne 0) { throw 'Restam alterações rastreadas fora do commit.' }; $novosPendentes = git ls-files --others --exclude-standard -- . ':(top,exclude)data/**' ':(top,exclude).codex-attachments/**'; if ($LASTEXITCODE -ne 0 -or $novosPendentes) { throw 'Restam arquivos novos elegíveis fora do commit.' }; git push --set-upstream origin $branchAtual; if ($LASTEXITCODE -ne 0) { throw 'Falha no push.' } }
+```
+
+**O que este código faz exatamente?**
+
+1. Inclui automaticamente arquivos novos elegíveis e todas as alterações já versionadas, incluindo o banco Relate, sem escolha manual de arquivos.
+2. Cria o commit, verifica se algo elegível ficou de fora e envia a mesma branch ao `origin`, parando em caso de erro.
 
 ## Versionamento do front-end (obrigatório)
 
