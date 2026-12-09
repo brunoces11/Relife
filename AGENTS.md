@@ -50,6 +50,11 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 ### Histórico de versões
 
+- `landing/index_v1.html`: derivada de `landing/index.html`; atualiza a chamada da hero, padroniza RELIFE em caixa alta e adiciona uma rede interativa demonstrativa com retratos e detalhes.
+- `landing/index_v2.html`: derivada de `landing/index_v1.html`; integra o Target Mode, amplia a marca e os textos do cabeçalho e distribui a rede interativa em uma área maior com conexões animadas.
+- `landing/index_v3.html`: derivada de `landing/index_v2.html`; define a largura da área interativa, protege o arraste em ambos os eixos e mantém o nó RELIFE fixo no centro.
+- `landing/index_v4.html`: derivada de `landing/index_v3.html`; permite arrastar o nó RELIFE e gira a rede em uma projeção orbital 3D controlada pelo cursor.
+
 - `index.html`: painel original.
 - `index_v1.html`: derivada do `index.html`; carrega o Target Mode (JavaScript e CSS puros em `target-mode/`, cópia da referência standalone da skill `target-mode`) uma vez no `<head>`, ativado por Ctrl + Shift + H. Depois, moldura removida (`<style>` no próprio HTML): o app ocupa a tela inteira, sem margem, borda, cantos nem sombra.
 - `index_v2.html`: derivada do `index_v1.html`; variação cromática mais neutra e adulta em `styles_v2.css` (cópia do `styles.css`): base branca e cinza neutro, azul `#336d99` como primária, toques de vermelho `#c65d55` (Localidade) e verde `#4f8a70` (Dados de campo), com fundos pastel de cada cor. Depois, acima de 760px, o sidebar fica fixo na altura da tela (`position:sticky`), a `.sidebar-content` rola sozinha quando não cabe, e o perfil (`.profile-wrap`) fica sempre visível no rodapé, fora dessa rolagem.
@@ -218,5 +223,6 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v94.html`: derivada da v93; usa `ontology/ontology_v94.js` e `ontology/ontology_v94.css` para alinhar Project Ontology ao modelo persistido: quatro nós primários (Person, Operator, Action, Location), nós de suporte (Record, Submission, ActionDecision, Attachment, PersonRevision, PersonMatch), Supply como recurso operacional sem relações e Situation como projeção derivada; desenha as 31 relações persistidas com direção e rótulo do backend, mantém o painel dinâmico à direita com campos, enums, opcionais e divergências, e acrescenta um catálogo recolhível.
 
-- `landing/index_v1.html`: derivada de `landing/index.html`; acrescenta o link Créditos no menu e no rodapé, apontando para a nova página `/credits` (`credits/index.html`, com retratos em `credits/`).
+- `landing/index_v5.html`: derivada de `landing/index_v4.html`; acrescenta o link Créditos no menu e no rodapé, apontando para a página `/credits` (`credits/`, com retratos em `credits/`).
 - `credits/index_v1.html`: derivada de `credits/index.html`; acrescenta o link para ricardotatagiba.com.br no card do Ricardo.
+- `credits/index_v2.html`: derivada de `credits/index_v1.html`; acrescenta o card da Alessandra (Data & AI Engineer / Neo4j Certified) com retrato em `credits/alessandra.jpg`.
