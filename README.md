@@ -33,6 +33,10 @@ python -m uvicorn backend.main:app --host 127.0.0.1 --port 18878
 
 Open [RELIFE → Match](http://127.0.0.1:18878/#conform) for operational searches or [RELIFE → Demonstration](http://127.0.0.1:18878/#conform?demo=1) for sample records. For a quick offline walkthrough, serve the bundled exercise directly with `python -m http.server 4173 --directory conform/dist` and open [the standalone exercise](http://localhost:4173/#conform).
 
+The application imports its dashboard examples, Match demonstration, statistics and school exercise definitions into the configured Relate file. School packages apply in Field Data and persist exercise-only updates. Set `RELIFE_SCHOOL_DEMO_ENABLED=false` to hide that exercise. Browser reviews migrate to the server under a key retained by the same browser. Reviews requiring manual repair stay in browser storage.
+
+The runtime no longer seeds the operational graph on a fresh start. Installations that explicitly use the legacy operational simulation can opt in with `RELIFE_BASE_DATASET_ENABLED=true`. Existing records and revisions are preserved. Before upgrading an existing database, back it up together with its attachments using the offline maintenance procedure and verify a restore in a new directory.
+
 The seed command accepts `--dataset conform` (the default) or `--dataset graph-operations`. The latter loads five fictional people, explicit sourced actions, a confirmed arrival, an open transfer, and reviewed closures for the operational Graph queries. Both datasets are marked synthetic and are seeded only into the dedicated `relife-demo.rl` database. For example, in PowerShell:
 
 ```powershell

@@ -53,7 +53,7 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/conform-demo/app-v59.js").status_code == 200
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v83.js?revision=83"' in client.get("/").text
+        assert 'src="./app_v84.js?revision=84"' in client.get("/").text
         integrated_match = client.get("/conform-demo/index_v74.html")
         assert 'src="/match/operational_v81.js"' in integrated_match.text
         assert client.get("/match/operational_v81.js").status_code == 200

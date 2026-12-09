@@ -18,12 +18,16 @@ from backend.contracts import (ActionDecisionInput, ActionType, CorrectPerson,
                                ExistingPersonRecord, IdentifyPerson, LocationInput, OperatorCreate,
                                PersonActionInput, SituationCode, SubmissionKey, SupplyInput,
                                parse_submission_payload, submission_fingerprint, submission_payload)
-from backend import attachments, base_dataset, chat, dashboard_demo, graph_queries, person_match, repository, school_demo
+from backend import attachments, base_dataset, chat, demo_store, graph_queries, person_match, repository, school_demo
 from backend.storage import Storage
 
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/people-dashboard/stats_v84.js": "people-dashboard/stats_v84.js",
+    "/ontology/ontology_v84.js": "ontology/ontology_v84.js",
+    "/app_v84.js": "app_v84.js",
+    "/index_v84.html": "index_v84.html",
     "/index_v83.html": "index_v83.html",
     "/app_v83.js": "app_v83.js",
     "/match/operational_v83.js": "match/operational_v83.js",
@@ -276,13 +280,14 @@ async def lifespan(app: FastAPI):
     storage = Storage(settings.database_path)
     await storage.start()
     app.state.storage = storage
-    app.state.school_demo_enabled = settings.database_path.name == "relife-demo.rl"
+    app.state.school_demo_enabled = settings.school_demo_enabled
     app.state.google_maps_api_key = settings.google_maps_api_key.strip()
     chat_service = None
     try:
         chat_service = chat.ChatService(settings)
         app.state.chat = chat_service
         await storage.run(repository.ensure_schema)
+        await storage.run(demo_store.migration)
         if settings.base_dataset_enabled:
             await storage.run(lambda conn: base_dataset.seed(conn, json.loads(base_dataset.DATASET.read_text(encoding="utf-8"))))
         directory = settings.attachments_path or settings.database_path.parent / "attachments"
@@ -452,8 +457,8 @@ async def get_attachment(request: Request, attachment_id: UUID):
 
 
 @app.get("/api/dashboard/people")
-async def dashboard_people():
-    return dashboard_demo.read_dataset()
+async def dashboard_people(request: Request):
+    return await execute(request, demo_store.dashboard)
 
 
 @app.get("/api/dashboard/situations")
@@ -606,6 +611,64 @@ async def school_match(request: Request):
     return JSONResponse(result, headers={"Cache-Control": "no-store"})
 
 
+def conform_snapshot(conn, school_enabled):
+    result = demo_store.snapshot(conn)
+    if school_enabled:
+        school = school_demo.match_snapshot(conn)
+        if school["case"]:
+            result["cases"].append(school["case"])
+            for key in ("records", "signals", "links"):
+                result[key].extend(school[key])
+            result["schoolCaseId"] = school["case"]["id"]
+    return result
+
+
+@app.get("/api/demo/conform")
+async def demo_conform(request: Request):
+    return await execute(request, lambda conn: conform_snapshot(conn, request.app.state.school_demo_enabled))
+
+
+@app.get("/api/demo/conform/rank/{case_id}")
+async def demo_rank(request: Request, case_id: str):
+    return await execute(request, lambda conn: demo_store.ranks(
+        conform_snapshot(conn, request.app.state.school_demo_enabled), case_id,
+    ))
+
+
+def demo_review_owner(request):
+    owner = request.headers.get("X-Relife-Demo-Review-Key", "")
+    if not re.fullmatch(r"[a-f0-9]{64}", owner):
+        raise HTTPException(status_code=422, detail={"code": "invalid_demo_review_key"})
+    return hashlib.sha256(owner.encode()).hexdigest()
+
+
+@app.get("/api/demo/conform/reviews")
+async def demo_reviews(request: Request):
+    owner = demo_review_owner(request)
+    result = await execute(request, lambda conn: demo_store.review_history(conn, owner))
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/demo/conform/reviews")
+async def demo_review_import(request: Request, entries: list[object]):
+    if len(entries) > 100:
+        raise HTTPException(status_code=422, detail={"code": "too_many_demo_reviews"})
+    owner = demo_review_owner(request)
+    return await execute(request, lambda conn: demo_store.save_reviews(
+        conn, owner, entries, conform_snapshot(conn, request.app.state.school_demo_enabled),
+    ))
+
+
+@app.get("/api/demo/stats")
+async def demo_stats(request: Request):
+    return await execute(request, demo_store.statistics)
+
+
+@app.get("/api/demo/stats/{metric_id}")
+async def demo_stat_details(request: Request, metric_id: str):
+    return await execute(request, lambda conn: demo_store.statistics(conn, metric_id))
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok"}
@@ -623,7 +686,7 @@ async def ready(request: Request):
 
 @app.get("/", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v83.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v84.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/images/{filename}", include_in_schema=False)

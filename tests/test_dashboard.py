@@ -14,7 +14,7 @@ def configured(monkeypatch, tmp_path):
     return path
 
 
-def test_dashboard_reads_static_examples_without_writing_to_operational_graph(configured):
+def test_dashboard_reads_persisted_examples_without_exposing_them_in_operational_graph(configured):
     with TestClient(app) as client:
         response = client.get("/api/dashboard/people")
         assert response.status_code == 200
@@ -32,7 +32,7 @@ def test_dashboard_reads_static_examples_without_writing_to_operational_graph(co
         counts = asyncio.run(app.state.storage.run(lambda conn: conn.execute(
             "MATCH (n:DashboardExample) RETURN count(n) AS total"
         ).single()["total"]))
-        assert counts == 0
+        assert counts == 22
 
 
 def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
@@ -40,7 +40,7 @@ def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
         page = client.get("/")
         assert page.status_code == 200
         assert page.text.startswith("<!doctype html>")
-        assert "app_v83.js" in page.text
+        assert "app_v84.js" in page.text
         assert "chat-sidebar_v80.js" in page.text
         assert "graph_v62.js" in page.text
         for asset in (
@@ -71,7 +71,7 @@ def test_person_image_route_serves_only_valid_existing_filenames(configured, mon
         assert client.get('/images/not-valid.txt').status_code == 404
 
 
-def test_dashboard_examples_are_reloaded_from_static_file_after_restart(configured):
+def test_dashboard_examples_are_retained_after_restart(configured):
     with TestClient(app) as client:
         initial = client.get("/api/dashboard/people").json()["people"]
         assert len(initial) == 22

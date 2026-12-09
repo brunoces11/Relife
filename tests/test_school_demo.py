@@ -1,10 +1,15 @@
+import json
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from backend.main import app
 
+DATASET = json.loads((Path(__file__).resolve().parents[1] / "datasets/school-match.json").read_text(encoding="utf-8"))
+
 
 def test_school_packages_update_data_and_match_evidence(monkeypatch, tmp_path):
-    monkeypatch.setenv("RELIFE_DATABASE_PATH", str(tmp_path / "relife-demo.rl"))
+    monkeypatch.setenv("RELIFE_DATABASE_PATH", str(tmp_path / "combined.rl"))
     endpoint = "/api/demo/school/batches"
 
     with TestClient(app) as client:
@@ -15,33 +20,34 @@ def test_school_packages_update_data_and_match_evidence(monkeypatch, tmp_path):
             assert response.status_code == 200
             assert response.json()[index]["applied"]
             assert client.post(f"{endpoint}/{batch_id}").json() == response.json()
-            assert client.get("/api/people/table").json()["total"] == 20 + index
+            assert client.get("/api/people/table").json()["total"] == 0
 
             snapshot = client.get("/api/demo/school/match").json()
             assert snapshot["case"]["id"] == "RL-2001"
             assert len(snapshot["records"]) == 6
+            assert snapshot["personCount"] == 20 + index
             candidate = snapshot["records"][0]
             if index:
                 expected_evidence.add(("school-backpack", "school-wristband", "school-manifest")[index - 1])
             assert {signal for source, signal, relation in snapshot["links"]
                     if relation == "OBSERVES" and source == candidate["id"]} == expected_evidence
 
-            person = client.get(f"/api/people/{candidate['personId']}").json()
-            assert len(person["records"]) == 1 + index
-            situations = {situation["code"] for situation in person["situations"]}
-            assert ("INTA" in situations) == (index >= 1)
-            assert ("CARE" in situations) == (index >= 2)
+            assert len(candidate["history"]) == 1 + index
+            assert candidate["status"] == candidate["history"][-1]["action"]
+            assert client.get(f"/api/people/{candidate['personId']}").status_code == 404
             assert client.get(candidate["photoPath"]).status_code == 200
 
     with TestClient(app) as client:
         batches = client.get(endpoint).json()
         assert all(batch["applied"] for batch in batches[:4])
         assert not batches[4]["applied"]
-        assert client.get("/api/people/table").json()["total"] == 23
+        assert client.get("/api/people/table").json()["total"] == 0
+        assert client.get("/api/demo/school/match").json()["personCount"] == 23
 
 
-def test_school_packages_are_unavailable_on_operational_database(monkeypatch, tmp_path):
+def test_school_packages_can_be_disabled(monkeypatch, tmp_path):
     monkeypatch.setenv("RELIFE_DATABASE_PATH", str(tmp_path / "operational.rl"))
+    monkeypatch.setenv("RELIFE_SCHOOL_DEMO_ENABLED", "false")
     with TestClient(app) as client:
         assert client.get("/api/demo/school/batches").json() == []
         assert client.post("/api/demo/school/batches/school").status_code == 404
@@ -49,7 +55,6 @@ def test_school_packages_are_unavailable_on_operational_database(monkeypatch, tm
 
 
 def test_school_community_expansion_preserves_existing_batches(monkeypatch, tmp_path):
-    from backend.school_demo import DATASET
 
     records = DATASET["people"] + [record for package in DATASET["packages"] for record in package["records"]]
     people = [record for record in records if "person" not in record]
@@ -66,7 +71,7 @@ def test_school_community_expansion_preserves_existing_batches(monkeypatch, tmp_
     assert sum(person["perfil_sintetico"]["usa_oculos"] for person in girls) / len(girls) >= .50
     assert all({"altura_cm_aproximada", "peso_kg_aproximado", "usa_oculos"} <= person["perfil_sintetico"].keys() for person in people)
 
-    monkeypatch.setenv("RELIFE_DATABASE_PATH", str(tmp_path / "relife-demo.rl"))
+    monkeypatch.setenv("RELIFE_DATABASE_PATH", str(tmp_path / "combined.rl"))
     endpoint = "/api/demo/school/batches"
     with TestClient(app) as client:
         assert client.post(f"{endpoint}/school").status_code == 200
@@ -75,15 +80,16 @@ def test_school_community_expansion_preserves_existing_batches(monkeypatch, tmp_
         assert response.json()[4]["created"] == 23
         assert response.json()[4]["applied"]
         assert client.post(f"{endpoint}/package-4").json() == response.json()
-        assert client.get("/api/people/table").json()["total"] == 43
+        assert client.get("/api/people/table").json()["total"] == 0
+        assert client.get("/api/demo/school/match").json()["personCount"] == 43
         assert client.post(f"{endpoint}/package-5").status_code == 200
-        assert client.get("/api/people/table").json()["total"] == 47
+        assert client.get("/api/people/table").json()["total"] == 0
+        assert client.get("/api/demo/school/match").json()["personCount"] == 47
         assert len(client.get("/api/demo/school/match").json()["records"]) == 6
 
 
 def test_school_observations_and_locations_follow_contracts():
     from backend.contracts import LocationInput, ObservedTraits
-    from backend.school_demo import DATASET
 
     locations = {item["description"]: item for item in DATASET["locations"]}
     assert DATASET["location_coordinates_are_synthetic"] is True
@@ -117,7 +123,6 @@ def test_school_scenario_actions_produce_valid_situations():
 
     from backend.contracts import Action, ActionDecisionInput, ActionInput, Source
     from backend.repository import situations_for_person
-    from backend.school_demo import DATASET
 
     identifier = lambda value: uuid5(NAMESPACE_URL, f"school-scenario:{value}")
     records = DATASET["people"] + [record for package in DATASET["packages"] for record in package["records"]]

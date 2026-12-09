@@ -84,3 +84,6 @@
 
 !match/
 !match/*.js
+
+!datasets/conform-v59.json
+!datasets/graph-operations.json

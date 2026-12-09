@@ -195,3 +195,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v81.html`: deriva da v80 e usa a v74 do Match operacional. A v74 preserva a estrutura da v72 e conecta Find People, filtros e Record decision às buscas operacionais.
 - `index_v82.html`: deriva da v81 e remove da barra lateral o botão Assistance location em todas as abas.
 - `index_v83.html`: deriva da v82 e apresenta retratos do diretório images no perfil e no Match operacional, usando iniciais quando indisponíveis; o Match usa `conform/public/index_v75.html` e `match/operational_v83.js`.
+
+- `index_v84.html`: deriva da v83 e usa a v76 para o Match demonstrativo, com Dashboard e STATS consultando a mesma conexão Relate. O Match operacional usa a v75.
