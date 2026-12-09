@@ -203,3 +203,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v86.html`: deriva da v85 e mantém a cruz e os ícones acionáveis da barra lateral visíveis quando compactada.
 
 - `index_v87.html`: deriva da v86 e compacta a barra esquerda ao abrir o chat em Map, Graph, Data ou Match, respeitando a escolha manual de cada aba na sessão.
+
+- `index_v88.html`: deriva da v87; permite a quebra dos controles do Match operacional sem rolagem e altera o título para Desaparecidos.
