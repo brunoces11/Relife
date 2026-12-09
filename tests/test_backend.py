@@ -67,7 +67,8 @@ def test_routes_and_static_allowlist(configured):
         assert 'src="./people-dashboard/people_v90.js"' in client.get("/").text
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
         assert 'src="./tabular/tabular_v63.js"' in client.get("/").text
-        assert 'src="./maps/demo_v82.js"' in client.get("/").text
+        assert 'src="./maps/demo_v95.js"' in client.get("/").text
+        assert client.get("/maps/demo_v95.js").status_code == 200
         assert 'src="./graph/graph_v93.js"' in client.get("/").text
         assert 'src="./ontology/ontology_v94.js"' in client.get("/").text
         assert 'href="./ontology/ontology_v94.css"' in client.get("/").text

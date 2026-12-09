@@ -223,6 +223,8 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v94.html`: derivada da v93; usa `ontology/ontology_v94.js` e `ontology/ontology_v94.css` para alinhar Project Ontology ao modelo persistido: quatro nós primários (Person, Operator, Action, Location), nós de suporte (Record, Submission, ActionDecision, Attachment, PersonRevision, PersonMatch), Supply como recurso operacional sem relações e Situation como projeção derivada; desenha as 31 relações persistidas com direção e rótulo do backend, mantém o painel dinâmico à direita com campos, enums, opcionais e divergências, e acrescenta um catálogo recolhível.
 
+- `index_v95.html`: derivada da v94; usa `maps/demo_v95.js` para mostrar um card compacto junto ao ponto selecionado no mapa, com totais dos relatos e ações disponíveis.
+
 - `landing/index_v5.html`: derivada de `landing/index_v4.html`; acrescenta o link Créditos no menu e no rodapé, apontando para a página `/credits` (`credits/`, com retratos em `credits/`).
 - `credits/index_v1.html`: derivada de `credits/index.html`; acrescenta o link para ricardotatagiba.com.br no card do Ricardo.
 - `credits/index_v2.html`: derivada de `credits/index_v1.html`; acrescenta o card da Alessandra (Data & AI Engineer / Neo4j Certified) com retrato em `credits/alessandra.jpg`.
