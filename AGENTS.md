@@ -226,3 +226,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `landing/index_v5.html`: derivada de `landing/index_v4.html`; acrescenta o link Créditos no menu e no rodapé, apontando para a página `/credits` (`credits/`, com retratos em `credits/`).
 - `credits/index_v1.html`: derivada de `credits/index.html`; acrescenta o link para ricardotatagiba.com.br no card do Ricardo.
 - `credits/index_v2.html`: derivada de `credits/index_v1.html`; acrescenta o card da Alessandra (Data & AI Engineer / Neo4j Certified) com retrato em `credits/alessandra.jpg`.
+- `credits/index_v3.html`: derivada de `credits/index_v2.html`; reordena os cards para Bruno, Alessandra e Ricardo.

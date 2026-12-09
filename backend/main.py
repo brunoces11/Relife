@@ -731,7 +731,7 @@ CREDITS_IMAGES = {"alessandra.jpg", "bruno-cesar.jpg", "ricardo.jpg"}
 
 @app.get("/credits", include_in_schema=False)
 async def credits_page():
-    return FileResponse(ROOT / "credits/index_v2.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "credits/index_v3.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/credits/{filename}", include_in_schema=False)
