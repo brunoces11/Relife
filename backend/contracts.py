@@ -421,6 +421,7 @@ class PersonCorrection(Contract):
 class Person(Contract):
     id: UUID
     code: PersonCode
+    image_filename: Annotated[str, Field(pattern=r"^[a-z0-9-]+_[a-z0-9_]+\.png$", max_length=100)] | None = None
     operator_id: UUID
     sequence: Annotated[StrictInt, Field(ge=1)]
     initial: InitialPerson

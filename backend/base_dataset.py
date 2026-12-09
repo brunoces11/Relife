@@ -2,6 +2,7 @@
 import asyncio
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from backend import repository as repo
@@ -19,6 +20,40 @@ def _fingerprint(value):
     return hashlib.sha256(encoded).hexdigest()
 
 
+def sync_image_filenames(conn, data):
+    """Atualiza somente os nomes de retrato das pessoas da carga escolar."""
+    records = data['people'] + [item for package in data['packages'] for item in package['records']]
+    people = [item for item in records if 'person' not in item]
+    if len(people) != 50 or len({item['id'] for item in people}) != len(people):
+        raise ValueError('Pessoas da carga escolar inválidas')
+    seen = set()
+    updates = []
+    for item in people:
+        filename = item['image_filename']
+        if not re.fullmatch(r'[a-z0-9-]+_[a-z0-9_]+\.png', filename) or len(filename) > 100:
+            raise ValueError('Nome de imagem inválido')
+        rows = conn.execute(
+            "MATCH (s:Submission {idempotency_key: $key}) "
+            "RETURN s.person_id AS person, s.status AS status", {'key': PREFIX + item['id']}).data()
+        if len(rows) != 1 or rows[0]['status'] != 'completed' or rows[0]['person'] in seen:
+            raise RuntimeError('Vínculo da pessoa escolar ausente ou ambíguo')
+        person_id = rows[0]['person']
+        seen.add(person_id)
+        current = repo._get(conn, 'Person', person_id)
+        previous = current.get('image_filename')
+        if previous is not None and previous != filename:
+            raise RuntimeError('Nome de imagem existente difere do dataset')
+        if previous is None:
+            updates.append((person_id, filename))
+    if updates:
+        def work():
+            for person_id, filename in updates:
+                conn.execute('MATCH (p:Person {id: $id}) SET p.image_filename = $filename',
+                             {'id': person_id, 'filename': filename}).consume()
+        repo._transaction(conn, work)
+    return len(people)
+
+
 def seed(conn, data):
     if data.get('synthetic') is not True:
         raise ValueError('A carga base precisa estar identificada como sintética')
@@ -26,6 +61,7 @@ def seed(conn, data):
     if len(markers) > 1:
         raise RuntimeError('Marcador de carga base duplicado')
     if markers:
+        sync_image_filenames(conn, data)
         return markers[0]['people'], markers[0]['records']
     previous = conn.execute("MATCH (s:Submission) WHERE s.idempotency_key STARTS WITH 'relife-school-' RETURN s.id AS id LIMIT 1").data()
     if previous:
@@ -87,6 +123,7 @@ def seed(conn, data):
         repo.decide_action(conn, actions[decision['action']].id, ActionDecisionInput.model_validate({
             'expected_revision': current['action'].revision, 'status': decision['status'],
             'reason': decision['reason'], 'source': source, 'operator_id': operator}))
+    sync_image_filenames(conn, data)
     def mark_complete():
         conn.execute("CREATE (:BaseDataset {key: $key, people: $people, records: $records})",
                      {'key': PREFIX, 'people': len(people), 'records': len(records)}).consume()

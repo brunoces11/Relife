@@ -13,6 +13,7 @@ def test_base_school_is_persistent_idempotent_and_queryable(monkeypatch, tmp_pat
         table = client.get('/api/people/table?limit=50').json()
         assert table['total'] == 50
         maria = next(item for item in table['items'] if item['person']['initial']['name'] == 'Maria Julia')
+        assert maria['person']['image_filename'] == 'p01_maria.png'
         detail = client.get('/api/people/' + maria['person']['id']).json()
         assert detail['records'][0]['traits']['glass'] is True
         assert detail['records'][0]['traits']['height_cm'] == {'minimum': 132.0, 'maximum': 136.0}
@@ -84,3 +85,30 @@ def test_application_initializes_base_once(monkeypatch, tmp_path):
     with TestClient(app) as client:
         assert client.get("/api/people/table").json()["total"] == 50
         assert len(client.get("/api/map-records").json()["items"]) == 54
+
+
+def test_existing_base_receives_images_without_duplicate_people(monkeypatch, tmp_path):
+    from backend.storage import Storage
+
+    database = tmp_path / 'existing-base.rl'
+    assert asyncio.run(run(database)) == (50, 54)
+
+    async def remove_existing_filenames():
+        storage = Storage(database)
+        await storage.start()
+        try:
+            await storage.run(lambda conn: conn.execute(
+                'MATCH (p:Person) REMOVE p.image_filename').consume())
+        finally:
+            await storage.close()
+
+    asyncio.run(remove_existing_filenames())
+    assert asyncio.run(run(database)) == (50, 54)
+    assert asyncio.run(run(database)) == (50, 54)
+    monkeypatch.setenv('RELIFE_DATABASE_PATH', str(database))
+    with TestClient(app) as client:
+        page = client.get('/api/people/table?limit=50').json()
+        assert page['total'] == 50
+        assert all(item['person']['image_filename'] for item in page['items'])
+        assert len({item['person']['image_filename'] for item in page['items']}) == 50
+        assert len(client.get('/api/map-records').json()['items']) == 54

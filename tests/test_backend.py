@@ -26,10 +26,9 @@ def configured(monkeypatch, tmp_path):
     return path
 
 
-def test_config_requires_explicit_disk_path(monkeypatch, tmp_path):
+def test_config_defaults_to_shared_disk_path_and_rejects_invalid_paths(monkeypatch, tmp_path):
     monkeypatch.delenv("RELIFE_DATABASE_PATH", raising=False)
-    with pytest.raises(ValidationError):
-        Settings(_env_file=None)
+    assert Settings(_env_file=None).database_path == Settings.model_fields['database_path'].default
     for path in (":memory:", "relative.rl", str(tmp_path / "missing" / "graph.rl")):
         with pytest.raises(ValidationError):
             Settings(_env_file=None, database_path=path)
