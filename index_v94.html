@@ -169,6 +169,18 @@
     <link rel="stylesheet" href="./maps/maps.css">
     <link rel="stylesheet" href="./maps/demo_v20.css?revision=8">
     <link rel="stylesheet" href="./maps/demo_v25.css">
+    <style>
+      .relife-map__marker, .relife-map__marker:hover, .relife-map__marker[aria-pressed="true"] {
+        width: 40px; height: 50px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+      }
+      .relife-map__marker::before {
+        content: ""; position: absolute; top: 2px; left: 1px; width: 38px; height: 38px;
+        box-sizing: border-box; border: 3px solid #fff; border-radius: 50% 50% 50% 0;
+        background: #336d99; box-shadow: 0 2px 9px #132f4c70; transform: rotate(-45deg);
+      }
+      .relife-map__marker:hover::before, .relife-map__marker[aria-pressed="true"]::before { background: #d65b50; }
+      .relife-map__marker > span { position: relative; top: -5px; }
+    </style>
     <style>.relife-map__detail:not(:has(> .relife-map__browse:not([hidden]))) { display: none; }.relife-map__add-image:disabled { opacity: 1; background: #173d60; cursor: default; }</style>
     <script src="./tabular/tabular_v63.js" defer></script>
     <script src="./graph/g6-5.1.1.min.js" defer></script>
