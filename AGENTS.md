@@ -201,3 +201,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v85.html`: deriva da v84 e apresenta Dashboard demonstrativo, com Stats, sete séries temporais, fichas e quatro pontos de atendimento. A visão operacional anterior continua disponível abaixo da demonstração.
 
 - `index_v86.html`: deriva da v85 e mantém a cruz e os ícones acionáveis da barra lateral visíveis quando compactada.
+
+- `index_v87.html`: deriva da v86 e compacta a barra esquerda ao abrir o chat em Map, Graph, Data ou Match, respeitando a escolha manual de cada aba na sessão.
