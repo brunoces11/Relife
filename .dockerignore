@@ -58,6 +58,8 @@
 !target-mode/
 !target-mode/*.js
 !target-mode/*.css
+!landing/
+!landing/*.html
 !tabular/
 !tabular/*.js
 !tabular/*.css
