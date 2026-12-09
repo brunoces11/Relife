@@ -24,11 +24,15 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v94.html": "index_v94.html",
+    "/ontology/ontology_v94.js": "ontology/ontology_v94.js",
+    "/ontology/ontology_v94.css": "ontology/ontology_v94.css",
     "/landing/index.html": "landing/index.html",
     "/landing/index_v1.html": "landing/index_v1.html",
     "/landing/index_v2.html": "landing/index_v2.html",
     "/landing/index_v3.html": "landing/index_v3.html",
     "/landing/index_v4.html": "landing/index_v4.html",
+    "/landing/index_v5.html": "landing/index_v5.html",
     "/people-dashboard/overview_v92.css": "people-dashboard/overview_v92.css",
     "/people-dashboard/overview_v92.js": "people-dashboard/overview_v92.js",
     "/index_v93.html": "index_v93.html",
@@ -714,12 +718,27 @@ async def ready(request: Request):
 @app.get("/", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v93.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v94.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/landing", include_in_schema=False)
 async def landing_page():
-    return FileResponse(ROOT / "landing/index_v4.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "landing/index_v5.html", headers={"Cache-Control": "no-store"})
+
+
+CREDITS_IMAGES = {"alessandra.jpg", "bruno-cesar.jpg", "ricardo.jpg"}
+
+
+@app.get("/credits", include_in_schema=False)
+async def credits_page():
+    return FileResponse(ROOT / "credits/index_v3.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/credits/{filename}", include_in_schema=False)
+async def credits_image(filename: str):
+    if filename not in CREDITS_IMAGES:
+        raise HTTPException(status_code=404, detail="Imagem não encontrada")
+    return FileResponse(ROOT / "credits" / filename, media_type="image/jpeg", headers={"X-Content-Type-Options": "nosniff"})
 
 
 @app.get("/images/{filename}", include_in_schema=False)
