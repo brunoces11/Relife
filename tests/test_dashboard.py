@@ -14,6 +14,26 @@ def configured(monkeypatch, tmp_path):
     return path
 
 
+def test_home_dashboard_and_navigation_links(configured):
+    with TestClient(app) as client:
+        home = client.get("/")
+        assert home.status_code == 200
+        assert home.text == client.get("/landing").text
+        assert 'id="hero-network"' in home.text
+        assert home.text.count('href="/dashboard">Open RELIFE') == 2
+        dashboard = client.get("/dashboard")
+        assert dashboard.status_code == 200
+        assert 'src="./app_v109.js?revision=109"' in dashboard.text
+        app_script = client.get("/app_v109.js")
+        assert 'href="/" aria-label="RELIFE, go to homepage"' in app_script.text
+        capture = client.get("/import").text
+        assert 'class="back" href="/dashboard"' in capture
+        assert 'href="/dashboard#conform?case=RL-2001"' in capture
+        assert 'href="/dashboard#supply"' in capture
+        assert "match.href = '/dashboard#conform'" in client.get("/import-assets/quick-v12.js").text
+        assert "back.href = '/dashboard'" in client.get("/style-guide/").text
+
+
 def test_dashboard_reads_persisted_examples_without_exposing_them_in_operational_graph(configured):
     with TestClient(app) as client:
         response = client.get("/api/dashboard/people")
@@ -37,11 +57,12 @@ def test_dashboard_reads_persisted_examples_without_exposing_them_in_operational
 
 def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
     with TestClient(app) as client:
-        page = client.get("/")
+        page = client.get("/dashboard")
         assert page.status_code == 200
         assert page.text.startswith("<!doctype html>")
-        assert "app_v108.js" in page.text
-        assert client.get("/dashboard").text == page.text
+        assert "app_v109.js" in page.text
+        assert client.get("/").text == client.get("/landing").text
+        assert 'id="hero-network"' in client.get("/").text
         assert "overview_v92.js" in page.text
         assert "overview_v92.css" in page.text
         assert client.get("/people-dashboard/overview_v92.js").status_code == 200

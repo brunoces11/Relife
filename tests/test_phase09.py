@@ -9,7 +9,7 @@ def test_current_dashboard_serves_g6_and_keeps_legacy_assets(monkeypatch, tmp_pa
     monkeypatch.setenv('RELIFE_DATABASE_PATH', str(tmp_path / 'g6.rl'))
     monkeypatch.setenv('RELATE_DURABILITY_MODE', 'full')
     with TestClient(app) as client:
-        page = client.get('/')
+        page = client.get('/dashboard')
         assert page.status_code == 200
         assert '/graph/g6-5.1.1.min.js' in page.text
         assert '/graph/graph_v104.js' in page.text

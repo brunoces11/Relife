@@ -24,6 +24,8 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v109.html": "index_v109.html",
+    "/app_v109.js": "app_v109.js",
     "/index_v108.html": "index_v108.html",
     "/app_v108.js": "app_v108.js",
     "/index_v107.html": "index_v107.html",
@@ -39,6 +41,7 @@ ASSETS = {
     "/graph/graph_v104.js": "graph/graph_v104.js",
     "/match/operational_v104.js": "match/operational_v104.js",
     "/import-assets/quick-v11.js": "import-page/quick-v11.js",
+    "/import-assets/quick-v12.js": "import-page/quick-v12.js",
 
     "/index_v102.html": "index_v102.html",
     "/index_v103.html": "index_v103.html",
@@ -77,6 +80,7 @@ ASSETS = {
     "/landing/index_v6.html": "landing/index_v6.html",
     "/landing/index_v7.html": "landing/index_v7.html",
     "/landing/index_v8.html": "landing/index_v8.html",
+    "/landing/index_v9.html": "landing/index_v9.html",
     "/people-dashboard/overview_v92.css": "people-dashboard/overview_v92.css",
     "/people-dashboard/overview_v92.js": "people-dashboard/overview_v92.js",
     "/index_v93.html": "index_v93.html",
@@ -337,7 +341,9 @@ ASSETS = {
     "/relife-intro-v50.js": "relife-intro-v50.js",
     "/target-mode/target-mode.css": "target-mode/target-mode.css",
     "/target-mode/target-mode.js": "target-mode/target-mode.js",
-    "/style-guide/": "style-guide/index.html",
+    "/style-guide/": "style-guide/index_v1.html",
+    "/style-guide/index.html": "style-guide/index.html",
+    "/style-guide/index_v1.html": "style-guide/index_v1.html",
     "/styles.css": "styles.css",
     "/app.js": "app.js",
     "/import-assets/styles.css": "import-page/styles.css",
@@ -772,15 +778,15 @@ async def ready(request: Request):
     raise HTTPException(status_code=503, detail="Armazenamento indisponível")
 
 
-@app.get("/", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v108.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v109.html", headers={"Cache-Control": "no-store"})
 
 
+@app.get("/", include_in_schema=False)
 @app.get("/landing", include_in_schema=False)
 async def landing_page():
-    return FileResponse(ROOT / "landing/index_v8.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "landing/index_v9.html", headers={"Cache-Control": "no-store"})
 
 
 CREDITS_IMAGES = {"alessandra.jpg", "bruno-cesar.jpg", "ricardo.jpg"}
@@ -811,7 +817,7 @@ async def person_image(filename: str):
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index_v11.html")
+    return FileResponse(ROOT / "import-page/index_v12.html")
 
 
 def asset_endpoint(file: str):

@@ -52,8 +52,8 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/conform-demo/style_v59.css").status_code == 200
         assert client.get("/conform-demo/app-v59.js").status_code == 200
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
-        assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v108.js?revision=108"' in client.get("/").text
+        assert 'src="./operators/operators_v49.js"' in client.get("/dashboard").text
+        assert 'src="./app_v109.js?revision=109"' in client.get("/dashboard").text
         assert client.get("/app_v108.js").status_code == 200
         assert client.get("/images/community-18_aline.png").headers["content-type"] == "image/png"
         assert client.get("/app_v102.js").status_code == 200
@@ -69,19 +69,19 @@ def test_routes_and_static_allowlist(configured):
         embedded_match = client.get("/conform-demo/index_v60.html")
         assert 'src="./app-v60.js?revision=60"' in embedded_match.text
         assert client.get("/conform-demo/app-v60.js").status_code == 200
-        assert 'src="./people-dashboard/people_v90.js"' in client.get("/").text
-        assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
-        assert 'src="./tabular/tabular_v97.js"' in client.get("/").text
+        assert 'src="./people-dashboard/people_v90.js"' in client.get("/dashboard").text
+        assert 'href="./people-dashboard/people_v51.css"' in client.get("/dashboard").text
+        assert 'src="./tabular/tabular_v97.js"' in client.get("/dashboard").text
         assert client.get("/tabular/tabular_v97.js").status_code == 200
         assert 'Demonstração pública: use somente dados fictícios.' not in client.get("/tabular/tabular_v97.js").text
-        assert 'src="./maps/demo_v104.js"' in client.get("/").text
+        assert 'src="./maps/demo_v104.js"' in client.get("/dashboard").text
         assert client.get("/maps/demo_v96.js").status_code == 200
         assert client.get("/maps/demo_v96.css").status_code == 200
         assert 'src="./maps/demo_v95.js"' in client.get("/index_v95.html").text
         assert client.get("/maps/demo_v95.js").status_code == 200
-        assert 'src="./graph/graph_v104.js"' in client.get("/").text
-        assert 'src="./ontology/ontology_v104.js"' in client.get("/").text
-        assert 'href="./ontology/ontology_v94.css"' in client.get("/").text
+        assert 'src="./graph/graph_v104.js"' in client.get("/dashboard").text
+        assert 'src="./ontology/ontology_v104.js"' in client.get("/dashboard").text
+        assert 'href="./ontology/ontology_v94.css"' in client.get("/dashboard").text
         assert client.get("/ontology/ontology_v94.js").status_code == 200
         assert client.get("/ontology/ontology_v103.js").status_code == 200
         assert client.get("/ontology/ontology_v104.js").status_code == 200
@@ -90,7 +90,7 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/people-dashboard/people_v45.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.js").status_code == 200
         assert client.get("/people-dashboard/people_v42.css").status_code == 200
-        assert 'src="./chat-sidebar/chat-sidebar_v89.js"' in client.get("/").text
+        assert 'src="./chat-sidebar/chat-sidebar_v89.js"' in client.get("/dashboard").text
         assert client.get("/chat-sidebar/chat-sidebar_v89.js").status_code == 200
         assert 'class="command-bar"' not in client.get("/app_v30.js").text
         assert 'const collapsedWidth = 32.4;' in client.get("/chat-sidebar/chat-sidebar_v30.js").text

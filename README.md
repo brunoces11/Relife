@@ -1,6 +1,6 @@
 # RELIFE · Match review build
 
-This local review build extends the original RELIFE dashboard from commit `7cac26c`. Open **Match** to review operational searches. The [demonstration](http://127.0.0.1:18878/#conform?demo=1) uses sample records and keeps its review history in the current browser.
+This local review build extends the original RELIFE dashboard from commit `7cac26c`. Open **Match** to review operational searches. The [demonstration](http://127.0.0.1:18878/dashboard#conform?demo=1) uses sample records and keeps its review history in the current browser.
 
 ## Start the integrated application
 
@@ -31,7 +31,7 @@ In PowerShell:
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 18878
 ```
 
-Open [RELIFE → Match](http://127.0.0.1:18878/#conform) for operational searches or [RELIFE → Demonstration](http://127.0.0.1:18878/#conform?demo=1) for sample records. For a quick offline walkthrough, serve the bundled exercise directly with `python -m http.server 4173 --directory conform/dist` and open [the standalone exercise](http://localhost:4173/#conform).
+Open [RELIFE → Match](http://127.0.0.1:18878/dashboard#conform) for operational searches or [RELIFE → Demonstration](http://127.0.0.1:18878/dashboard#conform?demo=1) for sample records. For a quick offline walkthrough, serve the bundled exercise directly with `python -m http.server 4173 --directory conform/dist` and open [the standalone exercise](http://localhost:4173/#conform).
 
 The application imports its dashboard examples, Match demonstration, statistics and school exercise definitions into the configured Relate file. School packages apply in Field Data and persist exercise-only updates. Set `RELIFE_SCHOOL_DEMO_ENABLED=false` to hide that exercise. Browser reviews migrate to the server under a key retained by the same browser. Reviews requiring manual repair stay in browser storage.
 
@@ -49,11 +49,11 @@ Never point the seed command at a live operational database. It refuses database
 
 ## Introduction
 
-Open [How it works](http://127.0.0.1:18878/#intro) from the left menu for the suggested team roles, the workflow from report to decision, and the graph terminology. The guide is available in English and Portuguese. Its example opens RL-1055 directly in Match.
+Open [How it works](http://127.0.0.1:18878/dashboard#intro) from the left menu for the suggested team roles, the workflow from report to decision, and the graph terminology. The guide is available in English and Portuguese. Its example opens RL-1055 directly in Match.
 
 ## Operational Match
 
-Open the Match tab to choose an active missing-person report. The [demonstration](http://127.0.0.1:18878/#conform?demo=1) remains available as a separate exercise. The operational search excludes the selected person and people loaded by the built-in demo seeders. The filters also work with Auto Mode off. Auto Mode uses comparison points, showing which observations agree, differ or are absent. Two categories of supporting evidence or a previously confirmed link qualify a lead for automatic inclusion. The locations are reported observations, and do not indicate where a person is now.
+Open the Match tab to choose an active missing-person report. The [demonstration](http://127.0.0.1:18878/dashboard#conform?demo=1) remains available as a separate exercise. The operational search excludes the selected person and people loaded by the built-in demo seeders. The filters also work with Auto Mode off. Auto Mode uses comparison points, showing which observations agree, differ or are absent. Two categories of supporting evidence or a previously confirmed link qualify a lead for automatic inclusion. The locations are reported observations, and do not indicate where a person is now.
 
 | Data | Storage |
 | --- | --- |
