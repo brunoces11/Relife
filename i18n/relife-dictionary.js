@@ -7,6 +7,7 @@
  * New interface text must be added here in the same change that introduces it. */
 window.RELIFE_I18N_DICTIONARY = {
   pairs: [
+    ['Anexado', 'Attached'],
     ['Local selecionado', 'Selected location'],
     ['Remover contexto do local', 'Remove location context'],
     ['Carregando conexões diretas do local…', 'Loading direct location connections…'],

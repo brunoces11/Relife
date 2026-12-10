@@ -38,7 +38,7 @@
       </header>
       <div class="chat-sidebar__messages" role="log" aria-live="polite" aria-relevant="additions"></div>
       <div class="chat-sidebar__match-context" hidden aria-live="polite"><span></span><button type="button" aria-label="Remove Match search context" title="Remove Match search context">×</button></div>
-      <div class="chat-sidebar__match-context chat-sidebar__site-context" hidden aria-live="polite"><span><span>Local selecionado</span>: <b data-i18n-skip></b></span><button type="button" aria-label="Remover contexto do local" title="Remover contexto do local">×</button></div>
+      <div class="chat-sidebar__match-context chat-sidebar__site-context" hidden aria-live="polite"><span><strong>Anexado</strong> · <span>Local selecionado</span>: <b data-i18n-skip></b></span><button type="button" aria-label="Remover contexto do local" title="Remover contexto do local">×</button></div>
       <form class="chat-sidebar__composer"><label class="sr-only" for="chat-sidebar-input">Write a message</label><input class="chat-sidebar__input" id="chat-sidebar-input" type="text" placeholder="Write a message..." autocomplete="off"><button class="chat-sidebar__send" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></button></form>
     </div>`;
   main.after(panel);
