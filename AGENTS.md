@@ -295,6 +295,7 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v111.html`: derivada da v110 da main; integra a seleção de idiomas da branch Ricardo com mapa, notificações e Match da main. Usa `app_v111.js`, `interaction_v111.js`, componentes localizados da branch e Match operacional v86 ou demonstrativo v85.
 - `conform/public/index_v86.html` (e cópia em `conform/dist/`): derivada da v84 da main, adiciona idiomas e usa `match/operational_v111.js`. `conform/public/index_v85.html` usa `app-v85.js` na demonstração.
 - `landing/index_v12.html`: derivada da v11; substitui a prévia visual pelo seletor funcional de idiomas (mesmas bandeiras, tamanhos e separador), com o idioma ativo indicado por `aria-pressed`/`aria-current`.
+- landing2/index_v1.html: derivada de landing/index_v12.html; cria a rota direta /landing2 com a hero e a rede interativa copiadas integralmente da landing atual, seguidas pelas seções de problemas, fluxo operacional e funcionalidades.
 - `credits/index_v5.html` e `style-guide/index_v2.html`: derivadas das v4 e v1, carregam o i18n.
 - `import-page/index_v14.html`: derivada da v13 da main; adiciona idiomas e corrige o rótulo de suprimentos mantendo o cadastro rápido integrado.
 
@@ -302,3 +303,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v113.html`: derivada da v112; mantém abertas por padrão apenas as seções Care / Beds nos cards Care Facilities, deixando Departures, Alerts e Operators recolhidas.
 
 - `index_v114.html`: derivada da v113; remove Field Operator da barra lateral e disponibiliza o gerenciamento como “Manage Operators” no menu do perfil.
+- `index_v115.html`: derivada da v114; usa `maps/demo_v115.js` para arrastar pontos de atendimento e salvar coordenadas normalizadas no quadro de imagem compartilhado das camadas BZR/B1/B2, em registros operacionais próprios do Relate.

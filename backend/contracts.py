@@ -187,6 +187,12 @@ class Location(LocationInput):
     is_catalog: bool = False
 
 
+class MapAnchorInput(Contract):
+    """Imagem normalizada: x e y são frações do quadro, independentes de zoom e camada."""
+    x: float = Field(ge=0, le=1, allow_inf_nan=False)
+    y: float = Field(ge=0, le=1, allow_inf_nan=False)
+
+
 class SupplyInput(Contract):
     item: ShortText
     quantity: Annotated[float, Field(gt=0, allow_inf_nan=False)]

@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from backend.contracts import (Action, ActionDecision, ActionDecisionInput, ActionInput,
                                AgeChange, Attachment, IdentifyPerson,
-                               InitialSubmission, Location, LocationInput, Operator, Person,
+                               InitialSubmission, Location, LocationInput, MapAnchorInput, Operator, Person,
                                Record, Situation, Submission, Supply, SupplyInput,
                                identify_person)
 
@@ -23,6 +23,7 @@ class DomainError(Exception):
 
 
 SCHEMA_VERSION = 2
+MAP_ANCHOR_SET = "BZR-B1-B2"
 SITUATION_STARTS = {
     "CARE_STARTED": "CARE",
     "INTAKE_STARTED": "INTA",
@@ -952,6 +953,59 @@ def table_people(conn, query, identity, location, page, limit, situation=None,
 def list_locations(conn):
     rows = conn.execute("MATCH (l:Location) RETURN properties(l) AS props").data()
     return [_location_from_props(row["props"]) for row in rows]
+
+
+def list_map_anchors(conn):
+    rows = conn.execute(
+        "MATCH (a:RelifeAppMapAnchor {map_id: $map_id}) "
+        "RETURN properties(a) AS props ORDER BY a.site_id",
+        {"map_id": MAP_ANCHOR_SET},
+    ).data()
+    anchors = []
+    seen = set()
+    for row in rows:
+        props = row["props"]
+        site_id = props.get("site_id")
+        if not isinstance(site_id, str) or site_id in seen:
+            raise RuntimeError("Identificador de ponto de atendimento duplicado ou inválido")
+        seen.add(site_id)
+        position = MapAnchorInput(x=props.get("x"), y=props.get("y"))
+        anchors.append({"site_id": site_id, **position.model_dump(),
+                        "revision": props.get("revision", 1),
+                        "updated_at": props.get("updated_at")})
+    return {"items": anchors, "coordinate_system": "normalized-image"}
+
+
+def save_map_anchor(conn, site_id, request: MapAnchorInput):
+    def work():
+        _location(conn, site_id)
+        key = {"map_id": MAP_ANCHOR_SET, "site_id": str(site_id)}
+        rows = conn.execute(
+            "MATCH (a:RelifeAppMapAnchor {map_id: $map_id, site_id: $site_id}) "
+            "RETURN properties(a) AS props",
+            key,
+        ).data()
+        if len(rows) > 1:
+            raise RuntimeError("Posição de mapa duplicada para o mesmo ponto")
+        timestamp = datetime.now(timezone.utc).isoformat()
+        if rows:
+            revision = rows[0]["props"].get("revision", 1)
+            if not isinstance(revision, int) or revision < 1:
+                raise RuntimeError("Revisão de posição inválida")
+            revision += 1
+            conn.execute(
+                "MATCH (a:RelifeAppMapAnchor {map_id: $map_id, site_id: $site_id}) "
+                "SET a.x = $x, a.y = $y, a.revision = $revision, a.updated_at = $updated_at",
+                {**key, **request.model_dump(), "revision": revision, "updated_at": timestamp},
+            ).consume()
+        else:
+            revision = 1
+            _create(conn, "RelifeAppMapAnchor", {
+                **key, **request.model_dump(), "revision": revision, "updated_at": timestamp,
+            })
+        return {"site_id": str(site_id), **request.model_dump(),
+                "revision": revision, "updated_at": timestamp}
+    return _transaction(conn, work)
 
 
 def situation_dashboard(conn):

@@ -15,8 +15,8 @@ from pydantic import ValidationError
 
 from backend.config import Settings
 from backend.contracts import (ActionDecisionInput, ActionType, CorrectPerson,
-                               ExistingPersonRecord, IdentifyPerson, LocationInput, OperatorCreate,
-                               PersonActionInput, SituationCode, SubmissionKey, SupplyInput,
+                               ExistingPersonRecord, IdentifyPerson, LocationInput, MapAnchorInput,
+                               OperatorCreate, PersonActionInput, SituationCode, SubmissionKey, SupplyInput,
                                parse_submission_payload, submission_fingerprint, submission_payload)
 from backend import attachments, base_dataset, chat, demo_store, graph_queries, interaction, person_match, repository, school_demo
 from backend.storage import Storage
@@ -28,6 +28,8 @@ ASSETS = {
     "/i18n/relife-dictionary.js": "i18n/relife-dictionary.js",
     "/index_v112.html": "index_v112.html",
     "/maps/demo_v112.js": "maps/demo_v112.js",
+    "/index_v115.html": "index_v115.html",
+    "/maps/demo_v115.js": "maps/demo_v115.js",
     "/index_v114.html": "index_v114.html",
     "/app_v114.js": "app_v114.js",
     "/index_v113.html": "index_v113.html",
@@ -42,6 +44,7 @@ ASSETS = {
     "/people-dashboard/overview_v110.js": "people-dashboard/overview_v110.js",
     "/export/export_v110.js": "export/export_v110.js",
     "/landing/index_v12.html": "landing/index_v12.html",
+    "/landing2/index_v1.html": "landing2/index_v1.html",
     "/index_v110.html": "index_v110.html",
     "/app_v110.js": "app_v110.js",
     "/match/operational_v110.js": "match/operational_v110.js",
@@ -486,6 +489,16 @@ async def add_location(request: Request, body: LocationInput):
     return JSONResponse(location.model_dump(mode="json"), status_code=201 if created else 200)
 
 
+@app.get("/api/map-anchors")
+async def map_anchors(request: Request):
+    return await execute(request, repository.list_map_anchors)
+
+
+@app.put("/api/map-anchors/{site_id}")
+async def save_map_anchor(request: Request, site_id: UUID, body: MapAnchorInput):
+    return await execute(request, lambda conn: repository.save_map_anchor(conn, site_id, body))
+
+
 @app.post("/api/people/{person_id}/actions", status_code=201)
 async def add_action(request: Request, person_id: UUID, body: PersonActionInput):
     if body.action.type == "IDENTIFIED":
@@ -818,13 +831,19 @@ async def ready(request: Request):
 
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v114.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v115.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/", include_in_schema=False)
 @app.get("/landing", include_in_schema=False)
 async def landing_page():
     return FileResponse(ROOT / "landing/index_v12.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/landing2/", include_in_schema=False)
+@app.get("/landing2", include_in_schema=False)
+async def landing2_page():
+    return FileResponse(ROOT / "landing2/index_v1.html", headers={"Cache-Control": "no-store"})
 
 
 CREDITS_IMAGES = {"alessandra.jpg", "bruno-cesar.jpg", "ricardo.jpg"}

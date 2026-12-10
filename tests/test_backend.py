@@ -9,11 +9,14 @@ from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 import pytest
+import relate
 import uvicorn
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from backend import repository
 from backend.config import Settings
+from backend.contracts import LocationInput, MapAnchorInput
 from backend.main import app
 from backend.storage import Storage
 
@@ -54,6 +57,9 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/dashboard").text
         assert 'src="./app_v111.js?revision=111"' in client.get("/dashboard").text
+        assert 'src="./maps/demo_v115.js"' in client.get("/dashboard").text
+        assert client.get("/index_v115.html").status_code == 200
+        assert client.get("/maps/demo_v115.js").status_code == 200
         assert client.get("/app_v108.js").status_code == 200
         assert client.get("/images/community-18_aline.png").headers["content-type"] == "image/png"
         assert client.get("/app_v102.js").status_code == 200
@@ -74,7 +80,7 @@ def test_routes_and_static_allowlist(configured):
         assert 'src="./tabular/tabular_v110.js"' in client.get("/dashboard").text
         assert client.get("/tabular/tabular_v97.js").status_code == 200
         assert 'Demonstração pública: use somente dados fictícios.' not in client.get("/tabular/tabular_v97.js").text
-        assert 'src="./maps/demo_v112.js"' in client.get("/dashboard").text
+        assert 'src="./maps/demo_v115.js"' in client.get("/dashboard").text
         assert client.get("/maps/demo_v96.js").status_code == 200
         assert client.get("/maps/demo_v96.css").status_code == 200
         assert 'src="./maps/demo_v95.js"' in client.get("/index_v95.html").text
@@ -147,6 +153,39 @@ def test_supply_create_and_list(configured):
 
     with TestClient(app) as client:
         assert client.get("/api/supplies").json() == [created.json()]
+
+
+def test_map_anchor_is_saved_in_operational_relate_data(configured):
+    connection = relate.connect(str(configured))
+    try:
+        repository.ensure_schema(connection)
+        location, created = repository.create_location(connection, LocationInput(
+            description="Ponto de atendimento de teste", kind="aid_post",
+            latitude=-23.5, longitude=-46.6,
+        ))
+        assert created and location.is_catalog
+        assert repository.list_map_anchors(connection) == {
+            "items": [], "coordinate_system": "normalized-image",
+        }
+        saved = repository.save_map_anchor(connection, location.id, MapAnchorInput(x=0.23, y=0.78))
+        assert (saved["site_id"], saved["x"], saved["y"], saved["revision"]) == (
+            str(location.id), 0.23, 0.78, 1,
+        )
+        updated = repository.save_map_anchor(connection, location.id, MapAnchorInput(x=1, y=0))
+        assert (updated["x"], updated["y"], updated["revision"]) == (1, 0, 2)
+        assert repository.graph_projection(connection)["nodes"] == []
+    finally:
+        connection.close()
+
+    reopened = relate.connect(str(configured))
+    try:
+        persisted = repository.list_map_anchors(reopened)["items"]
+        assert len(persisted) == 1
+        assert (persisted[0]["site_id"], persisted[0]["x"], persisted[0]["y"], persisted[0]["revision"]) == (
+            str(location.id), 1.0, 0.0, 2,
+        )
+    finally:
+        reopened.close()
 
 
 def test_failure_is_visible_and_does_not_expose_details(configured, monkeypatch):

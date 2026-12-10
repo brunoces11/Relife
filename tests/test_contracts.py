@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from backend.contracts import (Age, AttachmentFingerprint, ExistingPersonRecord,
                                Identification, IdentifyPerson, InitialPerson,
                                InitialSubmission, LocationInput, Operator, Person,
-                               Record, RecordInput, Source, SubmissionKey,
+                               MapAnchorInput, Record, RecordInput, Source, SubmissionKey,
                                identify_person, parse_submission_payload,
                                submission_fingerprint)
 
@@ -125,6 +125,14 @@ def test_timestamps_and_location_context_are_explicit():
     with pytest.raises(ValidationError):
         LocationInput(description="Tenda", latitude=10)
     assert ExistingPersonRecord(operator_id=uuid4(), record=RecordInput(content="Outro relato"))
+
+
+def test_map_anchor_uses_only_finite_normalized_image_coordinates():
+    assert MapAnchorInput(x=0, y=1).model_dump() == {"x": 0.0, "y": 1.0}
+    for values in ({"x": -0.01, "y": 0.5}, {"x": 0.5, "y": 1.01},
+                   {"x": float("nan"), "y": 0.5}, {"x": 0.5, "y": float("inf")}):
+        with pytest.raises(ValidationError):
+            MapAnchorInput(**values)
 
 
 def test_multipart_payload_schema_enforces_one_person_one_record_and_no_extra_fields():
