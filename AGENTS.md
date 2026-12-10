@@ -267,3 +267,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v104.html`: deriva da v103 e integra Notifications, pedidos de Supply, tour, filtros visuais do Graph e Field Data v11; usa `ontology/ontology_v104.js` para representar o vínculo opcional de Supply com Location.
 
 - `index_v105.html`: deriva da v104, com notificações e detalhes no Map, roteiro interativo e prévia de candidatos no cadastro rápido.
+
+- `index_v106.html`: deriva da v105 e alinha as notificações aos casos operacionais do Match e aos marcadores do Map.

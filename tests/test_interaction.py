@@ -33,7 +33,15 @@ def test_requests_and_missing_reports_feed_notifications(monkeypatch, tmp_path):
         assert report.status_code == 201, report.text
         search = next(item for item in client.get("/api/match/searches").json()["searches"]
                       if item["personId"] == report.json()["person_id"])
+        demo_report = client.post(
+            "/api/submissions", files={"payload": (None, json.dumps(payload))},
+            headers={"Idempotency-Key": "relife-school-notification-regression"},
+        )
+        assert demo_report.status_code == 201
+        operational = client.get("/api/match/searches").json()["searches"]
+        assert all(item["personId"] != demo_report.json()["person_id"] for item in operational)
         notices = client.get("/api/notifications").json()
+        assert {item["target"] for item in notices if item["area"] == "match"} == {item["id"] for item in operational}
         assert {"supply", "map", "match"} == {item["area"] for item in notices}
         assert any(item["target"] == search["id"] for item in notices)
         assert any(item["target"] == report.json()["record_id"] and item["location_id"] == location_id for item in notices)

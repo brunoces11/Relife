@@ -3,9 +3,9 @@
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
-from backend import repository
+from backend import person_match, repository
 from backend.contracts import InitialSubmission, Location, LocationInput, OperatorCreate, Supply, submission_fingerprint
 
 DATASET = Path(__file__).resolve().parent.parent / "datasets" / "supply-requests-demo.json"
@@ -27,6 +27,7 @@ def notifications(conn):
         entries.append({"id": f"map:{row['id']}", "area": "map", "label": row["label"],
                         "detail": "Registro de campo com localização", "created_at": row["time"],
                         "target": row["id"], "location_id": row["location_id"]})
+    excluded_people = person_match.synthetic_person_ids(conn)
     closed_searches = {row["id"] for row in conn.execute(
         "MATCH (c:Action {type: 'SEARCH_CLOSED', confirmation: 'confirmed'})-[:CLOSES_SEARCH_FOR]->(s:Action) "
         "RETURN s.id AS id"
@@ -34,10 +35,10 @@ def notifications(conn):
     for row in conn.execute(
         "MATCH (a:Action {type: 'MISSING_REPORTED'})-[:CONCERNS]->(p:Person) "
         "WHERE a.confirmation <> 'retracted' "
-        "RETURN a.id AS id, a.received_at AS time, p.code AS label "
+        "RETURN a.id AS id, a.received_at AS time, p.code AS label, p.id AS person_id "
         "ORDER BY a.received_at DESC LIMIT 100"
     ).data():
-        if row["id"] in closed_searches:
+        if row["id"] in closed_searches or UUID(row["person_id"]) in excluded_people:
             continue
         entries.append({"id": f"match:{row['id']}", "area": "match", "label": row["label"],
                         "detail": "Desaparecimento informado", "created_at": row["time"],
