@@ -1,0 +1,8 @@
+{
+  "location": {"description": "Abrigo de demonstração · Ipê Azul", "kind": "shelter", "latitude": -29.7673, "longitude": -51.1403},
+  "requests": [
+    {"item": "Água potável · demonstração", "quantity": 120, "unit": "L"},
+    {"item": "Kits de higiene · demonstração", "quantity": 24, "unit": "kit"},
+    {"item": "Cobertores · demonstração", "quantity": 40, "unit": "un"}
+  ]
+}

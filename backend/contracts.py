@@ -194,6 +194,10 @@ class SupplyInput(Contract):
     location: ShortText
 
 
+    location_id: UUID | None = None
+    requested: bool = False
+
+
 class Supply(SupplyInput):
     id: UUID
     created_at: AwareDatetime
