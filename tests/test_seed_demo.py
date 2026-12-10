@@ -36,7 +36,9 @@ def test_offline_graph_dataset_is_explicit_synthetic_and_idempotent(monkeypatch,
 
         assert run_query("people-count")["rows"] == [{"People": 5}]
         assert run_query("active-searches")["count"] == 1
-        assert run_query("active-care-shelter")["count"] == 2
+        active = run_query("active-care-shelter")
+        assert active["count"] == 1
+        assert [row["Situation"] for row in active["rows"]] == ["CARE"]
         assert run_query("transfers-awaiting-arrival")["count"] == 1
         assert run_query("review-decisions")["count"] == 2
         assert run_query("unidentified-people")["count"] == 3

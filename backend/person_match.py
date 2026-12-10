@@ -152,13 +152,21 @@ def _compare(target, candidate):
     def interval(left, right, tolerance, weight):
         gap = max(left[0] - right[1], right[0] - left[1], 0)
         midpoint = abs(sum(left) - sum(right)) / 2
-        return round(weight * max(-2, 1 - (gap + midpoint / 2) / tolerance), 2)
+        points = weight * max(-2, 1 - (gap + midpoint / 2) / tolerance)
+        width = max(left[1] - left[0], right[1] - right[0])
+        if width > 4 * tolerance:
+            points = min(points, 0)
+        elif width > 2 * tolerance:
+            points = min(points, weight / 2)
+        return round(points, 2)
 
     def measurement(left, right, ratio, maximum):
         first = (left.minimum + left.maximum) / 2
         second = (right.minimum + right.maximum) / 2
         uncertainty = (left.maximum - left.minimum + right.maximum - right.minimum) / 4
         tolerance = min(15, ratio * (first + second) / 2)
+        if tolerance == 0:
+            return maximum if first == second and uncertainty == 0 else 0
         return maximum * max(0, 1 - (abs(first - second) + uncertainty) / tolerance)
 
     compare("name", target["name"], candidate["name"], "name", name)

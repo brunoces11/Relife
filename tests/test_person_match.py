@@ -38,6 +38,19 @@ def test_measurements_are_symmetric_and_uncertainty_reduces_score():
     assert point(_compare(exact, exact)) == 4
     assert 0 < point(_compare(interval, interval)) < 4
     assert point(_compare(exact, interval)) == point(_compare(interval, exact))
+    tiny = profile({"minimum": 5e-324, "maximum": 5e-324})
+    assert point(_compare(tiny, tiny)) == 4
+
+
+def test_broad_age_ranges_do_not_receive_full_age_points():
+    def profile(age):
+        return {"name": None, "age": age, "observations": None, "observation_sources": {}, "location": None}
+    def points(result):
+        return next(item["points"] for item in result["evidence"] if item["field"] == "age")
+    broad = profile(Age(estimated_min=0, estimated_max=130))
+    moderate = profile(Age(estimated_min=0, estimated_max=20))
+    assert points(_compare(broad, broad)) == 0
+    assert points(_compare(moderate, moderate)) == 3
 
 
 def test_operational_match_confirmation_and_reversal(monkeypatch, tmp_path):
