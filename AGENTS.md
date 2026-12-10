@@ -281,3 +281,7 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v108.html`: derivada da v107; usa `app_v108.js` e o retrato existente de Aline para apresentar uma socorrista fictícia no perfil.
 
 - `index_v109.html`: derivada da v108; usa `app_v109.js` para identificar a logo como acesso à página inicial, agora servida pela landing.
+
+
+- `index_v110.html`: derivada da v109; integra detalhes e notificações do mapa, roteiro de resgate, navegação do Graph e Match operacional das branches de integração.
+- `import-page/index_v13.html`: derivada da v12; integra pistas, local e prévia de candidatos ao cadastro rápido.

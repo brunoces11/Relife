@@ -3,10 +3,10 @@
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from backend import person_match, repository
-from backend.contracts import Location, Supply
+from backend.contracts import InitialSubmission, Location, LocationInput, OperatorCreate, Supply, submission_fingerprint
 
 DATASET = Path(__file__).resolve().parent.parent / "datasets" / "supply-requests-demo.json"
 
@@ -35,12 +35,13 @@ def notifications(conn, match_alerts=None):
     for row in conn.execute(
         "MATCH (r:Record)-[:AT_LOCATION]->(l:Location) "
         "WHERE l.latitude IS NOT NULL AND l.longitude IS NOT NULL "
-        "RETURN r.id AS id, r.received_at AS time, l.description AS label "
-        "ORDER BY r.received_at DESC LIMIT 100"
+        "RETURN r.id AS id, r.received_at AS time, l.description AS label, l.id AS location_id "
+        "ORDER BY r.received_at DESC, r.id LIMIT 100"
     ).data():
         entries.append({"id": f"map:{row['id']}", "area": "map", "label": row["label"],
                         "detail": "Registro de campo com localização", "created_at": row["time"],
-                        "target": row["id"]})
+                        "target": row["id"], "location_id": row["location_id"]})
+    excluded_people = person_match.synthetic_person_ids(conn)
     closed_searches = {row["id"] for row in conn.execute(
         "MATCH (c:Action {type: 'SEARCH_CLOSED', confirmation: 'confirmed'})-[:CLOSES_SEARCH_FOR]->(s:Action) "
         "RETURN s.id AS id"
@@ -48,10 +49,10 @@ def notifications(conn, match_alerts=None):
     for row in conn.execute(
         "MATCH (a:Action {type: 'MISSING_REPORTED'})-[:CONCERNS]->(p:Person) "
         "WHERE a.confirmation <> 'retracted' "
-        "RETURN a.id AS id, a.received_at AS time, p.code AS label "
+        "RETURN a.id AS id, a.received_at AS time, p.code AS label, p.id AS person_id "
         "ORDER BY a.received_at DESC LIMIT 100"
     ).data():
-        if row["id"] in closed_searches:
+        if row["id"] in closed_searches or UUID(row["person_id"]) in excluded_people:
             continue
         entries.append({"id": f"match:{row['id']}", "area": "match", "label": row["label"],
                         "detail": "Desaparecimento informado", "created_at": row["time"],
@@ -85,3 +86,37 @@ def import_supply_demo(conn):
         return {"inserted": inserted}
 
     return repository._transaction(conn, insert)
+
+
+def rescue_exercise(conn):
+    """Create the same fictional case on retry, with no identity decisions."""
+    operator_name = "Equipe fictícia · exercício de resgate"
+    operator = next((item for item in repository.list_operators(conn)
+                     if item.declared_name == operator_name), None)
+    if operator is None:
+        operator = repository.create_operator(conn, OperatorCreate(declared_name=operator_name))
+    location, _ = repository.create_location(conn, LocationInput(
+        description="Posto de resgate fictício · ReLife", kind="rescue_area",
+        latitude=-29.771, longitude=-51.142,
+    ))
+    submissions = []
+    for marker, action, description in (
+        ("report", "MISSING_REPORTED", "Exercício fictício: família procura Marina Duarte."),
+        ("sighting", "SIGHTED", "Exercício fictício: equipe registra possível avistamento de Marina Duarte."),
+    ):
+        source = {"supplied_by": "Família fictícia" if marker == "report" else "Equipe fictícia",
+                  "classification": "Synthetic exercise"}
+        payload = InitialSubmission.model_validate({
+            "operator_id": operator.id,
+            "person": {"name": "Marina Duarte (demo)", "age": {"informed": 29}},
+            "record": {"content": description, "location_id": location.id, "source": source,
+                       "traits": {"hair": "brown", "eyes": "brown", "clothing": "jaqueta azul",
+                                  "height_cm": {"minimum": 165, "maximum": 165}}},
+            "action": {"type": action, "location_id": location.id, "source": source},
+        })
+        submissions.append((payload, f"relife-rescue-exercise-v1-{marker}", submission_fingerprint(payload), None))
+    report, sighting = repository.create_submission_batch(conn, submissions)
+    detail = repository.person_details(conn, report.person_id)
+    search = next(entry["action"] for entry in detail["actions"] if entry["action"].type == "MISSING_REPORTED")
+    return {"person_code": detail["person"].code, "search_id": str(search.id),
+            "report_id": str(sighting.record_id), "candidate_id": str(sighting.person_id)}

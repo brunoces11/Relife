@@ -28,13 +28,17 @@ def _normalize(value):
     ).split())
 
 
-def _snapshot(conn):
-    synthetic = {
+def synthetic_person_ids(conn):
+    return {
         UUID(row["person"]) for row in conn.execute(
             "MATCH (s:Submission) WHERE s.idempotency_key STARTS WITH 'relife-school-' "
             "OR s.idempotency_key STARTS WITH 'relife-demo-' RETURN s.person_id AS person"
         ).data()
     }
+
+
+def _snapshot(conn):
+    synthetic = synthetic_person_ids(conn)
     people = [p for p in repo.list_people(conn) if p.id not in synthetic]
     actions = defaultdict(list)
     records = defaultdict(list)

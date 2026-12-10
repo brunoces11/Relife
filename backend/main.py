@@ -24,6 +24,14 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v110.html": "index_v110.html",
+    "/app_v110.js": "app_v110.js",
+    "/match/operational_v110.js": "match/operational_v110.js",
+    "/maps/demo_v106.js": "maps/demo_v106.js",
+    "/graph/graph_v105.js": "graph/graph_v105.js",
+    "/maps/details_v105.css": "maps/details_v105.css",
+    "/interaction_v105.js": "interaction_v105.js",
+    "/import-assets/quick-v13.js": "import-page/quick-v13.js",
     "/index_v109.html": "index_v109.html",
     "/app_v109.js": "app_v109.js",
     "/index_v108.html": "index_v108.html",
@@ -487,6 +495,13 @@ async def add_action_decision(request: Request, action_id: UUID, body: ActionDec
     return await execute(request, lambda conn: repository.decide_action(conn, action_id, body))
 
 
+@app.post("/api/demo/rescue-exercise")
+async def rescue_exercise(request: Request):
+    if not request.app.state.school_demo_enabled:
+        raise HTTPException(status_code=404, detail={"code": "school_demo_unavailable"})
+    return await execute(request, interaction.rescue_exercise)
+
+
 @app.get("/api/notifications")
 async def notifications(request: Request):
     return await execute(request, lambda conn: interaction.notifications(conn, request.app.state.match_alerts))
@@ -784,7 +799,7 @@ async def ready(request: Request):
 
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v109.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v110.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/", include_in_schema=False)
@@ -821,7 +836,7 @@ async def person_image(filename: str):
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index_v12.html")
+    return FileResponse(ROOT / "import-page/index_v13.html")
 
 
 def asset_endpoint(file: str):

@@ -1,0 +1,24 @@
+.relife-map .relife-map__marker:is(:hover, [aria-pressed="true"])::before { background:#336d99 }
+.relife-map .relife-map__marker[aria-pressed="true"]::before { box-shadow:0 0 0 3px #b9d6e8, 0 2px 9px #132f4c70 }
+.relife-map .relife-map__marker.has-unread::before { background:#b63834 }
+.relife-map__popup-stats button {
+  min-width:0; padding:7px 4px; border:1px solid #dce5eb; border-radius:8px;
+  background:#f4f8fb; color:#28577b; cursor:pointer; text-align:center; font:inherit;
+}
+.relife-map__popup-stats button:hover { background:#e5edf5 }
+.relife-map__popup-stats button small { display:block; margin-top:3px; font-size:10px; color:#28577b }
+.relife-map__popup-stats button:focus-visible,.relife-map-drill summary:focus-visible { outline:2px solid #336d99; outline-offset:2px }
+.relife-map-drill { width:min(680px, calc(100% - 24px)); max-height:85vh; overflow:auto; padding:20px; border:1px solid #dce5eb; border-radius:14px; color:#253342; background:#fff }
+.relife-map-drill::backdrop { background:#18314288 }
+.relife-map-drill header { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.relife-map-drill h2 { font-size:20px; margin:0 }
+.relife-map-drill header button { border:1px solid #dce5eb; background:#eff7f7; color:#28577b; border-radius:8px; cursor:pointer; font-size:22px; padding:2px 9px }
+.relife-map-drill details { border:1px solid #dce5eb; border-radius:8px; padding:9px; margin-top:7px; overflow-wrap:anywhere }
+.relife-map-drill summary { color:#28577b; cursor:pointer }
+.relife-map-drill dl { display:grid; grid-template-columns:minmax(90px, 1fr) 3fr; gap:5px 9px; margin:12px 0 }
+.relife-map-drill dt { font-weight:650 }
+.relife-map-drill dd { margin:0; white-space:pre-wrap }
+.relife-map-drill section a { display:block }
+.relife-interaction-dialog progress { width:100%; height:8px; accent-color:#336d99 }
+.relife-tour-check { background:#eff7f7; padding:12px; border-radius:8px }
+.relife-tour-actions [data-tour-demo] { padding:8px 12px; border:0; border-radius:8px; background:#28577b; color:#fff; font:inherit; cursor:pointer }
