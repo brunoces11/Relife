@@ -60,7 +60,7 @@ async function main() {
     await evaluate(`new Promise((resolve,reject)=>{const img=document.querySelector('[data-layer=satellite]'); if(img.complete) return resolve(); img.onload=resolve; img.onerror=reject})`);
     const act = expression => evaluate(`(()=>{${expression}})()`);
     await act(`document.querySelector('[data-view=map]').click(); document.querySelector('[data-view=map]').click();
-      const input=document.querySelector('[data-opacity-control] input'); input.value=20; input.dispatchEvent(new Event('input',{bubbles:true}));
+      const input=document.querySelector('[data-opacity-control] input'); input.value=0; input.dispatchEvent(new Event('input',{bubbles:true}));
       document.querySelector('[data-view=satellite]').click(); document.querySelector('[data-view=satellite]').click();
       input.value=40; input.dispatchEvent(new Event('input',{bubbles:true}));`);
     const saved=await evaluate("localStorage.getItem('relife.map.demo.v20.preferences')");
@@ -95,11 +95,11 @@ async function main() {
     await act(`document.querySelector('[data-compare-handle]').dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));`);
     assert.equal(await evaluate("document.querySelector('[data-compare-handle]').getAttribute('aria-valuenow')"),'100');
     await act(`document.querySelector('[data-compare-toggle]').click();`);
-    assert.deepEqual(await evaluate("[...document.querySelectorAll('.relife-map__image')].map(x=>x.style.opacity)"),['0.2','0.4']);
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.relife-map__image')].map(x=>x.style.opacity)"),['0','0.4']);
     assert.equal(await evaluate("localStorage.getItem('relife.map.demo.v20.preferences')"),saved);
-    await act(`document.querySelector('[data-add-image]').click(); document.querySelector('[data-load-image]').click();
-      document.querySelector('[data-add-image]').click(); document.querySelector('[data-load-image]').click();
-      document.querySelector('[data-compare-toggle]').click();`);
+    await act(`document.querySelector('[data-compare-toggle]').click(); document.querySelector('[data-add-image]').click(); document.querySelector('[data-load-image]').click();
+      document.querySelector('[data-add-image]').click(); document.querySelector('[data-load-image]').click();`);
+    assert.deepEqual(await evaluate("document.querySelector('.relife-map').relifeChatContext().compare.selected"),[]);
     for (const [a,b] of [['map','satellite'],['map','flood-1'],['map','flood-2'],['satellite','flood-1'],['satellite','flood-2'],['flood-1','flood-2']]) {
       await act(`document.querySelector('[data-view="${a}"], [data-simulated-view="${a}"]').click(); document.querySelector('[data-view="${b}"], [data-simulated-view="${b}"]').click();`);
       for(let i=0;i<100;i++){if(await evaluate("document.querySelector('.relife-map').relifeChatContext().compare.status === 'ready'")) break; await delay(30);}
