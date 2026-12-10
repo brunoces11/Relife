@@ -297,3 +297,6 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `landing/index_v12.html`: derivada da v11; substitui a prévia visual pelo seletor funcional de idiomas (mesmas bandeiras, tamanhos e separador), com o idioma ativo indicado por `aria-pressed`/`aria-current`.
 - `credits/index_v5.html` e `style-guide/index_v2.html`: derivadas das v4 e v1, carregam o i18n.
 - `import-page/index_v14.html`: derivada da v13 da main; adiciona idiomas e corrige o rótulo de suprimentos mantendo o cadastro rápido integrado.
+
+- `index_v112.html`: derivada da v111; usa `maps/demo_v112.js` para exibir cabeçalho translúcido e três controles estáticos no mapa.
+- `index_v113.html`: derivada da v112; mantém abertas por padrão apenas as seções Care / Beds nos cards Care Facilities, deixando Departures, Alerts e Operators recolhidas.

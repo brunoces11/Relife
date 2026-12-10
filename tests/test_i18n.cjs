@@ -158,8 +158,8 @@ test('the dictionary has no empty or contradictory entries', () => {
 });
 
 test('every current page loads the dictionary before the engine', () => {
-  for (const file of ['index_v110.html', 'landing/index_v12.html', 'credits/index_v5.html', 'import-page/index_v13.html',
-    'style-guide/index_v2.html', 'conform/dist/index_v84.html', 'conform/dist/index_v85.html']) {
+  for (const file of ['index_v113.html', 'landing/index_v12.html', 'credits/index_v5.html', 'import-page/index_v14.html',
+    'style-guide/index_v2.html', 'conform/dist/index_v85.html', 'conform/dist/index_v86.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     const dictionaryAt = html.search(/i18n\/relife-dictionary\.js"><\/script>/), engineAt = html.search(/i18n\/relife-i18n\.js"><\/script>/);
     assert.ok(dictionaryAt > 0 && engineAt > dictionaryAt, file);

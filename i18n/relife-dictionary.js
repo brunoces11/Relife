@@ -7,6 +7,10 @@
  * New interface text must be added here in the same change that introduces it. */
 window.RELIFE_I18N_DICTIONARY = {
   pairs: [
+    ['Controles do mapa', 'Map controls'],
+    ['Mostrar / ocultar barra do mapa', 'Show / hide map bar'],
+    ['Ativar / desativar posicionamento dos pontos de atendimento', 'Enable / disable care point positioning'],
+    ['Adicionar novo local', 'Add new site location'],
     // ── Landing page ─────────────────────────────────────────────────────────
     ['RELIFE — Informação que aproxima pessoas', 'RELIFE — Information that brings people together'],
     ['RELIFE reúne informações para apoiar a busca e o acompanhamento de pessoas em situações de desastre.', 'RELIFE brings information together to support the search for and follow-up of people in disaster situations.'],
