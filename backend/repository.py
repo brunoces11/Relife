@@ -976,36 +976,45 @@ def list_map_anchors(conn):
     return {"items": anchors, "coordinate_system": "normalized-image"}
 
 
-def save_map_anchor(conn, site_id, request: MapAnchorInput):
-    def work():
-        _location(conn, site_id)
-        key = {"map_id": MAP_ANCHOR_SET, "site_id": str(site_id)}
-        rows = conn.execute(
+def _save_map_anchor(conn, site_id, request: MapAnchorInput):
+    _location(conn, site_id)
+    key = {"map_id": MAP_ANCHOR_SET, "site_id": str(site_id)}
+    rows = conn.execute(
+        "MATCH (a:RelifeAppMapAnchor {map_id: $map_id, site_id: $site_id}) "
+        "RETURN properties(a) AS props",
+        key,
+    ).data()
+    if len(rows) > 1:
+        raise RuntimeError("Posição de mapa duplicada para o mesmo ponto")
+    timestamp = datetime.now(timezone.utc).isoformat()
+    if rows:
+        revision = rows[0]["props"].get("revision", 1)
+        if not isinstance(revision, int) or revision < 1:
+            raise RuntimeError("Revisão de posição inválida")
+        revision += 1
+        conn.execute(
             "MATCH (a:RelifeAppMapAnchor {map_id: $map_id, site_id: $site_id}) "
-            "RETURN properties(a) AS props",
-            key,
-        ).data()
-        if len(rows) > 1:
-            raise RuntimeError("Posição de mapa duplicada para o mesmo ponto")
-        timestamp = datetime.now(timezone.utc).isoformat()
-        if rows:
-            revision = rows[0]["props"].get("revision", 1)
-            if not isinstance(revision, int) or revision < 1:
-                raise RuntimeError("Revisão de posição inválida")
-            revision += 1
-            conn.execute(
-                "MATCH (a:RelifeAppMapAnchor {map_id: $map_id, site_id: $site_id}) "
-                "SET a.x = $x, a.y = $y, a.revision = $revision, a.updated_at = $updated_at",
-                {**key, **request.model_dump(), "revision": revision, "updated_at": timestamp},
-            ).consume()
-        else:
-            revision = 1
-            _create(conn, "RelifeAppMapAnchor", {
-                **key, **request.model_dump(), "revision": revision, "updated_at": timestamp,
-            })
-        return {"site_id": str(site_id), **request.model_dump(),
-                "revision": revision, "updated_at": timestamp}
-    return _transaction(conn, work)
+            "SET a.x = $x, a.y = $y, a.revision = $revision, a.updated_at = $updated_at",
+            {**key, **request.model_dump(), "revision": revision, "updated_at": timestamp},
+        ).consume()
+    else:
+        revision = 1
+        _create(conn, "RelifeAppMapAnchor", {
+            **key, **request.model_dump(), "revision": revision, "updated_at": timestamp,
+        })
+    return {"site_id": str(site_id), **request.model_dump(),
+            "revision": revision, "updated_at": timestamp}
+
+
+def save_map_anchor(conn, site_id, request: MapAnchorInput):
+    return _transaction(conn, lambda: _save_map_anchor(conn, site_id, request))
+
+
+def save_map_anchors(conn, batch):
+    return _transaction(conn, lambda: {"items": [
+        _save_map_anchor(conn, item.site_id, MapAnchorInput(x=item.x, y=item.y))
+        for item in batch.items
+    ]})
 
 
 def situation_dashboard(conn):

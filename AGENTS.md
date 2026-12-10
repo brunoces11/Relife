@@ -304,3 +304,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v114.html`: derivada da v113; remove Field Operator da barra lateral e disponibiliza o gerenciamento como “Manage Operators” no menu do perfil.
 - `index_v115.html`: derivada da v114; usa `maps/demo_v115.js` para arrastar pontos de atendimento e salvar coordenadas normalizadas no quadro de imagem compartilhado das camadas BZR/B1/B2, em registros operacionais próprios do Relate.
+- `index_v116.html`: derivada da v115; usa `maps/demo_v116.js` para animar os pontos em edição e confirmar todos os ajustes em uma transação no Relate.

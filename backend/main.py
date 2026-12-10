@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from backend.config import Settings
 from backend.contracts import (ActionDecisionInput, ActionType, CorrectPerson,
-                               ExistingPersonRecord, IdentifyPerson, LocationInput, MapAnchorInput,
+                               ExistingPersonRecord, IdentifyPerson, LocationInput, MapAnchorBatch, MapAnchorInput,
                                OperatorCreate, PersonActionInput, SituationCode, SubmissionKey, SupplyInput,
                                parse_submission_payload, submission_fingerprint, submission_payload)
 from backend import attachments, base_dataset, chat, demo_store, graph_queries, interaction, person_match, repository, school_demo
@@ -28,6 +28,8 @@ ASSETS = {
     "/i18n/relife-dictionary.js": "i18n/relife-dictionary.js",
     "/index_v112.html": "index_v112.html",
     "/maps/demo_v112.js": "maps/demo_v112.js",
+    "/index_v116.html": "index_v116.html",
+    "/maps/demo_v116.js": "maps/demo_v116.js",
     "/index_v115.html": "index_v115.html",
     "/maps/demo_v115.js": "maps/demo_v115.js",
     "/index_v114.html": "index_v114.html",
@@ -494,6 +496,11 @@ async def map_anchors(request: Request):
     return await execute(request, repository.list_map_anchors)
 
 
+@app.put("/api/map-anchors")
+async def save_map_anchors(request: Request, body: MapAnchorBatch):
+    return await execute(request, lambda conn: repository.save_map_anchors(conn, body))
+
+
 @app.put("/api/map-anchors/{site_id}")
 async def save_map_anchor(request: Request, site_id: UUID, body: MapAnchorInput):
     return await execute(request, lambda conn: repository.save_map_anchor(conn, site_id, body))
@@ -831,7 +838,7 @@ async def ready(request: Request):
 
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v115.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v116.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/", include_in_schema=False)

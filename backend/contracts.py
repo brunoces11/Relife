@@ -193,6 +193,21 @@ class MapAnchorInput(Contract):
     y: float = Field(ge=0, le=1, allow_inf_nan=False)
 
 
+class MapAnchorItem(MapAnchorInput):
+    site_id: UUID
+
+
+class MapAnchorBatch(Contract):
+    items: list[MapAnchorItem] = Field(min_length=1, max_length=10000)
+
+    @model_validator(mode="after")
+    def unique_sites(self):
+        ids = [item.site_id for item in self.items]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Pontos de atendimento duplicados")
+        return self
+
+
 class SupplyInput(Contract):
     item: ShortText
     quantity: Annotated[float, Field(gt=0, allow_inf_nan=False)]
