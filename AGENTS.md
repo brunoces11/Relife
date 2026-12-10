@@ -261,6 +261,7 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `landing/index_v7.html`: derivada de `landing/index_v6.html`; remove o link Créditos do menu superior, mantendo a página e o link no rodapé.
 - `landing/index_v8.html`: derivada de `landing/index_v7.html`; acrescenta após O desafio uma seção responsiva com os principais recursos do RELIFE.
 - `landing/index_v9.html`: derivada da v8; preserva links antigos de abas do painel após a landing assumir a rota inicial.
+- `landing/index_v10.html`: derivada da v9; apresenta na landing uma prévia visual do seletor de idiomas com as bandeiras do Internet Radar, sem tradução.
 - `import-page/index_v12.html`: derivada da v11; mantém os retornos e atalhos de campo direcionados ao painel após a troca da rota inicial.
 - `style-guide/index_v1.html`: derivada do `index.html` do guia; mantém o retorno ao painel após a troca da rota inicial.
 - `credits/index_v1.html`: derivada de `credits/index.html`; acrescenta o link para ricardotatagiba.com.br no card do Ricardo.

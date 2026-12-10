@@ -81,6 +81,9 @@ ASSETS = {
     "/landing/index_v7.html": "landing/index_v7.html",
     "/landing/index_v8.html": "landing/index_v8.html",
     "/landing/index_v9.html": "landing/index_v9.html",
+    "/landing/index_v10.html": "landing/index_v10.html",
+    "/landing/flags/flag-brazil.svg": "landing/flags/flag-brazil.svg",
+    "/landing/flags/flag-usa.svg": "landing/flags/flag-usa.svg",
     "/people-dashboard/overview_v92.css": "people-dashboard/overview_v92.css",
     "/people-dashboard/overview_v92.js": "people-dashboard/overview_v92.js",
     "/index_v93.html": "index_v93.html",
@@ -786,7 +789,7 @@ async def dashboard():
 @app.get("/", include_in_schema=False)
 @app.get("/landing", include_in_schema=False)
 async def landing_page():
-    return FileResponse(ROOT / "landing/index_v9.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "landing/index_v10.html", headers={"Cache-Control": "no-store"})
 
 
 CREDITS_IMAGES = {"alessandra.jpg", "bruno-cesar.jpg", "ricardo.jpg"}
