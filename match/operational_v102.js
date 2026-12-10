@@ -36,7 +36,7 @@
     let results, selection = '', state, sequence = 0, page = 1, pageSize = 20, loading = false;
     let pendingDecision = null;
     host.innerHTML = `<section class="operational-match">
-      <div class="page-intro"><div><h1>Match</h1><p>Compare records, check sources, and document your decision.</p></div>
+      <div class="page-intro"><div><h1>Match People</h1><p>Compare records, check sources, and document your decision.</p></div>
         <label class="case-select find-people"><span>Find People</span><select id="case-selector" data-search></select>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label></div>
       <div class="match-layout">
