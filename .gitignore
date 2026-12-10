@@ -6,3 +6,9 @@ __pycache__/
 !/data/**/
 !/data/**/*.rl
 *.rl.*
+
+# Material de marketing (local)
+/relife mkt/
+
+# Planejamento local
+/plano/
