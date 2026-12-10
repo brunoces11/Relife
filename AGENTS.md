@@ -246,6 +246,8 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v98.html`: derivada da v97; usa `app_v98.js` e `conform/public/index_v77.html` (derivada da v75) para exibir etiquetas de situação maiores no Match, com as sete cores do Dashboard.
 
+- `index_v99.html`: derivada da v98; usa `app_v99.js` e `conform/public/index_v78.html` (derivada da v77) para apresentar a pontuação de comparação no Match em uma etiqueta cinza.
+
 - `landing/index_v5.html`: derivada de `landing/index_v4.html`; acrescenta o link Créditos no menu e no rodapé, apontando para a página `/credits` (`credits/`, com retratos em `credits/`).
 - `landing/index_v6.html`: derivada de `landing/index_v5.html`; remove a faixa sobre o grafo, reduz o espaço superior da hero e atualiza a apresentação e os botões de acesso ao RELIFE.
 - `landing/index_v7.html`: derivada de `landing/index_v6.html`; remove o link Créditos do menu superior, mantendo a página e o link no rodapé.
