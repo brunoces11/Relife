@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0797a3">
+    <meta name="description" content="Guia visual da interface RELIFE.">
+    <title>Style guide | RELIFE</title>
+    <script src="/i18n/relife-dictionary.js"></script>
+    <script src="/i18n/relife-i18n.js"></script>
+    <link rel="stylesheet" href="../styles.css">
+    <script src="../app.js" defer></script>
+      <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const back = document.querySelector('.guide-header .back-link');
+        if (back) back.href = '/dashboard';
+        const brand = document.querySelector('#app .sidebar .brand');
+        if (brand) brand.setAttribute('aria-label', 'RELIFE, ir para a página inicial');
+      });
+    </script>
+  </head>
+  <body data-page="style-guide" data-root="..">
+    <div id="app"></div>
+    <noscript>Ative o JavaScript para visualizar a interface RELIFE.</noscript>
+  </body>
+</html>

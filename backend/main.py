@@ -24,6 +24,17 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/i18n/relife-i18n.js": "i18n/relife-i18n.js",
+    "/i18n/relife-dictionary.js": "i18n/relife-dictionary.js",
+    "/index_v110.html": "index_v110.html",
+    "/app_v110.js": "app_v110.js",
+    "/tabular/tabular_v110.js": "tabular/tabular_v110.js",
+    "/interaction_v110.js": "interaction_v110.js",
+    "/people-dashboard/people_v110.js": "people-dashboard/people_v110.js",
+    "/people-dashboard/overview_v110.js": "people-dashboard/overview_v110.js",
+    "/export/export_v110.js": "export/export_v110.js",
+    "/match/operational_v110.js": "match/operational_v110.js",
+    "/landing/index_v12.html": "landing/index_v12.html",
     "/index_v109.html": "index_v109.html",
     "/app_v109.js": "app_v109.js",
     "/index_v108.html": "index_v108.html",
@@ -345,7 +356,8 @@ ASSETS = {
     "/relife-intro-v50.js": "relife-intro-v50.js",
     "/target-mode/target-mode.css": "target-mode/target-mode.css",
     "/target-mode/target-mode.js": "target-mode/target-mode.js",
-    "/style-guide/": "style-guide/index_v1.html",
+    "/style-guide/": "style-guide/index_v2.html",
+    "/style-guide/index_v2.html": "style-guide/index_v2.html",
     "/style-guide/index.html": "style-guide/index.html",
     "/style-guide/index_v1.html": "style-guide/index_v1.html",
     "/styles.css": "styles.css",
@@ -784,13 +796,13 @@ async def ready(request: Request):
 
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v109.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v110.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/", include_in_schema=False)
 @app.get("/landing", include_in_schema=False)
 async def landing_page():
-    return FileResponse(ROOT / "landing/index_v11.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "landing/index_v12.html", headers={"Cache-Control": "no-store"})
 
 
 CREDITS_IMAGES = {"alessandra.jpg", "bruno-cesar.jpg", "ricardo.jpg"}
@@ -798,7 +810,7 @@ CREDITS_IMAGES = {"alessandra.jpg", "bruno-cesar.jpg", "ricardo.jpg"}
 
 @app.get("/credits", include_in_schema=False)
 async def credits_page():
-    return FileResponse(ROOT / "credits/index_v4.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "credits/index_v5.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/credits/{filename}", include_in_schema=False)
@@ -821,7 +833,7 @@ async def person_image(filename: str):
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index_v12.html")
+    return FileResponse(ROOT / "import-page/index_v13.html")
 
 
 def asset_endpoint(file: str):

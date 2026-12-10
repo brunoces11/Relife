@@ -23,8 +23,8 @@ def test_home_dashboard_and_navigation_links(configured):
         assert home.text.count('href="/dashboard">Open RELIFE') == 2
         dashboard = client.get("/dashboard")
         assert dashboard.status_code == 200
-        assert 'src="./app_v109.js?revision=109"' in dashboard.text
-        app_script = client.get("/app_v109.js")
+        assert 'src="./app_v110.js?revision=110"' in dashboard.text
+        app_script = client.get("/app_v110.js")
         assert 'href="/" aria-label="RELIFE, go to homepage"' in app_script.text
         capture = client.get("/import").text
         assert 'class="back" href="/dashboard"' in capture
@@ -60,10 +60,10 @@ def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
         page = client.get("/dashboard")
         assert page.status_code == 200
         assert page.text.startswith("<!doctype html>")
-        assert "app_v109.js" in page.text
+        assert "app_v110.js" in page.text
         assert client.get("/").text == client.get("/landing").text
         assert 'id="hero-network"' in client.get("/").text
-        assert "overview_v92.js" in page.text
+        assert "overview_v110.js" in page.text
         assert "overview_v92.css" in page.text
         assert client.get("/people-dashboard/overview_v92.js").status_code == 200
         assert client.get("/people-dashboard/overview_v92.css").status_code == 200
