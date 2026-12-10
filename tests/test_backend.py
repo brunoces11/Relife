@@ -53,7 +53,7 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/conform-demo/app-v59.js").status_code == 200
         assert client.get("/conform-demo/maria-julia-synthetic.png").status_code == 200
         assert 'src="./operators/operators_v49.js"' in client.get("/").text
-        assert 'src="./app_v104.js?revision=104"' in client.get("/").text
+        assert 'src="./app_v105.js?revision=105"' in client.get("/").text
         assert client.get("/app_v102.js").status_code == 200
         assert 'src="/match/operational_v102.js"' in client.get("/conform-demo/index_v81.html").text
         assert client.get("/match/operational_v102.js").status_code == 200
@@ -72,12 +72,12 @@ def test_routes_and_static_allowlist(configured):
         assert 'src="./tabular/tabular_v97.js"' in client.get("/").text
         assert client.get("/tabular/tabular_v97.js").status_code == 200
         assert 'Demonstração pública: use somente dados fictícios.' not in client.get("/tabular/tabular_v97.js").text
-        assert 'src="./maps/demo_v104.js"' in client.get("/").text
+        assert 'src="./maps/demo_v105.js"' in client.get("/").text
         assert client.get("/maps/demo_v96.js").status_code == 200
         assert client.get("/maps/demo_v96.css").status_code == 200
         assert 'src="./maps/demo_v95.js"' in client.get("/index_v95.html").text
         assert client.get("/maps/demo_v95.js").status_code == 200
-        assert 'src="./graph/graph_v104.js"' in client.get("/").text
+        assert 'src="./graph/graph_v105.js"' in client.get("/").text
         assert 'src="./ontology/ontology_v104.js"' in client.get("/").text
         assert 'href="./ontology/ontology_v94.css"' in client.get("/").text
         assert client.get("/ontology/ontology_v94.js").status_code == 200

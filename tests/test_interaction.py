@@ -36,6 +36,25 @@ def test_requests_and_missing_reports_feed_notifications(monkeypatch, tmp_path):
         notices = client.get("/api/notifications").json()
         assert {"supply", "map", "match"} == {item["area"] for item in notices}
         assert any(item["target"] == search["id"] for item in notices)
-        assert any(item["target"] == report.json()["record_id"] for item in notices)
+        assert any(item["target"] == report.json()["record_id"] and item["location_id"] == location_id for item in notices)
         assert any(item["target"] == created.json()["id"] for item in notices)
         assert len(notices) == len({item["id"] for item in notices})
+
+
+def test_rescue_exercise_produces_ranked_lead_without_confirming_identity(monkeypatch, tmp_path):
+    monkeypatch.setenv("RELIFE_DATABASE_PATH", str(tmp_path / "rescue.rl"))
+    monkeypatch.setenv("RELIFE_SCHOOL_DEMO_ENABLED", "true")
+    with TestClient(app) as client:
+        response = client.post("/api/demo/rescue-exercise")
+        assert response.status_code == 200, response.text
+        ids = response.json()
+        assert client.post("/api/demo/rescue-exercise").json() == ids
+        search = client.get(f'/api/match/searches/{ids["search_id"]}/candidates?auto=true').json()
+        assert search["items"][0]["id"] == ids["candidate_id"]
+        assert search["items"][0]["high_relevance"]
+        assert not client.get("/api/match/searches").json()["confirmed"]
+        assert any(record["record"]["id"] == ids["report_id"]
+                   for record in client.get("/api/map-records").json()["items"])
+        timeline = client.post("/api/graph/queries/person-timeline",
+                               json={"parameters": {"person_code": ids["person_code"]}})
+        assert timeline.status_code == 200 and timeline.json()["count"] >= 2
