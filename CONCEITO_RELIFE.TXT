@@ -299,8 +299,8 @@ O catálogo não transforma uma menção em confirmação de presença atual.
 SITUAÇÕES DA PESSOA ASSISTIDA
 
 Código | Inglês / Português              | Significado
-CARE   | Care / Atendimento              | Atendimento em andamento.
-INTA   | Intake / Acolhimento             | Acolhimento em andamento.
+CARE   | Care / Atendimento              | Atendimento médico em andamento.
+INTA   | Intake / Acolhimento             | Acolhimento sem atendimento médico em andamento.
 HOME   | Homeless / Desabrigada           | Sem moradia disponível.
 UNID   | Unidentified / Não identificada  | Nome ainda não identificado.
 MISS   | Missing / Desaparecida           | Existe busca ativa pela pessoa.
@@ -310,10 +310,16 @@ DECE   | Deceased / Óbito                 | Informação de óbito registrada.
 Estes são códigos conceituais de situações, não novos tipos de nó nem
 parte do código fixo da pessoa. MISS e DECE são as grafias propostas
 nesta conversa; o nome técnico das propriedades ainda será definido.
-Identificação, busca, atendimento, acolhimento, moradia e condição
-são dimensões distintas, não estágios obrigatórios ou exclusivos.
+Identificação, busca, moradia e condição são dimensões distintas.
 Uma pessoa pode ter UNID, CARE e HOME simultaneamente, por exemplo.
-CARE e INTA também podem coexistir, sem presumir alta automática.
+CARE e INTA são mutuamente exclusivos na situação atual: havendo CARE
+vigente, apenas CARE é projetado entre esses dois códigos. Essa regra
+vale para ações relatadas, confirmadas ou contestadas que sustentem CARE,
+preservando sua situação de confirmação; ações retratadas são ignoradas.
+Ações anteriores de acolhimento permanecem no histórico. A precedência
+não registra alta, encerramento nem novo atendimento e não reclassifica
+os dados existentes. A projeção é recalculada conforme as ações vigentes
+e os encerramentos confirmados já previstos pelo sistema.
 
 UNID diz respeito ao nome, não à existência de cadastro ou ao local.
 Uma pessoa com nome conhecido pode estar desaparecida (MISS). Uma
@@ -336,7 +342,8 @@ AÇÕES E SITUAÇÕES
 - Avistar ou resgatar: acrescenta informação; não encerra a busca por si.
 - Identificar: registra o nome e, quando cabível, a evolução NI_ → I_;
   UNID deixa de ser atual, preservando a origem e o histórico.
-- Atender e acolher: podem indicar CARE e INTA enquanto em andamento.
+- Atender: pode indicar CARE enquanto o atendimento médico estiver vigente.
+- Acolher: pode indicar INTA, apresentado somente enquanto não houver CARE vigente.
 - Registrar situação de moradia: pode indicar HOME quando informado.
 - Conceder alta: registra DISC no atendimento específico, preservando
   outros acolhimentos ou atendimentos independentes.
@@ -1085,10 +1092,12 @@ Validar cenários como:
 - Operador que começa a coletar antes de ser cadastrado.
 - Reinício ou repetição de sua numeração de campo.
 - Pessoa que passa de NI_ para I_, sem mudar o código.
-- Pessoa não identificada em atendimento e acolhimento simultâneos.
+- Pessoa não identificada com ações de atendimento e acolhimento registradas,
+  apresentando somente CARE como situação atual entre esses dois códigos.
 - Pessoa identificada com busca ativa; relato de avistamento sem encerrar busca.
 - Pessoa desabrigada sem acolhimento e pessoa acolhida sem desabrigo.
-- Alta de um atendimento seguida por outro atendimento, mantendo acolhimento.
+- Alta de um atendimento seguida por outro atendimento, preservando o histórico
+  de acolhimento e apresentando somente CARE enquanto o novo atendimento vigorar.
 - Óbito relatado com fonte e confirmação preservadas.
 - Reenvio do mesmo material.
 - Relatos independentes sobre o mesmo acontecimento.

@@ -49,6 +49,18 @@ def test_approved_queries_return_local_graph_evidence_and_respect_ontology(monke
         care = add_action("graph-query-care-00001", {
             "type": "CARE_STARTED", "source": source,
         })
+        intake = add_action("graph-query-intake-0001", {
+            "type": "INTAKE_STARTED", "source": source,
+        })
+        homeless = add_action("graph-query-homeless-001", {
+            "type": "HOMELESS_REPORTED", "source": source,
+        })
+        details = client.get(f"/api/people/{person_id}").json()
+        assert {item["code"] for item in details["situations"]} == {"CARE", "HOME", "MISS", "UNID"}
+        assert {intake["id"], care["id"], homeless["id"]} <= {item["action"]["id"] for item in details["actions"]}
+        assert client.get("/api/people/table?situation=INTA").json()["total"] == 0
+        assert client.get("/api/people/table?situation=CARE").json()["total"] == 1
+        assert "INTA" not in client.get("/api/dashboard/situations").json()["counts"]
         transfer = add_action("graph-query-transfer-001", {
             "type": "TRANSFERRED", "source": source,
             "origin_location_id": rescue_site["id"],
@@ -91,9 +103,9 @@ def test_approved_queries_return_local_graph_evidence_and_respect_ontology(monke
         ]
         assert missing["id"] in {node["id"] for node in missing_result["graph"]["nodes"]}
         care_result = run("active-care-shelter")
-        assert [(row["Situation"], row["Action ID"]) for row in care_result["rows"]] == [
-            ("CARE", care["id"]),
-        ]
+        assert {(row["Situation"], row["Action ID"]) for row in care_result["rows"]} == {
+            ("CARE", care["id"]), ("HOME", homeless["id"]),
+        }
         recent_result = run("recent-reports")
         assert recent_result["rows"][0]["Record ID"] == submission.json()["record_id"]
         recent_node_ids = {node["id"] for node in recent_result["graph"]["nodes"]}
@@ -101,7 +113,7 @@ def test_approved_queries_return_local_graph_evidence_and_respect_ontology(monke
         assert not {missing["id"], care["id"], transfer["id"]} & recent_node_ids
         assert run("reports-at-location", {"location": "Rescue Site"})["count"] == 1
         assert {row["Action ID"] for row in run("actions-to-review")["rows"]} == {
-            missing["id"], transfer["id"],
+            missing["id"], intake["id"], homeless["id"], transfer["id"],
         }
         assert {row["Action ID"] for row in run("transfers-awaiting-arrival")["rows"]} == {
             transfer["id"],

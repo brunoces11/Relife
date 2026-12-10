@@ -7,6 +7,40 @@ from backend.main import app
 from backend.repository import ensure_schema
 
 
+def test_care_and_intake_projection_preserves_actions_and_closure_rules():
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from backend.contracts import Action, Source
+    from backend.repository import situations_for_person
+
+    person = SimpleNamespace(initial=SimpleNamespace(name="Pessoa"), identification=None)
+    person_id, operator_id = uuid4(), uuid4()
+    def action(kind, **kwargs):
+        return Action(id=uuid4(), person_id=person_id, recorded_by=operator_id,
+                      type=kind, received_at=datetime.now(timezone.utc),
+                      source=Source(supplied_by="Teste"), **kwargs)
+    intake = action("INTAKE_STARTED")
+    care = action("CARE_STARTED")
+    homeless = action("HOMELESS_REPORTED")
+    entries = [{"action": item} for item in (intake, care, homeless)]
+    def codes():
+        return {item.code for item in situations_for_person(person, entries)}
+
+    assert codes() == {"CARE", "HOME"}
+    for state in ("confirmed", "contested", "reported"):
+        entries[1] = {"action": care.model_copy(update={"confirmation": state})}
+        assert codes() == {"CARE", "HOME"}
+    entries[1] = {"action": care.model_copy(update={"confirmation": "retracted"})}
+    assert codes() == {"INTA", "HOME"}
+    entries[1] = {"action": care}
+    end = action("CARE_ENDED", related_action_id=care.id, confirmation="confirmed")
+    entries.append({"action": end})
+    assert codes() == {"INTA", "HOME"}
+    assert entries[0]["action"] is intake
+
+
 def operator(client):
     response = client.post("/api/operators", json={"declared_name": "Operadora"})
     assert response.status_code == 201

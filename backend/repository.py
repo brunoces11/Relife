@@ -486,6 +486,10 @@ def situations_for_person(person, actions, records=()):
             received_at=original.received_at if original else None,
             source=original.source if original else None,
         ))
+    # Acolhimento atual significa ausência de atendimento médico em andamento.
+    # A precedência altera somente a projeção; ações, fontes e decisões são preservadas.
+    if any(item.code == "CARE" for item in situations):
+        situations = [item for item in situations if item.code != "INTA"]
     return sorted(situations, key=lambda item: (item.code, item.received_at or datetime.min.replace(tzinfo=timezone.utc)))
 
 

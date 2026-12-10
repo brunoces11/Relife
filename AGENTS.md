@@ -254,6 +254,8 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v102.html`: derivada da v101; usa `app_v102.js` e `conform/public/index_v81.html` (derivada da v80) para mostrar no título do Match o total retornado pela busca e o total considerado.
 
+- `index_v103.html`: derivada da v102; usa `ontology/ontology_v103.js` para descrever a exclusividade de CARE e INTA na projeção das situações atuais.
+
 - `landing/index_v5.html`: derivada de `landing/index_v4.html`; acrescenta o link Créditos no menu e no rodapé, apontando para a página `/credits` (`credits/`, com retratos em `credits/`).
 - `landing/index_v6.html`: derivada de `landing/index_v5.html`; remove a faixa sobre o grafo, reduz o espaço superior da hero e atualiza a apresentação e os botões de acesso ao RELIFE.
 - `landing/index_v7.html`: derivada de `landing/index_v6.html`; remove o link Créditos do menu superior, mantendo a página e o link no rodapé.

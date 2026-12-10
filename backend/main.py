@@ -25,6 +25,7 @@ from backend.storage import Storage
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
     "/index_v102.html": "index_v102.html",
+    "/index_v103.html": "index_v103.html",
     "/app_v102.js": "app_v102.js",
     "/match/operational_v102.js": "match/operational_v102.js",
     "/index_v101.html": "index_v101.html",
@@ -48,6 +49,7 @@ ASSETS = {
     "/maps/demo_v95.js": "maps/demo_v95.js",
     "/index_v94.html": "index_v94.html",
     "/ontology/ontology_v94.js": "ontology/ontology_v94.js",
+    "/ontology/ontology_v103.js": "ontology/ontology_v103.js",
     "/ontology/ontology_v94.css": "ontology/ontology_v94.css",
     "/landing/index.html": "landing/index.html",
     "/landing/index_v1.html": "landing/index_v1.html",
@@ -743,7 +745,7 @@ async def ready(request: Request):
 @app.get("/", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v102.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v103.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/landing", include_in_schema=False)
