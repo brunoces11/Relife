@@ -1,4 +1,4 @@
-.relife-activity-count { display:inline-grid; place-items:center; min-width:1.4rem; min-height:1.4rem; border-radius:999px; padding:0 .35rem; color:#fff; background:#af322f; font-size:.7rem; font-weight:750; flex:none }
+.relife-activity-count { display:inline-grid; place-items:center; width:.98rem; height:.98rem; border-radius:50%; padding:0; color:#fff; background:#af322f; font-size:.49rem; font-weight:750; line-height:1; letter-spacing:-.02em; flex:none }
 .relife-activity-count[hidden] { display:none }
 .relife-notification a { display:grid; gap:4px; padding:6px; color:#28577b; text-decoration:none }
 .relife-notification small { color:#596575 }
