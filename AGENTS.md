@@ -271,3 +271,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v106.html`: derivada da v105; acrescenta dicas aos ícones da barra lateral compactada e restaura os títulos originais ao expandi-la.
 
 - `index_v107.html`: derivada da v106; oculta o STATS da barra lateral sem remover sua lógica.
+
+- `index_v108.html`: derivada da v107; usa `app_v108.js` e o retrato existente de Aline para apresentar uma socorrista fictícia no perfil.
