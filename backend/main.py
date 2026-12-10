@@ -24,6 +24,8 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v97.html": "index_v97.html",
+    "/tabular/tabular_v97.js": "tabular/tabular_v97.js",
     "/index_v96.html": "index_v96.html",
     "/maps/demo_v96.js": "maps/demo_v96.js",
     "/maps/demo_v96.css": "maps/demo_v96.css",
@@ -726,7 +728,7 @@ async def ready(request: Request):
 @app.get("/", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v96.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v97.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/landing", include_in_schema=False)

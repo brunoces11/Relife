@@ -242,6 +242,8 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v96.html`: derivada da v95; usa recursos versionados em `maps/` para comparar duas camadas com divisor arrastável e opacidade temporária integral.
 
+- `index_v97.html`: derivada da v96; usa `tabular/tabular_v97.js` para remover o aviso de demonstração da tabela.
+
 - `landing/index_v5.html`: derivada de `landing/index_v4.html`; acrescenta o link Créditos no menu e no rodapé, apontando para a página `/credits` (`credits/`, com retratos em `credits/`).
 - `landing/index_v6.html`: derivada de `landing/index_v5.html`; remove a faixa sobre o grafo, reduz o espaço superior da hero e atualiza a apresentação e os botões de acesso ao RELIFE.
 - `landing/index_v7.html`: derivada de `landing/index_v6.html`; remove o link Créditos do menu superior, mantendo a página e o link no rodapé.

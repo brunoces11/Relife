@@ -66,7 +66,9 @@ def test_routes_and_static_allowlist(configured):
         assert client.get("/conform-demo/app-v60.js").status_code == 200
         assert 'src="./people-dashboard/people_v90.js"' in client.get("/").text
         assert 'href="./people-dashboard/people_v51.css"' in client.get("/").text
-        assert 'src="./tabular/tabular_v63.js"' in client.get("/").text
+        assert 'src="./tabular/tabular_v97.js"' in client.get("/").text
+        assert client.get("/tabular/tabular_v97.js").status_code == 200
+        assert 'Demonstração pública: use somente dados fictícios.' not in client.get("/tabular/tabular_v97.js").text
         assert 'src="./maps/demo_v96.js"' in client.get("/").text
         assert client.get("/maps/demo_v96.js").status_code == 200
         assert client.get("/maps/demo_v96.css").status_code == 200
