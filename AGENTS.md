@@ -300,3 +300,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v112.html`: derivada da v111; usa `maps/demo_v112.js` para exibir cabeçalho translúcido e três controles estáticos no mapa.
 - `index_v113.html`: derivada da v112; mantém abertas por padrão apenas as seções Care / Beds nos cards Care Facilities, deixando Departures, Alerts e Operators recolhidas.
+
+- `index_v114.html`: derivada da v113; remove Field Operator da barra lateral e disponibiliza o gerenciamento como “Manage Operators” no menu do perfil.
