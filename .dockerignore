@@ -24,6 +24,9 @@
 !app_v23.js
 !app_v*.js
 !assistant.css
+!interaction_v104.css
+!interaction_v104.js
+!interaction_v105.js
 !assets/
 !assets/*.png
 !chat-sidebar/
