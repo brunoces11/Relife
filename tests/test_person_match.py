@@ -36,6 +36,11 @@ def test_operational_match_confirmation_and_reversal(monkeypatch, tmp_path):
         assert next(item for item in results["items"][0]["evidence"] if item["field"] == "glass")["candidate"] is False
         manual = client.get(search_url + "/candidates?auto=false&trait=hair&value=castanho").json()
         assert {item["id"] for item in manual["items"]} == {lead["person_id"], outsider["person_id"]}
+        first_page = client.get(search_url + "/candidates?auto=false&limit=1&page=1").json()
+        second_page = client.get(search_url + "/candidates?auto=false&limit=1&page=2").json()
+        assert first_page["count"] == second_page["count"] == 2
+        assert {first_page["items"][0]["id"], second_page["items"][0]["id"]} == {lead["person_id"], outsider["person_id"]}
+        assert client.get(search_url + "/candidates?limit=20").json()["limit"] == 20
         overlapping = client.get(search_url + "/candidates?auto=false&age_match=different&evidence=appearance").json()
         assert overlapping["count"] == 2
         assert client.get(search_url + "/candidates?auto=false&age_match=compatible").json()["count"] == 0
