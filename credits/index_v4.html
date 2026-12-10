@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f9fa">
+  <meta name="description" content="The people who build Relife.">
+  <title>Relife — Credits</title>
+  <link rel="stylesheet" href="/target-mode/target-mode.css">
+  <script src="/target-mode/target-mode_v62.js" defer></script>
+  <style>
+    :root{--ink:#172d3c;--muted:#60727d;--blue:#336d99;--dark:#183e59;--line:#dce7ec;--paper:#f6f9fa;--red:#cf615a}
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.6;background:var(--paper)}
+    a{color:inherit;text-decoration:none}
+    a:focus-visible{outline:3px solid #8eb9d2;outline-offset:3px}
+    h1,h2,h3,p{margin-top:0}
+    .wrap{width:min(1190px,calc(100% - 48px));margin:auto}
+    .header{position:sticky;top:0;z-index:10;background:rgba(246,249,250,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(204,220,228,.7)}
+    .nav{height:82px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand{display:inline-flex;align-items:center;gap:10px;line-height:1}
+    .cross{width:27px;height:27px;background:var(--red);clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%)}
+    .brand-name{font-size:24px;letter-spacing:-1.3px;font-weight:850}
+    .brand-name small{display:block;margin-top:5px;font-size:8px;letter-spacing:1.35px;color:#728793;font-weight:700}
+    .back{display:inline-flex;align-items:center;min-height:42px;padding:9px 17px;border:1px solid #d4e2e9;border-radius:9px;background:#fff;color:var(--dark);font-weight:700;font-size:14px;transition:background .2s}
+    .back:hover{background:#edf4f7}
+    .intro{padding:96px 0 56px;max-width:720px}
+    .eyebrow{display:flex;align-items:center;gap:10px;color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    .eyebrow:before{content:"";width:27px;height:2px;background:var(--red)}
+    h1{font-size:clamp(40px,5vw,64px);line-height:1.08;letter-spacing:-.05em;margin:22px 0 18px;font-weight:750}
+    h1 span{color:var(--blue)}
+    .lead{font-size:18px;line-height:1.75;color:var(--muted);margin:0}
+    .team{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding-bottom:110px}
+    .member{display:grid;grid-template-columns:minmax(0,230px) 1fr;gap:30px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;align-items:start}
+    .member img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:#1b1f22}
+    .member h2{font-size:26px;letter-spacing:-.035em;line-height:1.15;margin:6px 0 8px}
+    .role{color:var(--blue);font-size:13px;font-weight:750;letter-spacing:.02em;margin:0 0 18px}
+    .bio{color:var(--muted);font-size:15px;line-height:1.7;margin:0}
+    .site{display:inline-flex;align-items:center;gap:6px;margin-top:18px;color:var(--blue);font-size:14px;font-weight:700;border-bottom:1px solid transparent;transition:border-color .2s}
+    .site:hover{border-color:var(--blue)}
+    .footer{border-top:1px solid var(--line);padding:36px 0}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:25px}
+    .footer p{margin:0;color:#778c96;font-size:13px}
+    @media(max-width:1050px){.team{grid-template-columns:1fr}}
+    @media(max-width:620px){.wrap{width:min(100% - 36px,1190px)}.nav{height:70px}.intro{padding:64px 0 40px}.member{grid-template-columns:1fr;padding:20px}.member img{max-width:320px}.team{padding-bottom:72px}.footer-inner{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="header"><div class="wrap nav"><a class="brand" href="/landing" aria-label="Relife, home"><span class="cross" aria-hidden="true"></span><span class="brand-name">RELIFE<small>RELATE TO LIFE</small></span></a><a class="back" href="/landing">Back to Relife</a></div></header>
+  <main class="wrap">
+    <section class="intro">
+      <div class="eyebrow">Credits</div>
+      <h1>The people behind <span>Relife.</span></h1>
+      <p class="lead">Relife is built by a small team that brings together technology, knowledge and product thinking to support people in disaster response.</p>
+    </section>
+    <section class="team" aria-label="Team">
+      <article class="member">
+        <img src="/credits/bruno-cesar.jpg" alt="Portrait of Bruno Cesar" width="600" height="800">
+        <div>
+          <h2>Bruno Cesar</h2>
+          <p class="role">Tech Lead / Knowledge Engineer / Product Designer</p>
+          <p class="bio">AI Architect, focused on the conception and implementation of end-to-end solutions, connecting technology, knowledge, and real business needs. Combines strategic vision, creativity, and systems thinking to transform complex problems into intuitive and efficient solutions.</p>
+        </div>
+      </article>
+      <article class="member">
+        <img src="/credits/alessandra.jpg" alt="Portrait of Alessandra" width="600" height="800">
+        <div>
+          <h2>Alessandra</h2>
+          <p class="role">Data &amp; AI Engineer / Neo4j Certified</p>
+          <p class="bio">Data and AI engineer with over 15 years of experience in database management, cloud architecture, and large-scale information systems. She brings together data engineering, governance, and graph modeling to turn complex information into reliable data products. At Relife, she helps model and validate how people, field reports, and events are connected so response teams can trace a person’s timeline and review the evidence behind potential matches.</p>
+        </div>
+      </article>
+      <article class="member">
+        <img src="/credits/ricardo.jpg" alt="Ricardo Tatagiba seated in a chair" width="600" height="800">
+        <div>
+          <h2>Ricardo Tatagiba</h2>
+          <p class="role">Product Strategist / Growth Lead / AI Builder</p>
+          <p class="bio">Product and growth strategist working where AI, content, and product meet. Builds with AI agents from concept to delivery, turning complex ideas into clear narratives, interfaces, and experiences. On Relife, shaped the project ontology, the "How it works" guide, and the data export flow, and leads the project's communication and visibility.</p>
+          <a class="site" href="https://ricardotatagiba.com.br" target="_blank" rel="noopener">ricardotatagiba.com.br <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><a class="brand" href="/landing"><span class="cross" aria-hidden="true"></span><span class="brand-name">RELIFE<small>RELATE TO LIFE</small></span></a><p>Informação que aproxima pessoas.</p></div></footer>
+</body>
+</html>

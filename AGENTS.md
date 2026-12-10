@@ -268,6 +268,7 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `credits/index_v1.html`: derivada de `credits/index.html`; acrescenta o link para ricardotatagiba.com.br no card do Ricardo.
 - `credits/index_v2.html`: derivada de `credits/index_v1.html`; acrescenta o card da Alessandra (Data & AI Engineer / Neo4j Certified) com retrato em `credits/alessandra.jpg`.
 - `credits/index_v3.html`: derivada de `credits/index_v2.html`; reordena os cards para Bruno, Alessandra e Ricardo.
+- `credits/index_v4.html`: derivada de `credits/index_v3.html`; carrega o Target Mode compartilhado para habilitar inspeção nessa rota.
 
 - `index_v104.html`: deriva da v103 e integra Notifications, pedidos de Supply, tour, filtros visuais do Graph e Field Data v11; usa `ontology/ontology_v104.js` para representar o vínculo opcional de Supply com Location.
 
