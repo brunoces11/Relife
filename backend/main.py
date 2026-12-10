@@ -24,6 +24,9 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v105.html": "index_v105.html",
+    "/app_v105.js": "app_v105.js",
+    "/match/operational_v105.js": "match/operational_v105.js",
     "/index_v104.html": "index_v104.html",
     "/app_v104.js": "app_v104.js",
     "/interaction_v104.js": "interaction_v104.js",
@@ -348,6 +351,7 @@ async def lifespan(app: FastAPI):
     storage = Storage(settings.database_path)
     await storage.start()
     app.state.storage = storage
+    app.state.match_alerts = interaction.MatchAlertCache()
     app.state.school_demo_enabled = settings.school_demo_enabled
     app.state.google_maps_api_key = settings.google_maps_api_key.strip()
     chat_service = None
@@ -471,7 +475,7 @@ async def add_action_decision(request: Request, action_id: UUID, body: ActionDec
 
 @app.get("/api/notifications")
 async def notifications(request: Request):
-    return await execute(request, interaction.notifications)
+    return await execute(request, lambda conn: interaction.notifications(conn, request.app.state.match_alerts))
 
 
 @app.post("/api/demo/supply-requests")
@@ -767,7 +771,7 @@ async def ready(request: Request):
 @app.get("/", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v104.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v105.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/landing", include_in_schema=False)

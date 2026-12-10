@@ -5,13 +5,27 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
-from backend import repository
+from backend import person_match, repository
 from backend.contracts import Location, Supply
 
 DATASET = Path(__file__).resolve().parent.parent / "datasets" / "supply-requests-demo.json"
 
 
-def notifications(conn):
+class MatchAlertCache:
+    def __init__(self):
+        self.revision = None
+        self.entries = []
+
+    def get(self, conn):
+        revision = repository.data_revision(conn)
+        if self.revision != revision:
+            entries = person_match.score_notifications(conn)
+            self.entries = entries
+            self.revision = revision
+        return self.entries
+
+
+def notifications(conn, match_alerts=None):
     entries = []
     for entry in repository.list_supplies(conn):
         if entry.requested:
@@ -42,6 +56,7 @@ def notifications(conn):
         entries.append({"id": f"match:{row['id']}", "area": "match", "label": row["label"],
                         "detail": "Desaparecimento informado", "created_at": row["time"],
                         "target": row["id"]})
+    entries.extend(match_alerts.get(conn) if match_alerts is not None else person_match.score_notifications(conn))
     return sorted(entries, key=lambda item: (datetime.fromisoformat(item["created_at"]), item["id"]), reverse=True)
 
 

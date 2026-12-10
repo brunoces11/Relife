@@ -7,6 +7,59 @@ from backend.contracts import Age, ObservedTraits
 from backend.person_match import _compare
 
 
+def test_percent_score_bounds_and_alert_boundary():
+    from backend.person_match import _score_display
+
+    assert _score_display(-26) == {"score_percent": 0, "score_alert": False}
+    assert _score_display(48) == {"score_percent": 100, "score_alert": True}
+    assert _score_display(56) == {"score_percent": 100, "score_alert": True}
+    assert _score_display(33.2) == {"score_percent": 80, "score_alert": False}
+    assert _score_display(33.21) == {"score_percent": 80.01, "score_alert": True}
+
+
+def test_score_alerts_use_active_searches_and_same_comparison(monkeypatch):
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    from uuid import uuid4
+    from backend import person_match
+
+    def profile(name):
+        return {"id": uuid4(), "code": name, "name": name, "age": Age(informed=9),
+                "observations": ObservedTraits(sex="female", hair="brown", eyes="brown", glass=True,
+                                               height_cm={"minimum": 130, "maximum": 130},
+                                               weight_kg={"minimum": 30, "maximum": 30},
+                                               build="medium", clothing="blue"),
+                "observation_sources": {}, "location": "school", "searches": []}
+
+    target, candidate = profile("Maria Julia"), profile("Maria Julia")
+    search = SimpleNamespace(action_id=uuid4(), received_at=datetime.now(timezone.utc))
+    target["searches"] = [search]
+    monkeypatch.setattr(person_match, "_snapshot", lambda _conn: {target["id"]: target, candidate["id"]: candidate})
+    monkeypatch.setattr(person_match, "_decisions", lambda _conn: [])
+    alerts = person_match.score_notifications(None)
+    assert len(alerts) == 1
+    assert alerts[0]["id"] == f"match-score:{search.action_id}:{candidate['id']}"
+    assert alerts[0]["target"] == str(search.action_id)
+    assert "100.00%" in alerts[0]["detail"]
+    target["searches"] = []
+    assert person_match.score_notifications(None) == []
+
+
+def test_score_alerts_cache_invalidates_on_revision(monkeypatch):
+    from backend import interaction
+
+    revision = [1]
+    calls = []
+    monkeypatch.setattr(interaction.repository, "data_revision", lambda _conn: revision[0])
+    monkeypatch.setattr(interaction.person_match, "score_notifications", lambda _conn: calls.append(revision[0]) or list(calls))
+    cache = interaction.MatchAlertCache()
+    assert cache.get(None) == [1]
+    assert cache.get(None) == [1]
+    revision[0] = 2
+    assert cache.get(None) == [1, 2]
+    assert calls == [1, 2]
+
+
 def test_scoring_and_high_relevance():
     def profile(name=None, years=10, **traits):
         return {"name": name, "age": Age(informed=years), "observations": ObservedTraits(**traits),

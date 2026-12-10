@@ -120,6 +120,15 @@ def _interval(age):
 
 
 HIGH_RELEVANCE_THRESHOLD = 20
+MATCH_SCORE_MIN = -26
+MATCH_SCORE_MAX = 48
+MATCH_ALERT_PERCENT = 80
+
+
+def _score_display(score):
+    # Arredondar antes da comparação mantém o alerta coerente com o número mostrado.
+    percent = round(max(0, min(100, (score - MATCH_SCORE_MIN) * 100 / (MATCH_SCORE_MAX - MATCH_SCORE_MIN))), 2)
+    return {"score_percent": percent, "score_alert": percent > MATCH_ALERT_PERCENT}
 
 
 def _compare(target, candidate):
@@ -198,6 +207,42 @@ def _compare(target, candidate):
             "eligible": len(signals) >= 2, "evidence": evidence}
 
 
+def _compare_with_history(target, candidate, confirmed):
+    comparison = _compare(target, candidate)
+    if str(candidate["id"]) in confirmed:
+        comparison["eligible"] = True
+        comparison["score"] += 8
+        comparison["evidence"].append({"field": "verified_match", "state": "similar", "points": 8,
+                                       "target": target["code"], "candidate": candidate["code"]})
+    comparison.update(_score_display(comparison["score"]))
+    return comparison
+
+
+def score_notifications(conn):
+    """Alertas derivados de buscas ativas, sem criar decisões ou alterar o grafo."""
+    profiles = _snapshot(conn)
+    confirmed_by_person = defaultdict(set)
+    for item in _decisions(conn):
+        if item["state"] == "confirmed":
+            confirmed_by_person[item["person_id"]].add(item["candidate_id"])
+    entries = []
+    for target in profiles.values():
+        if not target["searches"]:
+            continue
+        for other in profiles.values():
+            if other["id"] == target["id"]:
+                continue
+            comparison = _compare_with_history(target, other, confirmed_by_person[str(target["id"])])
+            if not comparison["eligible"] or not comparison["score_alert"]:
+                continue
+            for search in target["searches"]:
+                entries.append({"id": f"match-score:{search.action_id}:{other['id']}", "area": "match",
+                                "label": target["code"],
+                                "detail": f"{other['name'] or 'Sem nome identificado'} ({other['code']}) · Match Score: {comparison['score_percent']:.2f}% · Review",
+                                "created_at": search.received_at.isoformat(), "target": str(search.action_id)})
+    return entries
+
+
 def _trait_matches(observation, trait, value):
     observed = getattr(observation, trait, None)
     if observed is None:
@@ -250,12 +295,7 @@ def candidates(conn, search_id, auto, status, query, locality, trait, value, min
         if (age_match == "unknown" or (age_match == "compatible" and not overlapping_age)
                 or (age_match == "different" and overlapping_age)):
             continue
-        comparison = _compare(target, other)
-        if str(other["id"]) in confirmed:
-            comparison["eligible"] = True
-            comparison["score"] += 8
-            comparison["evidence"].append({"field": "verified_match", "state": "similar", "points": 8,
-                                           "target": target["code"], "candidate": other["code"]})
+        comparison = _compare_with_history(target, other, confirmed)
         if evidence and not any(item["field"] in EVIDENCE_GROUPS[evidence] and item["state"] != "missing"
                                 for item in comparison["evidence"]):
             continue

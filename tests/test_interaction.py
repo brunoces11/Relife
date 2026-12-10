@@ -39,3 +39,42 @@ def test_requests_and_missing_reports_feed_notifications(monkeypatch, tmp_path):
         assert any(item["target"] == report.json()["record_id"] for item in notices)
         assert any(item["target"] == created.json()["id"] for item in notices)
         assert len(notices) == len({item["id"] for item in notices})
+
+
+def test_match_score_notification_tracks_candidates_and_closed_search(monkeypatch, tmp_path):
+    monkeypatch.setenv("RELIFE_DATABASE_PATH", str(tmp_path / "score-notification.rl"))
+    with TestClient(app) as client:
+        operator = client.post("/api/operators", json={"declared_name": "Operador"}).json()["id"]
+        traits = {"sex": "female", "hair": "castanho", "eyes": "castanhos", "glass": True,
+                  "build": "media", "clothing": "azul", "height_cm": {"minimum": 130, "maximum": 130},
+                  "weight_kg": {"minimum": 30, "maximum": 30}}
+
+        def submit(key, missing):
+            payload = {"operator_id": operator, "person": {"name": "Ana Silva", "age": {"informed": 9}},
+                       "record": {"content": "Relato", "traits": traits}}
+            if missing:
+                payload["action"] = {"type": "MISSING_REPORTED", "source": {"supplied_by": "Ficha"}}
+            response = client.post("/api/submissions", files={"payload": (None, json.dumps(payload))},
+                                   headers={"Idempotency-Key": key})
+            assert response.status_code == 201, response.text
+            return response.json()
+
+        target = submit("score-alert-target-0001", True)
+        candidate = submit("score-alert-candidate-01", False)
+        search = next(item for item in client.get("/api/match/searches").json()["searches"]
+                      if item["personId"] == target["person_id"])
+        rows = client.get(f"/api/match/searches/{search['id']}/candidates").json()["items"]
+        lead = next(item for item in rows if item["id"] == candidate["person_id"])
+        assert lead["score_alert"] and lead["score_percent"] > 80
+        notice_id = f"match-score:{search['id']}:{candidate['person_id']}"
+        notices = client.get("/api/notifications").json()
+        alert = next(item for item in notices if item["id"] == notice_id)
+        assert alert["target"] == search["id"]
+        assert f"{lead['score_percent']:.2f}%" in alert["detail"]
+        assert client.get("/api/notifications").json() == notices
+        response = client.post(f"/api/match/searches/{search['id']}/confirm",
+                               json={"candidate_id": candidate["person_id"], "operator_id": operator,
+                                     "reason": "Revisado", "source": "Ficha"},
+                               headers={"Idempotency-Key": "score-alert-confirm-0001"})
+        assert response.status_code == 200, response.text
+        assert all(item["id"] != notice_id for item in client.get("/api/notifications").json())

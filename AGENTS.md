@@ -265,3 +265,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `credits/index_v3.html`: derivada de `credits/index_v2.html`; reordena os cards para Bruno, Alessandra e Ricardo.
 
 - `index_v104.html`: deriva da v103 e integra Notifications, pedidos de Supply, tour, filtros visuais do Graph e Field Data v11; usa `ontology/ontology_v104.js` para representar o vínculo opcional de Supply com Location.
+
+- `index_v105.html`: deriva da v104 e usa `app_v105.js`, `conform/public/index_v83.html` e `match/operational_v105.js` para exibir pontuação percentual sobre os retratos e destacar resultados acima do limiar com Review.
