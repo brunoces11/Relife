@@ -30,6 +30,15 @@ def test_base_school_is_persistent_idempotent_and_queryable(monkeypatch, tmp_pat
         assert sum(situations['counts']['DECE'].values()) == 2
         map_records = client.get('/api/map-records').json()
         assert len(map_records["items"]) == 54
+        location_id = map_records['items'][0]['location']['id']
+        response = client.get('/api/graph/location/' + location_id)
+        assert response.status_code == 200, response.text
+        graph = response.json()
+        assert sum(node['id'] == location_id and node['type'] == 'location' for node in graph['nodes']) == 1
+        assert all(edge['target'] == location_id for edge in graph['edges'])
+        assert {node['id'] for node in graph['nodes']} == {location_id} | {edge['source'] for edge in graph['edges']}
+        expected = {row['record']['id'] for row in map_records['items'] if row['location']['id'] == location_id}
+        assert expected <= {edge['source'] for edge in graph['edges'] if edge['type'] == 'AT_LOCATION'}
 
 
 def test_base_preserves_existing_people(monkeypatch, tmp_path):

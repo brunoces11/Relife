@@ -34,7 +34,7 @@ def test_missing_key_is_explicit_and_secrets_are_not_served(configured):
         for path in ("/.env", "/.env.example", "/backend/chat.py"):
             assert client.get(path).status_code == 404
         html = client.get("/dashboard").text
-        assert 'chat-sidebar_v89.js' in html and 'context_v80.js' in html
+        assert 'chat-sidebar_v117.js' in html and 'context_v80.js' in html
         for path in ("/index_v49.html", "/operators/operators_v49.js", "/people-dashboard/people_v49.js", "/chat-sidebar/context_v49.js", "/index_v48.html", "/chat-sidebar/context_v48.js", "/chat-sidebar/chat-sidebar_v48.js",
                      "/index_v55.html", "/index_v56.html", "/index_v57.html", "/graph/graph_v51.js",
                      "/graph/graph_v52.js", "/graph/graph_v15.css",

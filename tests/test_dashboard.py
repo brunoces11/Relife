@@ -60,10 +60,10 @@ def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
         page = client.get("/dashboard")
         assert page.status_code == 200
         assert page.text.startswith("<!doctype html>")
-        assert "app_v111.js" in page.text
+        assert "app_v117.js" in page.text
         assert client.get("/").text == client.get("/landing").text
         assert 'id="hero-network"' in client.get("/").text
-        assert "overview_v110.js" in page.text
+        assert "overview_v113.js" in page.text
         assert "overview_v92.css" in page.text
         assert client.get("/people-dashboard/overview_v92.js").status_code == 200
         assert client.get("/people-dashboard/overview_v92.css").status_code == 200
@@ -71,8 +71,8 @@ def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
         assert client.get("/people-dashboard/overview_v91.css").status_code == 200
         assert client.get("/people-dashboard/overview_v90.js").status_code == 200
         assert client.get("/people-dashboard/overview_v90.css").status_code == 200
-        assert "chat-sidebar_v89.js" in page.text
-        assert "graph_v105.js" in page.text
+        assert "chat-sidebar_v117.js" in page.text
+        assert "graph_v117.js" in page.text
         for asset in (
             "/index_v58.html",
             "/index_v59.html",

@@ -828,6 +828,37 @@ def graph_projection(conn, person_ids=None, record_ids=None, action_ids=None):
             "limits": {"records_or_people": row_limit, "nodes": node_limit, "edges": edge_limit}}
 
 
+def location_neighborhood(conn, location_id):
+    """Projeção local limitada aos vínculos persistidos diretamente no local."""
+    location = _location(conn, location_id)
+    center = str(location.id)
+    nodes = {center: {"id": center, "type": "location", "label": location.description,
+                      "details": {"Local": location.description}}}
+    edges = []
+    limit = 500
+    truncated = False
+    for label, relationship in (("Record", "AT_LOCATION"), ("Action", "AT_LOCATION"),
+                                ("Action", "FROM_LOCATION"), ("Action", "TO_LOCATION"),
+                                ("Supply", "AT_LOCATION")):
+        rows = conn.execute(
+            f"MATCH (n:{label})-[:{relationship}]->(l:Location {{id: $location}}) "
+            "RETURN properties(n) AS props ORDER BY n.id LIMIT $limit",
+            {"location": center, "limit": limit + 1},
+        ).data()
+        remaining = max(0, limit - len(edges))
+        truncated |= len(rows) > remaining
+        for row in rows[:remaining]:
+            props = row["props"]
+            identifier = str(props["id"])
+            name = props.get("content") if label == "Record" else props.get("type") if label == "Action" else props.get("item")
+            nodes[identifier] = {"id": identifier, "type": label.lower(), "label": name or label,
+                                 "details": {"ID": identifier}}
+            edges.append({"id": f"{relationship}:{identifier}:{center}", "source": identifier,
+                          "target": center, "type": relationship})
+    return {"nodes": list(nodes.values()), "edges": edges, "truncated": truncated,
+            "limits": {"records_or_people": limit, "nodes": limit + 1, "edges": limit}}
+
+
 def map_records(conn, focused_record_id=None):
     """Retorna relatos georreferenciados, com vínculos e sem inferir localização atual."""
     limit = 500

@@ -7,6 +7,10 @@
  * New interface text must be added here in the same change that introduces it. */
 window.RELIFE_I18N_DICTIONARY = {
   pairs: [
+    ['Local selecionado', 'Selected location'],
+    ['Remover contexto do local', 'Remove location context'],
+    ['Carregando conexões diretas do local…', 'Loading direct location connections…'],
+    ['Não foi possível carregar as conexões diretas do local.', 'Could not load direct location connections.'],
     ['Controles do mapa', 'Map controls'],
     ['Mostrar / ocultar barra do mapa', 'Show / hide map bar'],
     ['Ativar / desativar posicionamento dos pontos de atendimento', 'Enable / disable care point positioning'],

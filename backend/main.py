@@ -24,6 +24,11 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v117.html": "index_v117.html",
+    "/maps/demo_v117.js": "maps/demo_v117.js",
+    "/graph/graph_v117.js": "graph/graph_v117.js",
+    "/app_v117.js": "app_v117.js",
+    "/chat-sidebar/chat-sidebar_v117.js": "chat-sidebar/chat-sidebar_v117.js",
     "/i18n/relife-i18n.js": "i18n/relife-i18n.js",
     "/i18n/relife-dictionary.js": "i18n/relife-dictionary.js",
     "/index_v112.html": "index_v112.html",
@@ -641,6 +646,12 @@ async def graph_query_catalog():
     return JSONResponse(graph_queries.catalog(), headers={"Cache-Control": "no-store"})
 
 
+@app.get("/api/graph/location/{location_id}")
+async def graph_location(request: Request, location_id: UUID):
+    result = await execute(request, lambda conn: repository.location_neighborhood(conn, location_id))
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+
 @app.post("/api/graph/queries/{query_id}")
 async def run_graph_query(request: Request, query_id: str, body: graph_queries.GraphQueryInput):
     result = await execute(
@@ -838,7 +849,7 @@ async def ready(request: Request):
 
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v116.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v117.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/", include_in_schema=False)
