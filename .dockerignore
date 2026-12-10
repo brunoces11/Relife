@@ -58,6 +58,11 @@
 !import-page/*.css
 !style-guide/
 !style-guide/index.html
+!style-guide/index_v*.html
+!i18n/
+!i18n/*.js
+!interaction_v*.js
+!interaction_v*.css
 !target-mode/
 !target-mode/*.js
 !target-mode/*.css
@@ -91,6 +96,7 @@
 
 !images/
 !images/*.png
+!images/*.jpeg
 
 !match/
 !match/*.js

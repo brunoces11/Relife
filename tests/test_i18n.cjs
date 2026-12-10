@@ -1,0 +1,170 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const dictionary = fs.readFileSync(path.join(root, 'i18n/relife-dictionary.js'), 'utf8');
+const engine = fs.readFileSync(path.join(root, 'i18n/relife-i18n.js'), 'utf8');
+
+// Minimal DOM: elements with attributes, text nodes, closest/matches for the skip selector.
+class Text { constructor(value) { this.nodeType = 3; this.nodeValue = value; this.parentElement = null; } }
+class Element {
+  constructor(tag, attributes = {}, children = []) {
+    this.nodeType = 1; this.tagName = tag.toUpperCase(); this.attributes = {...attributes}; this.children = []; this.parentElement = null; this.dataset = {};
+    children.forEach(child => this.append(child));
+  }
+  append(child) { child.parentElement = this; this.children.push(child); }
+  getAttribute(name) { return name in this.attributes ? this.attributes[name] : null; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  removeAttribute(name) { delete this.attributes[name]; }
+  hasAttribute(name) { return name in this.attributes; }
+  get textContent() { return this.children.map(child => child.nodeType === 3 ? child.nodeValue : child.textContent).join(''); }
+  matches(selector) {
+    return selector.split(',').some(part => {
+      part = part.trim();
+      const attribute = /^\[([\w-]+)(?:="([^"]*)")?\]$/.exec(part);
+      if (attribute) return this.hasAttribute(attribute[1]) && (attribute[2] === undefined || this.getAttribute(attribute[1]) === attribute[2]);
+      if (part.startsWith('.')) return (this.getAttribute('class') || '').split(/\s+/).includes(part.slice(1));
+      return part.toUpperCase() === this.tagName;
+    });
+  }
+  closest(selector) { for (let node = this; node; node = node.parentElement) if (node.matches(selector)) return node; return null; }
+  addEventListener() {}
+  querySelectorAll(selector) {
+    const found = [];
+    const visit = node => node.children.forEach(child => { if (child.nodeType === 1) { if (child.matches(selector)) found.push(child); visit(child); } });
+    visit(this); return found;
+  }
+}
+function setup(url, body, {referrer = '', storage = new Map(), parent} = {}) {
+  const html = new Element('html', {}, [body]);
+  const document = {
+    documentElement: html, readyState: 'complete', referrer, title: '',
+    addEventListener() {}, querySelectorAll: selector => html.querySelectorAll(selector),
+    createTreeWalker(start, mask, filter) {
+      const nodes = [];
+      const visit = node => node.children.forEach(child => {
+        if (child.nodeType === 1) { if (filter.acceptNode(child) === 2) return; nodes.push(child); visit(child); } else nodes.push(child);
+      });
+      if (start.nodeType === 1) visit(start);
+      let index = 0;
+      return {nextNode: () => nodes[index++] || null};
+    },
+  };
+  let destination = null, replaced = null;
+  const window = {
+    document, location: {href: url, search: new URL(url).search, origin: new URL(url).origin, pathname: new URL(url).pathname, assign(value) { destination = value; }},
+    history: {state: null, replaceState(state, title, value) { replaced = value; }},
+    sessionStorage: {getItem: key => storage.has(key) ? storage.get(key) : null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key)},
+    scrollY: 0, scrollTo() {}, open: (value) => value, alert: value => value, confirm: value => value, prompt: value => value,
+  };
+  window.parent = parent || window;
+  vm.runInNewContext(dictionary + '\n' + engine, {window, document, URL, URLSearchParams, Intl, Date, Map, Set, RegExp, JSON, Number, Array, String, Object, NodeFilter: {SHOW_TEXT: 4}});
+  return {window, document, html, destination: () => destination, replaced: () => replaced};
+}
+const page = () => {
+  const title = new Element('h1', {}, [new Text(' Painel ')]);
+  const button = new Element('button', {'aria-label': 'Export data', title: 'Exportar dados'}, [new Text('Notifications')]);
+  const userData = new Element('p', {}, [new Text('Ana Silva')]);
+  const skipped = new Element('div', {'data-i18n-skip': ''}, [new Text('Sim')]);
+  const option = new Element('option', {}, [new Text('Hospital')]);
+  const link = new Element('a', {href: '/dashboard#conform?case=RL-2001'}, [new Text('Open RELIFE')]);
+  const hash = new Element('a', {href: '#contribua'}, [new Text('Contribua')]);
+  const facility = new Element('span', {}, [new Text('Central Hospital')]);
+  const body = new Element('body', {}, [title, button, userData, skipped, option, link, hash, facility]);
+  return {body, title, button, userData, skipped, option, link, hash, facility};
+};
+
+test('Portuguese is the default and translates English interface copy', () => {
+  const p = page(); const {window, html} = setup('http://127.0.0.1:18878/dashboard', p.body);
+  assert.equal(window.RelifeI18n.lang, 'pt');
+  assert.equal(html.lang, 'pt-BR');
+  assert.equal(p.title.children[0].nodeValue, ' Painel ');
+  assert.equal(p.button.children[0].nodeValue, 'Notificações');
+  assert.equal(p.button.getAttribute('aria-label'), 'Exportar dados');
+  assert.equal(p.link.children[0].nodeValue, 'Abrir RELIFE');
+  assert.equal(p.link.getAttribute('href'), '/dashboard#conform?case=RL-2001');
+  assert.equal(window.RelifeI18n.formatNumber(1234.5), '1.234,5');
+});
+
+test('?lang=en translates Portuguese copy, keeps data, and propagates the language in links', () => {
+  const p = page(); const {window, html} = setup('http://127.0.0.1:18878/dashboard?lang=en', p.body);
+  assert.equal(window.RelifeI18n.lang, 'en');
+  assert.equal(html.lang, 'en');
+  assert.equal(p.title.children[0].nodeValue, ' Dashboard ');
+  assert.equal(p.button.getAttribute('title'), 'Export data');
+  assert.equal(p.userData.children[0].nodeValue, 'Ana Silva');
+  assert.equal(p.skipped.children[0].nodeValue, 'Sim');
+  assert.equal(p.option.getAttribute('value'), 'Hospital', 'an option without value keeps its submitted text');
+  assert.equal(p.link.getAttribute('href'), 'http://127.0.0.1:18878/dashboard?lang=en#conform?case=RL-2001');
+  assert.equal(p.hash.getAttribute('href'), '#contribua');
+  assert.equal(p.facility.children[0].nodeValue, 'Central Hospital', 'explicit-only terms are not applied to arbitrary text');
+  assert.equal(window.RelifeI18n.t('Hospital Central'), 'Central Hospital');
+  assert.equal(window.RelifeI18n.formatNumber(1234.5), '1,234.5');
+  assert.equal(window.open('/import'), 'http://127.0.0.1:18878/import?lang=en');
+  assert.equal(window.open('/api/people'), '/api/people');
+  assert.equal(window.confirm('Informe um nome.'), 'Please enter a name.');
+});
+
+test('patterns translate the fixed part and keep the variable values', () => {
+  const {window} = setup('http://127.0.0.1:18878/dashboard?lang=en', page().body);
+  assert.equal(window.RelifeI18n.t('Decisão não confirmada (HTTP 409). Atualize os detalhes para verificar o histórico.'), 'Decision not confirmed (HTTP 409). Refresh the details to check the history.');
+  assert.equal(window.RelifeI18n.t('Pessoa: Maria Julia'), 'Person: Maria Julia');
+  const pt = setup('http://127.0.0.1:18878/dashboard', page().body);
+  assert.equal(pt.window.RelifeI18n.t('Page 2 of 7'), 'Página 2 de 7');
+  assert.equal(pt.window.RelifeI18n.t('Selecionar Ana, RL-1, Match Score: 80%, Review'), 'Selecionar Ana, RL-1, Pontuação do Match: 80%, Revisar');
+});
+
+test('the language is inherited from a same-origin referrer or parent page and written to the address', () => {
+  const inherited = setup('http://127.0.0.1:18878/import', page().body, {referrer: 'http://127.0.0.1:18878/dashboard?lang=en#painel'});
+  assert.equal(inherited.window.RelifeI18n.lang, 'en');
+  assert.equal(inherited.replaced(), 'http://127.0.0.1:18878/import?lang=en');
+  const foreign = setup('http://127.0.0.1:18878/import', page().body, {referrer: 'https://example.com/?lang=en'});
+  assert.equal(foreign.window.RelifeI18n.lang, 'pt');
+  const parent = {RelifeI18n: {lang: 'en'}};
+  const frame = setup('http://127.0.0.1:18878/conform-demo/index_v84.html?embed=1', page().body, {parent});
+  assert.equal(frame.window.RelifeI18n.lang, 'en');
+});
+
+test('switching language keeps other parameters and the fragment; Portuguese wins over an English referrer', () => {
+  const storage = new Map();
+  const en = setup('http://127.0.0.1:18878/?ref=x#recursos', page().body, {storage});
+  en.window.RelifeI18n.switchLanguage('en');
+  assert.equal(en.destination(), 'http://127.0.0.1:18878/?ref=x&lang=en#recursos');
+  const back = setup('http://127.0.0.1:18878/?ref=x&lang=en#recursos', page().body, {storage});
+  back.window.RelifeI18n.switchLanguage('pt');
+  assert.equal(back.destination(), 'http://127.0.0.1:18878/?ref=x#recursos');
+  const reloaded = setup('http://127.0.0.1:18878/?ref=x#recursos', page().body, {storage, referrer: 'http://127.0.0.1:18878/?ref=x&lang=en#recursos'});
+  assert.equal(reloaded.window.RelifeI18n.lang, 'pt');
+});
+
+test('the dictionary has no empty or contradictory entries', () => {
+  const window = {}; vm.runInNewContext(dictionary, {window});
+  const {pairs, patterns, terms} = window.RELIFE_I18N_DICTIONARY;
+  const norm = value => value.replace(/\s+/g, ' ').trim();
+  for (const [pt, en] of [...pairs, ...patterns, ...terms]) { assert.ok(norm(pt) && norm(en), JSON.stringify([pt, en])); }
+  const toEnglish = new Map(), toPortuguese = new Map();
+  for (const [pt, en] of pairs) { if (!toEnglish.has(norm(pt))) toEnglish.set(norm(pt), norm(en)); if (!toPortuguese.has(norm(en))) toPortuguese.set(norm(en), norm(pt)); }
+  for (const [english, portuguese] of toPortuguese) {
+    if (toEnglish.has(english)) assert.equal(toEnglish.get(english), english, `English copy "${english}" would be retranslated in English mode`);
+    if (toPortuguese.has(portuguese)) assert.equal(toPortuguese.get(portuguese), portuguese, `Portuguese copy "${portuguese}" would be retranslated in Portuguese mode`);
+  }
+  for (const [pt, en] of patterns) {
+    const names = value => (value.match(/\{\w+\}/g) || []).sort().join();
+    assert.equal(names(pt), names(en), `placeholders differ: ${pt}`);
+  }
+});
+
+test('every current page loads the dictionary before the engine', () => {
+  for (const file of ['index_v110.html', 'landing/index_v12.html', 'credits/index_v5.html', 'import-page/index_v13.html',
+    'style-guide/index_v2.html', 'conform/dist/index_v84.html', 'conform/dist/index_v85.html']) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    const dictionaryAt = html.search(/i18n\/relife-dictionary\.js"><\/script>/), engineAt = html.search(/i18n\/relife-i18n\.js"><\/script>/);
+    assert.ok(dictionaryAt > 0 && engineAt > dictionaryAt, file);
+  }
+  const landing = fs.readFileSync(path.join(root, 'landing/index_v12.html'), 'utf8');
+  assert.match(landing, /data-lang-switch="pt"[^>]*>.*flag-brazil\.svg/);
+  assert.match(landing, /data-lang-switch="en"[^>]*>.*flag-usa\.svg/);
+});

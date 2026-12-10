@@ -45,6 +45,14 @@ O arquivo `CONCEITO_RELIFE.TXT`, na raiz do projeto, é a referência principal 
 1. Inclui automaticamente arquivos novos elegíveis e todas as alterações já versionadas, incluindo o banco Relate, sem escolha manual de arquivos.
 2. Cria o commit, verifica se algo elegível ficou de fora e envia a mesma branch ao `origin`, parando em caso de erro.
 
+## Idiomas da interface (obrigatório)
+
+- A interface tem português brasileiro (padrão) e inglês (`?lang=en`), com JavaScript nativo, sem bibliotecas de i18n. O mecanismo, adaptado do Internet Radar, fica em `i18n/relife-i18n.js` e o dicionário central em `i18n/relife-dictionary.js`; toda página carrega o dicionário e depois o mecanismo, de forma síncrona, no `<head>`.
+- Todo texto novo de interface (rótulos, botões, mensagens, títulos, placeholders, `aria-label`, `title`, `alt`) entra no dicionário como par `[pt-BR, en]` na mesma alteração. Textos com partes variáveis usam `patterns` com `{marcadores}`; só `{label}`, `{status}`, `{type}` e `{state}` têm o valor traduzido.
+- Datas e números usam `Intl` com `RelifeI18n.locale` (ou `RelifeI18n.formatDate`/`formatNumber`), nunca um locale fixo. Para texto dinâmico fora do DOM, use `RelifeI18n.t()`.
+- Nunca traduza dados: nomes, relatos, locais cadastrados, códigos e valores enviados às APIs. Marque com `data-i18n-skip` elementos que exibem dados e possam coincidir com um texto do dicionário, e não ponha nomes próprios em `pairs` (use `terms` com `t()` explícito).
+- O seletor de idioma existe somente no cabeçalho da landing. O idioma se propaga por `?lang=en` nos links, nas novas abas, no iframe do Match e pela página de origem; `node --test tests/test_i18n.cjs` valida o mecanismo e o dicionário.
+
 ## Versionamento do front-end (obrigatório)
 
 Siga esta regra sem perguntar ao usuário. Ela vale para toda sessão nova e para toda modificação no front-end.
@@ -282,6 +290,10 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v109.html`: derivada da v108; usa `app_v109.js` para identificar a logo como acesso à página inicial, agora servida pela landing.
 
-
 - `index_v110.html`: derivada da v109; integra detalhes e notificações do mapa, roteiro de resgate, navegação do Graph e Match operacional das branches de integração.
 - `import-page/index_v13.html`: derivada da v12; integra pistas, local e prévia de candidatos ao cadastro rápido.
+- `index_v111.html`: derivada da v110 da main; integra a seleção de idiomas da branch Ricardo com mapa, notificações e Match da main. Usa `app_v111.js`, `interaction_v111.js`, componentes localizados da branch e Match operacional v86 ou demonstrativo v85.
+- `conform/public/index_v86.html` (e cópia em `conform/dist/`): derivada da v84 da main, adiciona idiomas e usa `match/operational_v111.js`. `conform/public/index_v85.html` usa `app-v85.js` na demonstração.
+- `landing/index_v12.html`: derivada da v11; substitui a prévia visual pelo seletor funcional de idiomas (mesmas bandeiras, tamanhos e separador), com o idioma ativo indicado por `aria-pressed`/`aria-current`.
+- `credits/index_v5.html` e `style-guide/index_v2.html`: derivadas das v4 e v1, carregam o i18n.
+- `import-page/index_v14.html`: derivada da v13 da main; adiciona idiomas e corrige o rótulo de suprimentos mantendo o cadastro rápido integrado.
