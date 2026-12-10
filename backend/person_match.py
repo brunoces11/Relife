@@ -22,10 +22,10 @@ class ApplyMatchInput(MatchDecisionInput):
 
 
 def _normalize(value):
-    return "".join(
+    return " ".join("".join(
         char for char in unicodedata.normalize("NFKD", value.casefold().strip())
         if not unicodedata.combining(char)
-    )
+    ).split())
 
 
 def _snapshot(conn):
@@ -64,9 +64,13 @@ def _snapshot(conn):
                 values[key] = value
                 provenance[key] = {"record_id": record.id, "observed_at": record.occurred_at,
                                    "source": record.source, "location_context": record.location_context}
+        current_name = person.identification.name if person.identification else person.initial.name
+        for correction in person.corrections:
+            if correction.field == "name":
+                current_name = correction.value
         profiles[person.id] = {
             "id": person.id, "code": person.code, "image_filename": person.image_filename,
-            "name": person.identification.name if person.identification else person.initial.name,
+            "name": current_name,
             "age": person.current_age, "traits": person.initial.characteristics,
             "observations": ObservedTraits.model_validate(values) if values else None,
             "observation_sources": provenance,
@@ -115,50 +119,74 @@ def _interval(age):
     return (age.informed, age.informed) if age.informed is not None else (age.estimated_min, age.estimated_max)
 
 
+HIGH_RELEVANCE_THRESHOLD = 20
+
+
 def _compare(target, candidate):
     evidence = []
     signals = set()
+    score = 0
 
     def compare(label, first, second, group, points):
-        if any(value is None or (isinstance(value, str) and _normalize(value) in {"unknown", "desconhecido"})
+        nonlocal score
+        if any(value is None or (isinstance(value, str) and _normalize(value) in {"", "unknown", "desconhecido"})
                for value in (first, second)):
             evidence.append({"field": label, "state": "missing", "points": 0})
             return
         change = points(first, second)
+        score += change
         evidence.append({"field": label, "state": "similar" if change > 0 else "different" if change < 0 else "neutral",
-                         "points": change, "target": first, "candidate": second,
+                         "points": round(change, 2), "target": first, "candidate": second,
                          "candidate_source": candidate["observation_sources"].get(label)})
         if change > 0:
             signals.add(group)
 
-    def text(left, right):
-        return 2 if _normalize(left) == _normalize(right) else -1
+    def name(left, right):
+        first, second = _normalize(left).split(), _normalize(right).split()
+        if first == second:
+            return 10 if len(first) >= 2 else 8
+        if min(len(first), len(second)) == 1 and first[0] == second[0]:
+            return 8
+        return -2
 
     def interval(left, right, tolerance, weight):
         gap = max(left[0] - right[1], right[0] - left[1], 0)
         midpoint = abs(sum(left) - sum(right)) / 2
         return round(weight * max(-2, 1 - (gap + midpoint / 2) / tolerance), 2)
 
-    compare("name", target["name"], candidate["name"], "name", text)
+    def measurement(left, right, ratio, maximum):
+        first = (left.minimum + left.maximum) / 2
+        second = (right.minimum + right.maximum) / 2
+        uncertainty = (left.maximum - left.minimum + right.maximum - right.minimum) / 4
+        tolerance = min(15, ratio * (first + second) / 2)
+        return maximum * max(0, 1 - (abs(first - second) + uncertainty) / tolerance)
+
+    compare("name", target["name"], candidate["name"], "name", name)
     compare("age", _interval(target["age"]), _interval(candidate["age"]), "age",
-            lambda a, b: interval(a, b, 8, 5))
+            lambda a, b: interval(a, b, 8, 6))
     left, right = target["observations"], candidate["observations"]
     for field in ("hair", "eyes", "glass", "build", "clothing", "sex", "gender", "height_cm", "weight_kg"):
         first = getattr(left, field, None)
         second = getattr(right, field, None)
         if field in ("height_cm", "weight_kg"):
-            tolerance = 18 if field == "height_cm" else 16
+            ratio, maximum = (0.10, 5) if field == "height_cm" else (0.30, 4)
             compare(field, first, second, field,
-                    lambda a, b: interval((a.minimum, a.maximum), (b.minimum, b.maximum), tolerance, 3))
-        elif field in ("sex", "gender"):
+                    lambda a, b: measurement(a, b, ratio, maximum))
+        elif field == "sex":
+            compare(field, first, second, field,
+                    lambda a, b: (6 if a == b else -8) if a in ("female", "male") and b in ("female", "male") else 0)
+        elif field == "gender":
             compare(field, first, second, field, lambda _a, _b: 0)
+        elif field == "glass":
+            compare(field, first, second, "appearance", lambda a, b: 3 if a and b else 0)
         else:
+            weight = {"hair": 4, "eyes": 5, "build": 2, "clothing": 2}[field]
             compare(field, first, second, "appearance",
-                    (lambda a, b: 1 if a == b else -1) if field == "glass" else text)
+                    lambda a, b: weight if _normalize(a) == _normalize(b) else -1)
     compare("location", target["location"], candidate["location"], "location",
             lambda a, b: 1 if _normalize(a) == _normalize(b) else 0)
     # Registros sem informação independente continuam disponíveis na consulta manual.
-    return {"score": round(sum(item["points"] for item in evidence), 2),
+    return {"score": round(score, 2), "high_relevance": score >= HIGH_RELEVANCE_THRESHOLD,
             "eligible": len(signals) >= 2, "evidence": evidence}
 
 

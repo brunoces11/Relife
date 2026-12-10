@@ -3,6 +3,41 @@ import json
 from fastapi.testclient import TestClient
 
 from backend.main import app
+from backend.contracts import Age, ObservedTraits
+from backend.person_match import _compare
+
+
+def test_scoring_and_high_relevance():
+    def profile(name=None, years=10, **traits):
+        return {"name": name, "age": Age(informed=years), "observations": ObservedTraits(**traits),
+                "observation_sources": {}, "location": None}
+
+    target = profile("Ana Silva", sex="female", hair="castanho", eyes="castanhos", glass=True,
+                     height_cm={"minimum": 130, "maximum": 130}, weight_kg={"minimum": 20, "maximum": 20})
+    candidate = profile("Ana", sex="female", hair="castanho", eyes="castanhos", glass=True,
+                        height_cm={"minimum": 135, "maximum": 135}, weight_kg={"minimum": 25, "maximum": 25})
+    result = _compare(target, candidate)
+    evidence = {item["field"]: item["points"] for item in result["evidence"]}
+    assert evidence["name"] == 8 and evidence["sex"] == 6 and evidence["glass"] == 3
+    assert 1 < evidence["weight_kg"] < 1.1 and 3 < evidence["height_cm"] < 3.2
+    assert result["high_relevance"] and result["eligible"]
+    assert _compare(profile("Ana Silva"), profile("ana silva"))["evidence"][0]["points"] == 10
+    assert _compare(profile("Ana"), profile("ANA"))["evidence"][0]["points"] == 8
+    assert _compare(profile(glass=False), profile(glass=False))["evidence"][4]["points"] == 0
+    assert _compare(profile(glass=True), profile(glass=False))["evidence"][4]["points"] == 0
+    assert not _compare(profile("Ana"), profile("Ana"))["high_relevance"]
+
+
+def test_measurements_are_symmetric_and_uncertainty_reduces_score():
+    def profile(weight):
+        return {"name": None, "age": Age(informed=10), "observations": ObservedTraits(weight_kg=weight),
+                "observation_sources": {}, "location": None}
+    exact = profile({"minimum": 30, "maximum": 30})
+    interval = profile({"minimum": 28, "maximum": 32})
+    point = lambda result: next(e["points"] for e in result["evidence"] if e["field"] == "weight_kg")
+    assert point(_compare(exact, exact)) == 4
+    assert 0 < point(_compare(interval, interval)) < 4
+    assert point(_compare(exact, interval)) == point(_compare(interval, exact))
 
 
 def test_operational_match_confirmation_and_reversal(monkeypatch, tmp_path):
@@ -33,6 +68,7 @@ def test_operational_match_confirmation_and_reversal(monkeypatch, tmp_path):
         results = client.get(search_url + "/candidates").json()
         assert results["total"] == 2
         assert [item["id"] for item in results["items"]] == [lead["person_id"]]
+        assert results["items"][0]["high_relevance"] is False
         assert next(item for item in results["items"][0]["evidence"] if item["field"] == "glass")["candidate"] is False
         manual = client.get(search_url + "/candidates?auto=false&trait=hair&value=castanho").json()
         assert {item["id"] for item in manual["items"]} == {lead["person_id"], outsider["person_id"]}
