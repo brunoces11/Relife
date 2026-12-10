@@ -269,3 +269,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v105.html`: deriva da v104 e usa `app_v105.js`, `conform/public/index_v83.html` e `match/operational_v105.js` para exibir pontuação percentual sobre os retratos e destacar resultados acima do limiar com Review.
 
 - `index_v106.html`: derivada da v105; acrescenta dicas aos ícones da barra lateral compactada e restaura os títulos originais ao expandi-la.
+
+- `index_v107.html`: derivada da v106; oculta o STATS da barra lateral sem remover sua lógica.
