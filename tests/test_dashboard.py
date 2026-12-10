@@ -40,7 +40,7 @@ def test_dashboard_serves_current_responsive_chat_and_graph_assets(configured):
         page = client.get("/")
         assert page.status_code == 200
         assert page.text.startswith("<!doctype html>")
-        assert "app_v100.js" in page.text
+        assert "app_v101.js" in page.text
         assert client.get("/dashboard").text == page.text
         assert "overview_v92.js" in page.text
         assert "overview_v92.css" in page.text

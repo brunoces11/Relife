@@ -41,6 +41,8 @@ def test_operational_match_confirmation_and_reversal(monkeypatch, tmp_path):
         assert first_page["count"] == second_page["count"] == 2
         assert {first_page["items"][0]["id"], second_page["items"][0]["id"]} == {lead["person_id"], outsider["person_id"]}
         assert client.get(search_url + "/candidates?limit=20").json()["limit"] == 20
+        assert client.get(search_url + "/candidates?limit=50").json()["limit"] == 50
+        assert client.get(search_url + "/candidates?limit=51").status_code == 422
         overlapping = client.get(search_url + "/candidates?auto=false&age_match=different&evidence=appearance").json()
         assert overlapping["count"] == 2
         assert client.get(search_url + "/candidates?auto=false&age_match=compatible").json()["count"] == 0

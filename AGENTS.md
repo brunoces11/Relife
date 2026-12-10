@@ -250,6 +250,8 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v100.html`: derivada da v99; usa `app_v100.js` e `conform/public/index_v79.html` (derivada da v78) para reunir o total ao título e mover a paginação do Match ao cabeçalho, com 20 candidatos por página.
 
+- `index_v101.html`: derivada da v100; usa `app_v101.js` e `conform/public/index_v80.html` (derivada da v79) para ampliar o título e permitir selecionar 10, 20 ou 50 resultados por página no Match.
+
 - `landing/index_v5.html`: derivada de `landing/index_v4.html`; acrescenta o link Créditos no menu e no rodapé, apontando para a página `/credits` (`credits/`, com retratos em `credits/`).
 - `landing/index_v6.html`: derivada de `landing/index_v5.html`; remove a faixa sobre o grafo, reduz o espaço superior da hero e atualiza a apresentação e os botões de acesso ao RELIFE.
 - `landing/index_v7.html`: derivada de `landing/index_v6.html`; remove o link Créditos do menu superior, mantendo a página e o link no rodapé.

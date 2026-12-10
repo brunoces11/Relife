@@ -24,6 +24,9 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v101.html": "index_v101.html",
+    "/app_v101.js": "app_v101.js",
+    "/match/operational_v101.js": "match/operational_v101.js",
     "/index_v100.html": "index_v100.html",
     "/app_v100.js": "app_v100.js",
     "/match/operational_v100.js": "match/operational_v100.js",
@@ -618,7 +621,7 @@ async def match_candidates(request: Request, search_id: UUID, auto: bool = True,
                            value: str = Query(default="", max_length=100),
                            min_age: int | None = Query(default=None, ge=0, le=130),
                            max_age: int | None = Query(default=None, ge=0, le=130),
-                           page: int = Query(default=1, ge=1), limit: int = Query(default=10, ge=1, le=25)):
+                           page: int = Query(default=1, ge=1), limit: int = Query(default=10, ge=1, le=50)):
     if min_age is not None and max_age is not None and min_age > max_age:
         raise HTTPException(status_code=422, detail={"code": "invalid_age_range"})
     return await execute(request, lambda conn: person_match.candidates(
@@ -737,7 +740,7 @@ async def ready(request: Request):
 @app.get("/", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v100.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v101.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/landing", include_in_schema=False)
