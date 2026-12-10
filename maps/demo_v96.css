@@ -6,15 +6,21 @@
 }
 .relife-map__compare-toggle[aria-pressed="true"] { background: #28577b; color: #fff; }
 .relife-map__compare-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.relife-map__views [role="checkbox"] { font-size: 0 !important; }
-.relife-map__views [role="checkbox"] svg { display: none; }
-.relife-map__views [role="checkbox"]::before {
-  content: ''; display: block; width: 18px; height: 18px;
-  border: 2px solid currentColor; border-radius: 3px;
+.relife-map__views button[role="checkbox"] {
+  position: relative; isolation: isolate; font-size: 15px !important;
+  color: #9bb1c1;
 }
-.relife-map__views [role="checkbox"][aria-checked="true"]::before {
-  content: '✓'; display: grid; place-items: center; background: #28577b;
-  border-color: #28577b; color: #fff; font-size: 16px; font-weight: 700;
+.relife-map__views button[role="checkbox"]::before {
+  content: ''; position: absolute; inset: 4px; z-index: -1;
+  border: 2px solid #b5c7d3; border-radius: 4px; background: #f5f8fa;
+}
+.relife-map__views button[role="checkbox"][aria-checked="true"] { color: #d6e4ee; }
+.relife-map__views button[role="checkbox"][aria-checked="true"]::before {
+  border-color: #28577b; background: #28577b;
+}
+.relife-map__views button[role="checkbox"][aria-checked="true"]::after {
+  content: '✓'; position: absolute; top: 2px; right: 3px;
+  color: #fff; font-size: 12px; font-weight: 700; line-height: 1;
 }
 .relife-map__compare-divider {
   position: absolute; z-index: 2; top: 0; bottom: 0; width: 2px;
@@ -22,11 +28,13 @@
   pointer-events: none;
 }
 .relife-map__compare-handle {
-  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  display: grid; place-items: center; width: 42px; height: 42px;
-  border: 2px solid #fff; border-radius: 50%; background: #28577b;
-  color: #fff; box-shadow: 0 1px 6px #0008; cursor: ew-resize;
-  pointer-events: auto; touch-action: none; font-size: 23px;
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) !important;
+  display: grid; place-items: center; width: 32px; height: 52px;
+  cursor: ew-resize; pointer-events: auto; touch-action: none; font-size: 0;
+}
+.relife-map__compare-handle::before {
+  content: ''; width: 7px; height: 52px; border: 1px solid #fff;
+  border-radius: 999px; background: #28577b; box-shadow: 0 1px 6px #0008;
 }
 .relife-map__compare-label, .relife-map__compare-status {
   position: absolute; z-index: 1; top: 12px; padding: 5px 9px;
