@@ -18,12 +18,21 @@ from backend.contracts import (ActionDecisionInput, ActionType, CorrectPerson,
                                ExistingPersonRecord, IdentifyPerson, LocationInput, OperatorCreate,
                                PersonActionInput, SituationCode, SubmissionKey, SupplyInput,
                                parse_submission_payload, submission_fingerprint, submission_payload)
-from backend import attachments, base_dataset, chat, demo_store, graph_queries, person_match, repository, school_demo
+from backend import attachments, base_dataset, chat, demo_store, graph_queries, interaction, person_match, repository, school_demo
 from backend.storage import Storage
 
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v104.html": "index_v104.html",
+    "/app_v104.js": "app_v104.js",
+    "/interaction_v104.js": "interaction_v104.js",
+    "/interaction_v104.css": "interaction_v104.css",
+    "/maps/demo_v104.js": "maps/demo_v104.js",
+    "/graph/graph_v104.js": "graph/graph_v104.js",
+    "/match/operational_v104.js": "match/operational_v104.js",
+    "/import-assets/quick-v11.js": "import-page/quick-v11.js",
+
     "/index_v102.html": "index_v102.html",
     "/index_v103.html": "index_v103.html",
     "/app_v102.js": "app_v102.js",
@@ -416,8 +425,8 @@ async def maps_config(request: Request):
 
 
 @app.get("/api/map-records")
-async def map_records(request: Request):
-    return await execute(request, repository.map_records)
+async def map_records(request: Request, record_id: UUID | None = None):
+    return await execute(request, lambda conn: repository.map_records(conn, record_id))
 
 
 @app.get("/api/locations")
@@ -457,6 +466,18 @@ async def get_action(request: Request, action_id: UUID):
 @app.post("/api/actions/{action_id}/decisions", status_code=201)
 async def add_action_decision(request: Request, action_id: UUID, body: ActionDecisionInput):
     return await execute(request, lambda conn: repository.decide_action(conn, action_id, body))
+
+
+@app.get("/api/notifications")
+async def notifications(request: Request):
+    return await execute(request, interaction.notifications)
+
+
+@app.post("/api/demo/supply-requests")
+async def import_supply_demo(request: Request):
+    if not request.app.state.school_demo_enabled:
+        raise HTTPException(status_code=404, detail={"code": "school_demo_unavailable"})
+    return await execute(request, interaction.import_supply_demo)
 
 
 @app.get("/api/supplies")
@@ -745,7 +766,7 @@ async def ready(request: Request):
 @app.get("/", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v103.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v104.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/landing", include_in_schema=False)
@@ -781,7 +802,7 @@ async def person_image(filename: str):
 
 @app.get("/import", include_in_schema=False)
 async def import_page():
-    return FileResponse(ROOT / "import-page/index_v10.html")
+    return FileResponse(ROOT / "import-page/index_v11.html")
 
 
 def asset_endpoint(file: str):

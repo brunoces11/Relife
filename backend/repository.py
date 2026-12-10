@@ -827,14 +827,20 @@ def graph_projection(conn, person_ids=None, record_ids=None, action_ids=None):
             "limits": {"records_or_people": row_limit, "nodes": node_limit, "edges": edge_limit}}
 
 
-def map_records(conn):
+def map_records(conn, focused_record_id=None):
     """Retorna relatos georreferenciados, com vínculos e sem inferir localização atual."""
     limit = 500
-    rows = conn.execute(
+    located_records = (
         "MATCH (p:Person)-[:HAS_RECORD]->(r:Record)-[:AT_LOCATION]->(l:Location) "
         "WHERE l.latitude IS NOT NULL AND l.longitude IS NOT NULL "
-        "RETURN properties(p) AS person, properties(r) AS record, properties(l) AS location "
-        "ORDER BY p.code, p.id, r.id LIMIT $limit", {"limit": limit + 1}).data()
+    )
+    projection = "RETURN properties(p) AS person, properties(r) AS record, properties(l) AS location "
+    rows = conn.execute(located_records + projection + "ORDER BY p.code, p.id, r.id LIMIT $limit",
+                        {"limit": limit + 1}).data()
+    if focused_record_id and not any(row["record"]["id"] == str(focused_record_id) for row in rows[:limit]):
+        focused = conn.execute(located_records + "AND r.id = $record_id " + projection,
+                               {"record_id": str(focused_record_id)}).data()
+        rows = focused + rows
     items = []
     for row in rows[:limit]:
         person, record, location = (_model(Person, row["person"]), _model(Record, row["record"]),
@@ -985,8 +991,18 @@ def list_supplies(conn):
 
 def create_supply(conn, request: SupplyInput):
     def work():
-        item = Supply(id=uuid4(), created_at=datetime.now(timezone.utc), **request.model_dump())
+        values = request.model_dump()
+        if request.requested and not request.location_id:
+            raise DomainError("supply_request_location_required", 422)
+        if request.location_id:
+            location = _location(conn, request.location_id)
+            if request.requested and (location.latitude is None or location.longitude is None):
+                raise DomainError("supply_request_coordinates_required", 422)
+            values["location"] = location.description
+        item = Supply(id=uuid4(), created_at=datetime.now(timezone.utc), **values)
         _create(conn, "Supply", _props(item))
+        if item.location_id:
+            _link(conn, "Supply", item.id, "AT_LOCATION", "Location", item.location_id)
         return item
     return _transaction(conn, work)
 
