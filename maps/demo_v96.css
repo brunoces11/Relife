@@ -1,0 +1,38 @@
+.relife-map__layer { position: absolute; inset: 0; pointer-events: none; }
+.relife-map__compare-toggle {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; border-radius: 5px; background: #fff; color: #414a50;
+  box-shadow: 0 2px 8px #0004; cursor: pointer;
+}
+.relife-map__compare-toggle[aria-pressed="true"] { background: #28577b; color: #fff; }
+.relife-map__compare-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.relife-map__views [role="checkbox"] { font-size: 0 !important; }
+.relife-map__views [role="checkbox"] svg { display: none; }
+.relife-map__views [role="checkbox"]::before {
+  content: ''; display: block; width: 18px; height: 18px;
+  border: 2px solid currentColor; border-radius: 3px;
+}
+.relife-map__views [role="checkbox"][aria-checked="true"]::before {
+  content: '✓'; display: grid; place-items: center; background: #28577b;
+  border-color: #28577b; color: #fff; font-size: 16px; font-weight: 700;
+}
+.relife-map__compare-divider {
+  position: absolute; z-index: 2; top: 0; bottom: 0; width: 2px;
+  transform: translateX(-50%); background: #fff; box-shadow: 0 0 4px #0009;
+  pointer-events: none;
+}
+.relife-map__compare-handle {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 42px; height: 42px;
+  border: 2px solid #fff; border-radius: 50%; background: #28577b;
+  color: #fff; box-shadow: 0 1px 6px #0008; cursor: ew-resize;
+  pointer-events: auto; touch-action: none; font-size: 23px;
+}
+.relife-map__compare-label, .relife-map__compare-status {
+  position: absolute; z-index: 1; top: 12px; padding: 5px 9px;
+  border-radius: 4px; background: #173d60e8; color: #fff;
+  font-size: 12px; font-weight: 700; pointer-events: none;
+}
+.relife-map__compare-label--left { left: 12px; }
+.relife-map__compare-label--right { right: 12px; }
+.relife-map__compare-status { left: 50%; transform: translateX(-50%); text-align: center; }
