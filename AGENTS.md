@@ -321,3 +321,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `landing3/index_v9.html`: derivada da v8; duplica a rede interativa entre Como funciona e RELIFE em ação, com interações independentes.
 
 - `landing3/index_v10.html`: derivada da v9; altera o card de apoio para convidar ao voto e direcionar ao repositório do GitHub.
+
+- `landing3/index_v11.html`: derivada da v10; oculta temporariamente a rede e o card da hero, preservando o código para restauração.
