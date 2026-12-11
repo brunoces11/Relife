@@ -60,6 +60,7 @@ ASSETS = {
     "/landing3/index_v2.html": "landing3/index_v2.html",
     "/landing3/index_v3.html": "landing3/index_v3.html",
     "/landing3/index_v4.html": "landing3/index_v4.html",
+    "/landing3/index_v5.html": "landing3/index_v5.html",
     "/index_v110.html": "index_v110.html",
     "/app_v110.js": "app_v110.js",
     "/match/operational_v110.js": "match/operational_v110.js",
@@ -356,6 +357,10 @@ ASSETS = {
     "/maps/demo_v26.js": "maps/demo_v26.js",
     "/maps/demo_v27.js": "maps/demo_v27.js",
     "/assets/planet_earth.jpg": "assets/planet_earth.jpg",
+    "/assets/img_match_relife.jpg": "assets/img_match_relife.jpg",
+    "/assets/img_mapa_relife.jpg": "assets/img_mapa_relife.jpg",
+    "/assets/img_graph_relife.jpg": "assets/img_graph_relife.jpg",
+    "/assets/img_dash_relife.jpg": "assets/img_dash_relife.jpg",
     "/assets/degradacao1.png": "assets/degradacao1.png",
     "/assets/degradacao2.png": "assets/degradacao2.png",
     "/maps/demo_v25.css": "maps/demo_v25.css",
@@ -876,7 +881,7 @@ async def landing2_page():
 @app.get("/landing3/", include_in_schema=False)
 @app.get("/landing3", include_in_schema=False)
 async def landing3_page():
-    return FileResponse(ROOT / "landing3/index_v4.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "landing3/index_v5.html", headers={"Cache-Control": "no-store"})
 
 
 CREDITS_IMAGES = {"alessandra.jpg", "bruno-cesar.jpg", "ricardo.jpg"}
