@@ -353,6 +353,7 @@ ASSETS = {
     "/maps/demo_v25.js": "maps/demo_v25.js",
     "/maps/demo_v26.js": "maps/demo_v26.js",
     "/maps/demo_v27.js": "maps/demo_v27.js",
+    "/assets/planet_earth.jpg": "assets/planet_earth.jpg",
     "/assets/degradacao1.png": "assets/degradacao1.png",
     "/assets/degradacao2.png": "assets/degradacao2.png",
     "/maps/demo_v25.css": "maps/demo_v25.css",
