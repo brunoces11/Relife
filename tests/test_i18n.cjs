@@ -143,7 +143,7 @@ test('landing v14 keeps its historical content and the root serves the current v
   assert.match(previousLanding, /<p class="hero-note">/);
   assert.match(previousLanding, /<p class="network-hint">/);
   const backend = fs.readFileSync(path.join(root, 'backend/main.py'), 'utf8');
-  assert.match(backend, /FileResponse\(ROOT \/ "landing\/index_v16\.html"/);
+  assert.match(backend, /FileResponse\(ROOT \/ "landing3\/index_v16\.html"/);
   assert.match(backend, /"\/landing\/index_v14\.html": "landing\/index_v14\.html"/);
 });
 
@@ -222,7 +222,7 @@ test('the dictionary has no empty or contradictory entries', () => {
 });
 
 test('every current page loads the dictionary before the engine', () => {
-  for (const file of ['index_v120.html', 'landing/index_v12.html', 'landing/index_v13.html', 'landing/index_v14.html', 'landing/index_v16.html', 'landing2/index_v1.html', 'credits/index_v5.html', 'import-page/index_v14.html',
+  for (const file of ['index_v120.html', 'landing/index_v12.html', 'landing/index_v13.html', 'landing/index_v14.html', 'landing/index_v16.html', 'landing2/index_v1.html', 'landing3/index_v16.html', 'credits/index_v5.html', 'import-page/index_v14.html',
     'style-guide/index_v2.html', 'conform/dist/index_v85.html', 'conform/dist/index_v86.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     const dictionaryAt = html.search(/i18n\/relife-dictionary(?:_v\d+)?\.js"><\/script>/), engineAt = html.search(/i18n\/relife-i18n(?:_v\d+)?\.js"><\/script>/);

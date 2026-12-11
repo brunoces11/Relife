@@ -341,3 +341,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `landing/index_v16.html`: derivada da v15; usa `i18n/relife-i18n_v16.js` para iniciar em inglês e guardar a escolha de português na sessão.
 - `index_v120.html`: derivada da v119; usa o mecanismo compartilhado atualizado para inglês padrão e português escolhido na sessão.
+
+- `landing3/index_v16.html`: derivada da v15; passa a ser a página principal servida em `/` e `/landing`, mantendo também a rota `/landing3`.
