@@ -1612,6 +1612,8 @@ window.RELIFE_I18N_DICTIONARY = {
     ['Ausência de inteligência em tempo real', 'Lack of real-time intelligence'],
     ['Informações dispersas dificultam identificar relações e transformar dados em contexto para a ação.', 'Scattered information makes it harder to identify relationships and turn data into context for action.'],
     ['EM UMA EMERGÊNCIA, INFORMAÇÃO DISPERSA CUSTA TEMPO E VIDAS.', 'IN AN EMERGENCY, SCATTERED INFORMATION COSTS TIME AND LIVES.'],
+    ['Kit digital de primeiros socorros', 'Digital first aid kit'],
+    ['“Quando a vida é o que mais importa, cada informação pode fazer a diferença.”', '“When life is what matters most, every piece of information can make a difference.”'],
     ['Como funciona?', 'How it works'],
     ['Da informação à ação, em quatro etapas.', 'From information to action in four steps.'],
     ['O RELIFE transforma informações coletadas em campo em dados estruturados e conectados, ajudando as equipes a acompanhar operações, revisar relações e decidir com mais contexto.', 'RELIFE turns field information into structured, connected data, helping teams follow operations, review relationships, and make decisions with more context.'],
