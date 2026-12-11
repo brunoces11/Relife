@@ -28,6 +28,9 @@ ASSETS = {
     "/app_v119.js": "app_v119.js",
     "/interaction_v119.js": "interaction_v119.js",
     "/match/operational_v119.js": "match/operational_v119.js",
+    "/i18n/relife-i18n_v16.js": "i18n/relife-i18n_v16.js",
+    "/landing/index_v16.html": "landing/index_v16.html",
+    "/index_v120.html": "index_v120.html",
     "/i18n/relife-i18n_v15.js": "i18n/relife-i18n_v15.js",
     "/landing/index_v15.html": "landing/index_v15.html",
     "/index_v118.html": "index_v118.html",
@@ -888,13 +891,13 @@ async def ready(request: Request):
 
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v119.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v120.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/", include_in_schema=False)
 @app.get("/landing", include_in_schema=False)
 async def landing_page():
-    return FileResponse(ROOT / "landing/index_v15.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "landing/index_v16.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/landing2/", include_in_schema=False)

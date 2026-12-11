@@ -1,4 +1,4 @@
-/* RELIFE interface language (pt-BR by default, ?lang=en for English).
+/* RELIFE interface language (English by default, Portuguese stored for the browser session).
  * Adapted from the Internet Radar i18n.js: one central dictionary, t() for dynamic copy and
  * apply() over text nodes and accessibility attributes. Only fixed interface copy listed in
  * i18n/relife-dictionary.js is translated; records, names, reports and values sent to the API
@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   const doc = root.document;
-  const SWITCH_KEY = 'relife-i18n-switch';
+  const LANGUAGE_KEY = 'relife-i18n-language';
   const STATE_KEY = 'relife-i18n-state';
   const ATTRIBUTES = ['aria-label', 'title', 'placeholder', 'alt', 'aria-description', 'aria-roledescription', 'aria-valuetext', 'data-tooltip'];
   // DATA: never touched (user content, data marked by the page). CONTENT: own text kept, attributes still translated.
@@ -19,25 +19,23 @@
     const value = new URLSearchParams(root.location.search).get('lang');
     if (value === 'en') return 'en';
     if (value === 'pt' || value === 'pt-BR') return 'pt';
-    try {
-      const explicit = root.sessionStorage.getItem(SWITCH_KEY);
-      root.sessionStorage.removeItem(SWITCH_KEY);
-      if (explicit === 'pt') return 'pt';
-    } catch (_) { /* Storage restrictions must not block the interface. */ }
+    try { if (root.sessionStorage.getItem(LANGUAGE_KEY) === 'pt') return 'pt'; } catch (_) { /* Storage restrictions must not block the interface. */ }
     try { if (root.parent !== root && root.parent.RelifeI18n) return root.parent.RelifeI18n.lang; } catch (_) { /* Cross-origin parent. */ }
     try {
       const referrer = new URL(doc.referrer);
-      if (referrer.origin === root.location.origin && referrer.searchParams.get('lang') === 'en') return 'en';
+      const inherited = referrer.origin === root.location.origin && referrer.searchParams.get('lang');
+      if (inherited === 'pt' || inherited === 'pt-BR') return 'pt';
+      if (inherited === 'en') return 'en';
     } catch (_) { /* No referrer. */ }
-    return 'pt';
+    return 'en';
   }
 
   const lang = resolveLanguage();
   const english = lang === 'en';
   const locale = english ? 'en-US' : 'pt-BR';
-  // Keep ?lang=en in the address so reloads, bookmarks and copied links keep the language.
-  if (english && new URLSearchParams(root.location.search).get('lang') !== 'en') {
-    try { const url = new URL(root.location.href); url.searchParams.set('lang', 'en'); root.history.replaceState(root.history.state, '', url.href); } catch (_) { /* Sandboxed. */ }
+  // Preserve the active language in links, new tabs and reloads.
+  if (new URLSearchParams(root.location.search).get('lang') !== lang) {
+    try { const url = new URL(root.location.href); url.searchParams.set('lang', lang); root.history.replaceState(root.history.state, '', url.href); } catch (_) { /* Sandboxed. */ }
   }
 
   const norm = text => text.replace(/\s+/g, ' ').trim();
@@ -219,6 +217,7 @@
   }
   function switchLanguage(language) {
     const next = language === 'en' ? 'en' : 'pt';
+    try { if (next === 'pt') root.sessionStorage.setItem(LANGUAGE_KEY, 'pt'); else root.sessionStorage.removeItem(LANGUAGE_KEY); } catch (_) { /* Navigation still works without storage. */ }
     if (next === lang) return;
     const url = new URL(root.location.href);
     rememberState();

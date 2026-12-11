@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const dictionary = fs.readFileSync(path.join(root, 'i18n/relife-dictionary_v13.js'), 'utf8');
-const engine = fs.readFileSync(path.join(root, 'i18n/relife-i18n_v13.js'), 'utf8');
+const engine = fs.readFileSync(path.join(root, 'i18n/relife-i18n_v16.js'), 'utf8');
 const sharedDictionary = fs.readFileSync(path.join(root, 'i18n/relife-dictionary.js'), 'utf8');
 const sharedEngine = fs.readFileSync(path.join(root, 'i18n/relife-i18n.js'), 'utf8');
 
@@ -79,15 +79,15 @@ const page = () => {
   return {body, title, button, userData, skipped, option, link, hash, facility};
 };
 
-test('Portuguese is the default and translates English interface copy', () => {
-  const p = page(); const {window, html} = setup('http://127.0.0.1:18878/dashboard', p.body);
+test('Portuguese translates English interface copy when requested', () => {
+  const p = page(); const {window, html} = setup('http://127.0.0.1:18878/dashboard?lang=pt', p.body);
   assert.equal(window.RelifeI18n.lang, 'pt');
   assert.equal(html.lang, 'pt-BR');
   assert.equal(p.title.children[0].nodeValue, ' Painel ');
   assert.equal(p.button.children[0].nodeValue, 'Notificações');
   assert.equal(p.button.getAttribute('aria-label'), 'Exportar dados');
   assert.equal(p.link.children[0].nodeValue, 'Abrir RELIFE');
-  assert.equal(p.link.getAttribute('href'), '/dashboard#conform?case=RL-2001');
+  assert.equal(p.link.getAttribute('href'), 'http://127.0.0.1:18878/dashboard?lang=pt#conform?case=RL-2001');
   assert.equal(window.RelifeI18n.formatNumber(1234.5), '1.234,5');
 });
 
@@ -114,7 +114,7 @@ test('patterns translate the fixed part and keep the variable values', () => {
   const {window} = setup('http://127.0.0.1:18878/dashboard?lang=en', page().body);
   assert.equal(window.RelifeI18n.t('Decisão não confirmada (HTTP 409). Atualize os detalhes para verificar o histórico.'), 'Decision not confirmed (HTTP 409). Refresh the details to check the history.');
   assert.equal(window.RelifeI18n.t('Pessoa: Maria Julia'), 'Person: Maria Julia');
-  const pt = setup('http://127.0.0.1:18878/dashboard', page().body);
+  const pt = setup('http://127.0.0.1:18878/dashboard?lang=pt', page().body);
   assert.equal(pt.window.RelifeI18n.t('Page 2 of 7'), 'Página 2 de 7');
   assert.equal(pt.window.RelifeI18n.t('Selecionar Ana, RL-1, Match Score: 80%, Review'), 'Selecionar Ana, RL-1, Pontuação do Match: 80%, Revisar');
 });
@@ -123,7 +123,7 @@ test('landing v13 contribution heading has its versioned Portuguese and English 
   const portuguese = 'Conectando os dados certos às pessoas certas, no momento certo.';
   const english = 'Connecting the right data to the right people at the right time.';
   const heading = new Element('h2', {}, [new Text(portuguese)]);
-  setup('http://127.0.0.1:18878/', heading);
+  setup('http://127.0.0.1:18878/?lang=pt', heading);
   assert.equal(heading.textContent, portuguese);
   const englishHeading = new Element('h2', {}, [new Text(portuguese)]);
   setup('http://127.0.0.1:18878/?lang=en', englishHeading);
@@ -133,7 +133,7 @@ test('landing v13 contribution heading has its versioned Portuguese and English 
   assert.match(landing, /<h2>Conectando os dados certos às pessoas certas, no momento certo\.<\/h2>/);
 });
 
-test('landing v14 removes only the requested notes and the root route serves it', () => {
+test('landing v14 keeps its historical content and the root serves the current version', () => {
   const landing = fs.readFileSync(path.join(root, 'landing/index_v14.html'), 'utf8');
   const previousLanding = fs.readFileSync(path.join(root, 'landing/index_v13.html'), 'utf8');
   assert.doesNotMatch(landing, /<p class="hero-note">/);
@@ -143,7 +143,7 @@ test('landing v14 removes only the requested notes and the root route serves it'
   assert.match(previousLanding, /<p class="hero-note">/);
   assert.match(previousLanding, /<p class="network-hint">/);
   const backend = fs.readFileSync(path.join(root, 'backend/main.py'), 'utf8');
-  assert.match(backend, /FileResponse\(ROOT \/ "landing\/index_v14\.html"/);
+  assert.match(backend, /FileResponse\(ROOT \/ "landing\/index_v16\.html"/);
   assert.match(backend, /"\/landing\/index_v14\.html": "landing\/index_v14\.html"/);
 });
 
@@ -166,7 +166,7 @@ test('the language is inherited from a same-origin referrer or parent page and w
   assert.equal(inherited.window.RelifeI18n.lang, 'en');
   assert.equal(inherited.replaced(), 'http://127.0.0.1:18878/import?lang=en');
   const foreign = setup('http://127.0.0.1:18878/import', page().body, {referrer: 'https://example.com/?lang=en'});
-  assert.equal(foreign.window.RelifeI18n.lang, 'pt');
+  assert.equal(foreign.window.RelifeI18n.lang, 'en');
   const parent = {RelifeI18n: {lang: 'en'}};
   const frame = setup('http://127.0.0.1:18878/conform-demo/index_v84.html?embed=1', page().body, {parent});
   assert.equal(frame.window.RelifeI18n.lang, 'en');
@@ -179,17 +179,29 @@ test('language changes restore exact scroll coordinates immediately without smoo
   assert.equal(html.style.scrollBehavior, '', 'original CSS scroll behavior is restored after the immediate scroll');
 });
 
-test('switching language keeps other parameters and the fragment; Portuguese wins over an English referrer', () => {
-  const storage = new Map();
-  const en = setup('http://127.0.0.1:18878/?ref=x#recursos', page().body, {storage, scrollX: 32, scrollY: 940});
-  en.window.RelifeI18n.switchLanguage('en');
-  assert.equal(en.destination(), 'http://127.0.0.1:18878/?ref=x&lang=en#recursos');
-  assert.deepEqual(JSON.parse(storage.get('relife-i18n-state')), {path: '/', scrollX: 32, scrollY: 940, open: []});
-  const back = setup('http://127.0.0.1:18878/?ref=x&lang=en#recursos', page().body, {storage});
-  back.window.RelifeI18n.switchLanguage('pt');
-  assert.equal(back.destination(), 'http://127.0.0.1:18878/?ref=x#recursos');
-  const reloaded = setup('http://127.0.0.1:18878/?ref=x#recursos', page().body, {storage, referrer: 'http://127.0.0.1:18878/?ref=x&lang=en#recursos'});
-  assert.equal(reloaded.window.RelifeI18n.lang, 'pt');
+test('English defaults and Portuguese is remembered only when selected for the session', () => {
+  for (const [dictionarySource, engineSource] of [[dictionary, engine], [sharedDictionary, sharedEngine]]) {
+    const storage = new Map();
+    const first = setup('http://127.0.0.1:18878/?ref=x#recursos', page().body, {storage, dictionarySource, engineSource});
+    assert.equal(first.window.RelifeI18n.lang, 'en');
+    assert.equal(storage.has('relife-i18n-language'), false);
+    first.window.RelifeI18n.switchLanguage('pt');
+    assert.equal(first.destination(), 'http://127.0.0.1:18878/?ref=x&lang=pt#recursos');
+    assert.equal(storage.get('relife-i18n-language'), 'pt');
+    const next = setup('http://127.0.0.1:18878/dashboard', page().body, {storage, dictionarySource, engineSource});
+    assert.equal(next.window.RelifeI18n.lang, 'pt');
+    assert.equal(next.replaced(), 'http://127.0.0.1:18878/dashboard?lang=pt');
+    const explicitEnglish = setup('http://127.0.0.1:18878/?lang=en', page().body, {storage, dictionarySource, engineSource});
+    assert.equal(explicitEnglish.window.RelifeI18n.lang, 'en');
+    const portuguese = setup('http://127.0.0.1:18878/?lang=pt#recursos', page().body, {storage, dictionarySource, engineSource});
+    portuguese.window.RelifeI18n.switchLanguage('en');
+    assert.equal(portuguese.destination(), 'http://127.0.0.1:18878/?lang=en#recursos');
+    assert.equal(storage.has('relife-i18n-language'), false);
+    assert.equal(setup('http://127.0.0.1:18878/dashboard', page().body, {storage, dictionarySource, engineSource}).window.RelifeI18n.lang, 'en');
+    const urlOnly = new Map();
+    assert.equal(setup('http://127.0.0.1:18878/?lang=pt', page().body, {storage: urlOnly, dictionarySource, engineSource}).window.RelifeI18n.lang, 'pt');
+    assert.equal(urlOnly.has('relife-i18n-language'), false);
+  }
 });
 
 test('the dictionary has no empty or contradictory entries', () => {
@@ -210,7 +222,7 @@ test('the dictionary has no empty or contradictory entries', () => {
 });
 
 test('every current page loads the dictionary before the engine', () => {
-  for (const file of ['index_v117.html', 'landing/index_v12.html', 'landing/index_v13.html', 'landing/index_v14.html', 'landing2/index_v1.html', 'credits/index_v5.html', 'import-page/index_v14.html',
+  for (const file of ['index_v120.html', 'landing/index_v12.html', 'landing/index_v13.html', 'landing/index_v14.html', 'landing/index_v16.html', 'landing2/index_v1.html', 'credits/index_v5.html', 'import-page/index_v14.html',
     'style-guide/index_v2.html', 'conform/dist/index_v85.html', 'conform/dist/index_v86.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     const dictionaryAt = html.search(/i18n\/relife-dictionary(?:_v\d+)?\.js"><\/script>/), engineAt = html.search(/i18n\/relife-i18n(?:_v\d+)?\.js"><\/script>/);
