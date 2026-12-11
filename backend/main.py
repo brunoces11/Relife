@@ -50,6 +50,8 @@ ASSETS = {
     "/people-dashboard/people_v110.js": "people-dashboard/people_v110.js",
     "/people-dashboard/overview_v110.js": "people-dashboard/overview_v110.js",
     "/export/export_v110.js": "export/export_v110.js",
+    "/landing/index_v13.html": "landing/index_v13.html",
+    "/i18n/relife-i18n_v13.js": "i18n/relife-i18n_v13.js",
     "/landing/index_v12.html": "landing/index_v12.html",
     "/landing2/index_v1.html": "landing2/index_v1.html",
     "/landing3/index_v1.html": "landing3/index_v1.html",
@@ -856,7 +858,7 @@ async def dashboard():
 @app.get("/", include_in_schema=False)
 @app.get("/landing", include_in_schema=False)
 async def landing_page():
-    return FileResponse(ROOT / "landing/index_v12.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "landing/index_v13.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/landing2/", include_in_schema=False)

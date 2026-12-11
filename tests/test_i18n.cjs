@@ -6,13 +6,13 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const dictionary = fs.readFileSync(path.join(root, 'i18n/relife-dictionary.js'), 'utf8');
-const engine = fs.readFileSync(path.join(root, 'i18n/relife-i18n.js'), 'utf8');
+const engine = fs.readFileSync(path.join(root, 'i18n/relife-i18n_v13.js'), 'utf8');
 
 // Minimal DOM: elements with attributes, text nodes, closest/matches for the skip selector.
 class Text { constructor(value) { this.nodeType = 3; this.nodeValue = value; this.parentElement = null; } }
 class Element {
   constructor(tag, attributes = {}, children = []) {
-    this.nodeType = 1; this.tagName = tag.toUpperCase(); this.attributes = {...attributes}; this.children = []; this.parentElement = null; this.dataset = {};
+    this.nodeType = 1; this.tagName = tag.toUpperCase(); this.attributes = {...attributes}; this.children = []; this.parentElement = null; this.dataset = {}; this.style = {scrollBehavior: ''};
     children.forEach(child => this.append(child));
   }
   append(child) { child.parentElement = this; this.children.push(child); }
@@ -38,7 +38,7 @@ class Element {
     visit(this); return found;
   }
 }
-function setup(url, body, {referrer = '', storage = new Map(), parent} = {}) {
+function setup(url, body, {referrer = '', storage = new Map(), parent, scrollX = 0, scrollY = 0} = {}) {
   const html = new Element('html', {}, [body]);
   const document = {
     documentElement: html, readyState: 'complete', referrer, title: '',
@@ -53,16 +53,16 @@ function setup(url, body, {referrer = '', storage = new Map(), parent} = {}) {
       return {nextNode: () => nodes[index++] || null};
     },
   };
-  let destination = null, replaced = null;
+  let destination = null, replaced = null, scrollCall = null;
   const window = {
     document, location: {href: url, search: new URL(url).search, origin: new URL(url).origin, pathname: new URL(url).pathname, assign(value) { destination = value; }},
     history: {state: null, replaceState(state, title, value) { replaced = value; }},
     sessionStorage: {getItem: key => storage.has(key) ? storage.get(key) : null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key)},
-    scrollY: 0, scrollTo() {}, open: (value) => value, alert: value => value, confirm: value => value, prompt: value => value,
+    scrollX, scrollY, scrollTo(left, top) { scrollCall = {left, top, behavior: html.style.scrollBehavior}; window.scrollX = left; window.scrollY = top; }, open: (value) => value, alert: value => value, confirm: value => value, prompt: value => value,
   };
   window.parent = parent || window;
   vm.runInNewContext(dictionary + '\n' + engine, {window, document, URL, URLSearchParams, Intl, Date, Map, Set, RegExp, JSON, Number, Array, String, Object, NodeFilter: {SHOW_TEXT: 4}});
-  return {window, document, html, destination: () => destination, replaced: () => replaced};
+  return {window, document, html, destination: () => destination, replaced: () => replaced, scrollCall: () => scrollCall};
 }
 const page = () => {
   const title = new Element('h1', {}, [new Text(' Painel ')]);
@@ -128,11 +128,19 @@ test('the language is inherited from a same-origin referrer or parent page and w
   assert.equal(frame.window.RelifeI18n.lang, 'en');
 });
 
+test('language changes restore exact scroll coordinates immediately without smooth scrolling', () => {
+  const storage = new Map([['relife-i18n-state', JSON.stringify({path: '/', scrollX: 24, scrollY: 1280, open: []})]]);
+  const {html, scrollCall} = setup('http://127.0.0.1:18878/?lang=en', page().body, {storage});
+  assert.deepEqual(scrollCall(), {left: 24, top: 1280, behavior: 'auto'});
+  assert.equal(html.style.scrollBehavior, '', 'original CSS scroll behavior is restored after the immediate scroll');
+});
+
 test('switching language keeps other parameters and the fragment; Portuguese wins over an English referrer', () => {
   const storage = new Map();
-  const en = setup('http://127.0.0.1:18878/?ref=x#recursos', page().body, {storage});
+  const en = setup('http://127.0.0.1:18878/?ref=x#recursos', page().body, {storage, scrollX: 32, scrollY: 940});
   en.window.RelifeI18n.switchLanguage('en');
   assert.equal(en.destination(), 'http://127.0.0.1:18878/?ref=x&lang=en#recursos');
+  assert.deepEqual(JSON.parse(storage.get('relife-i18n-state')), {path: '/', scrollX: 32, scrollY: 940, open: []});
   const back = setup('http://127.0.0.1:18878/?ref=x&lang=en#recursos', page().body, {storage});
   back.window.RelifeI18n.switchLanguage('pt');
   assert.equal(back.destination(), 'http://127.0.0.1:18878/?ref=x#recursos');
@@ -158,13 +166,13 @@ test('the dictionary has no empty or contradictory entries', () => {
 });
 
 test('every current page loads the dictionary before the engine', () => {
-  for (const file of ['index_v117.html', 'landing/index_v12.html', 'credits/index_v5.html', 'import-page/index_v14.html',
+  for (const file of ['index_v117.html', 'landing/index_v12.html', 'landing/index_v13.html', 'credits/index_v5.html', 'import-page/index_v14.html',
     'style-guide/index_v2.html', 'conform/dist/index_v85.html', 'conform/dist/index_v86.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
-    const dictionaryAt = html.search(/i18n\/relife-dictionary\.js"><\/script>/), engineAt = html.search(/i18n\/relife-i18n\.js"><\/script>/);
+    const dictionaryAt = html.search(/i18n\/relife-dictionary\.js"><\/script>/), engineAt = html.search(/i18n\/relife-i18n(?:_v\d+)?\.js"><\/script>/);
     assert.ok(dictionaryAt > 0 && engineAt > dictionaryAt, file);
   }
-  const landing = fs.readFileSync(path.join(root, 'landing/index_v12.html'), 'utf8');
+  const landing = fs.readFileSync(path.join(root, 'landing/index_v13.html'), 'utf8');
   assert.match(landing, /data-lang-switch="pt"[^>]*>.*flag-brazil\.svg/);
   assert.match(landing, /data-lang-switch="en"[^>]*>.*flag-usa\.svg/);
 });
