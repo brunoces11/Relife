@@ -7,6 +7,8 @@
  * New interface text must be added here in the same change that introduces it. */
 window.RELIFE_I18N_DICTIONARY = {
   pairs: [
+    ['Vote para apoiar o projeto', 'Vote to support the project'],
+    ['O RELIFE é uma iniciativa real em desenvolvimento. Seu apoio pode ajudar a transformá-la em uma ferramenta concreta. Visite nosso GitHub e deixe uma estrela para fortalecer o projeto.', 'RELIFE is a real initiative in development. Your support can help turn it into a practical tool. Visit our GitHub and leave a star to strengthen the project.'],
     ['RELIFE em ação', 'RELIFE in action'],
     ['Informação conectada para apoiar decisões.', 'Connected information to support decisions.'],
     ['Quatro visões para compreender e acompanhar a resposta.', 'Four views to understand and follow the response.'],
