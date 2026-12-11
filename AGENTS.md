@@ -317,3 +317,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `landing/index_v13.html`: derivada da v12; usa `i18n/relife-i18n_v13.js` para restaurar imediatamente as coordenadas horizontal e vertical do scroll após a troca de idioma, sem rolagem suave.
 - `landing/index_v14.html`: derivada da v13; remove as notas abaixo da rede interativa e da chamada principal na hero.
+
+- `landing3/index_v9.html`: derivada da v8; duplica a rede interativa entre Como funciona e RELIFE em ação, com interações independentes.
