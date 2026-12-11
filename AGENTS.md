@@ -296,6 +296,7 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `conform/public/index_v86.html` (e cópia em `conform/dist/`): derivada da v84 da main, adiciona idiomas e usa `match/operational_v111.js`. `conform/public/index_v85.html` usa `app-v85.js` na demonstração.
 - `landing/index_v12.html`: derivada da v11; substitui a prévia visual pelo seletor funcional de idiomas (mesmas bandeiras, tamanhos e separador), com o idioma ativo indicado por `aria-pressed`/`aria-current`.
 - landing2/index_v1.html: derivada de landing/index_v12.html; cria a rota direta /landing2 com a hero e a rede interativa copiadas integralmente da landing atual, seguidas pelas seções de problemas, fluxo operacional e funcionalidades.
+- `landing3/index_v1.html`: derivada de `landing2/index_v1.html`; acrescenta prévias ilustrativas de Match, mapa, grafo e Dashboard, acessíveis pela rota direta `/landing3`.
 - `credits/index_v5.html` e `style-guide/index_v2.html`: derivadas das v4 e v1, carregam o i18n.
 - `import-page/index_v14.html`: derivada da v13 da main; adiciona idiomas e corrige o rótulo de suprimentos mantendo o cadastro rápido integrado.
 

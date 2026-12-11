@@ -7,6 +7,16 @@
  * New interface text must be added here in the same change that introduces it. */
 window.RELIFE_I18N_DICTIONARY = {
   pairs: [
+    ['RELIFE em ação', 'RELIFE in action'],
+    ['Informação conectada para apoiar decisões.', 'Connected information to support decisions.'],
+    ['Quatro visões para compreender e acompanhar a resposta.', 'Four views to understand and follow the response.'],
+    ['Prévias ilustrativas com dados fictícios.', 'Illustrative previews with fictional data.'],
+    ['Conecte registros e encontre possíveis correspondências para revisão.', 'Connect records and find possible matches for review.'],
+    ['Mapa operacional', 'Operational map'],
+    ['Visualize locais e pontos de atendimento para compreender o território.', 'View locations and care points to understand the area.'],
+    ['Transforme dados isolados em relações que a equipe pode investigar.', 'Turn isolated data into connections the team can investigate.'],
+    ['Dashboard operacional', 'Operational dashboard'],
+    ['Acompanhe situações e tendências para apoiar prioridades.', 'Follow situations and trends to support priorities.'],
     ['Anexado', 'Attached'],
     ['Local selecionado', 'Selected location'],
     ['Remover contexto do local', 'Remove location context'],
