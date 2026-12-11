@@ -307,7 +307,13 @@ def candidates(conn, search_id, auto, status, query, locality, trait, value, min
             items.append({**other, **comparison})
     items.sort(key=lambda item: (-(item["score"] if auto else 0), item["code"], str(item["id"])))
     start = (page - 1) * limit
-    return {"target": target, "items": items[start:start + limit], "count": len(items),
+    current = items[start:start + limit]
+    for profile in [target, *current]:
+        photos = [item for item in repo.person_attachments(conn, profile["id"])
+                  if item.status == "completed" and item.content_type in {"image/png", "image/jpeg"}]
+        if photos:
+            profile["photo_attachment_id"] = photos[-1].id
+    return {"target": target, "items": current, "count": len(items),
             "total": len(universe), "page": page, "limit": limit}
 
 

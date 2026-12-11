@@ -24,6 +24,12 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v119.html": "index_v119.html",
+    "/app_v119.js": "app_v119.js",
+    "/interaction_v119.js": "interaction_v119.js",
+    "/match/operational_v119.js": "match/operational_v119.js",
+    "/i18n/relife-i18n_v15.js": "i18n/relife-i18n_v15.js",
+    "/landing/index_v15.html": "landing/index_v15.html",
     "/index_v118.html": "index_v118.html",
     "/app_v118.js": "app_v118.js",
     "/index_v117.html": "index_v117.html",
@@ -628,7 +634,7 @@ async def create_submission(request: Request):
 
 
 @app.get("/api/attachments/{attachment_id}")
-async def get_attachment(request: Request, attachment_id: UUID):
+async def get_attachment(request: Request, attachment_id: UUID, inline: bool = False):
     item = await execute(request, lambda conn: repository.get_attachment(conn, attachment_id))
     if item.status != "completed":
         raise HTTPException(status_code=409, detail={"code": "attachment_unavailable"})
@@ -638,8 +644,10 @@ async def get_attachment(request: Request, attachment_id: UUID):
             raise OSError("Anexo indisponível")
     except Exception:
         raise HTTPException(status_code=503, detail={"code": "attachment_unavailable"}) from None
-    return FileResponse(path, media_type="application/octet-stream", filename=item.original_name,
-                        content_disposition_type="attachment", headers={"X-Content-Type-Options": "nosniff"})
+    preview = inline and item.content_type in {"image/png", "image/jpeg"}
+    return FileResponse(path, media_type=item.content_type if preview else "application/octet-stream",
+                        filename=item.original_name, content_disposition_type="inline" if preview else "attachment",
+                        headers={"X-Content-Type-Options": "nosniff"})
 
 
 @app.get("/api/dashboard/people")
@@ -880,13 +888,13 @@ async def ready(request: Request):
 
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v118.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v119.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/", include_in_schema=False)
 @app.get("/landing", include_in_schema=False)
 async def landing_page():
-    return FileResponse(ROOT / "landing/index_v14.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "landing/index_v15.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/landing2/", include_in_schema=False)

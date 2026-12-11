@@ -3,11 +3,12 @@ import json
 from collections import defaultdict
 from uuid import NAMESPACE_URL, uuid5
 
-from . import demo_store, repository
+from . import demo_store, interaction, repository
 
 CASE_ID = "RL-2001"
 KEY = "school-match-v1"
 PREFIX = "relife-school-v1-"
+SUPPLY_BY_PACKAGE = {"package-1": (0,), "package-2": (1,), "package-3": (2,)}
 
 
 def definition(conn):
@@ -75,6 +76,8 @@ def apply(conn, batch_id):
             {"dataset": KEY, "id": batch_id, "hash": demo_store.digest(group),
              "payload": demo_store.canonical(applied)},
         )
+        if batch_id in SUPPLY_BY_PACKAGE:
+            interaction.insert_demo_supplies(conn, SUPPLY_BY_PACKAGE[batch_id])
         return _groups({**saved, **applied}, dataset)
     return demo_store.transaction(conn, store)
 

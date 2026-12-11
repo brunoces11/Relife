@@ -47,11 +47,11 @@ O arquivo `CONCEITO_RELIFE.TXT`, na raiz do projeto, é a referência principal 
 
 ## Idiomas da interface (obrigatório)
 
-- A interface tem português brasileiro (padrão) e inglês (`?lang=en`), com JavaScript nativo, sem bibliotecas de i18n. O mecanismo, adaptado do Internet Radar, fica em `i18n/relife-i18n.js` e o dicionário central em `i18n/relife-dictionary.js`; toda página carrega o dicionário e depois o mecanismo, de forma síncrona, no `<head>`.
+- A interface tem inglês como padrão e português brasileiro (`?lang=pt`), com JavaScript nativo, sem bibliotecas de i18n. O mecanismo, adaptado do Internet Radar, fica em `i18n/relife-i18n.js` e o dicionário central em `i18n/relife-dictionary.js`; toda página carrega o dicionário e depois o mecanismo, de forma síncrona, no `<head>`.
 - Todo texto novo de interface (rótulos, botões, mensagens, títulos, placeholders, `aria-label`, `title`, `alt`) entra no dicionário como par `[pt-BR, en]` na mesma alteração. Textos com partes variáveis usam `patterns` com `{marcadores}`; só `{label}`, `{status}`, `{type}` e `{state}` têm o valor traduzido.
 - Datas e números usam `Intl` com `RelifeI18n.locale` (ou `RelifeI18n.formatDate`/`formatNumber`), nunca um locale fixo. Para texto dinâmico fora do DOM, use `RelifeI18n.t()`.
 - Nunca traduza dados: nomes, relatos, locais cadastrados, códigos e valores enviados às APIs. Marque com `data-i18n-skip` elementos que exibem dados e possam coincidir com um texto do dicionário, e não ponha nomes próprios em `pairs` (use `terms` com `t()` explícito).
-- O seletor de idioma existe somente no cabeçalho da landing. O idioma se propaga por `?lang=en` nos links, nas novas abas, no iframe do Match e pela página de origem; `node --test tests/test_i18n.cjs` valida o mecanismo e o dicionário.
+- O seletor de idioma existe somente no cabeçalho da landing. O idioma se propaga por `?lang=en` ou `?lang=pt` nos links, nas novas abas, no iframe do Match e pela página de origem; `node --test tests/test_i18n.cjs` valida o mecanismo e o dicionário.
 
 ## Versionamento do front-end (obrigatório)
 
@@ -334,3 +334,7 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `index_v118.html`: derivada da v117; usa `app_v118.js` para abrir o Match demonstrativo v87 com a travessia Relate integrada da Alessandra.
 - `conform/public/index_v87.html`: derivada da v85; usa `conform/src/app_v87.js` e `scenario_v87.js` para exibir a consulta e os resultados atualizados.
+
+- `index_v119.html`: derivada da v118; usa `app_v119.js` e `interaction_v119.js` para integrar a tradução do guia e o Match operacional v88 com fotos anexadas.
+- `conform/public/index_v88.html`: derivada da v86; usa `match/operational_v119.js` para apresentar fotos anexadas no Match.
+- `landing/index_v15.html`: derivada da v14; usa `i18n/relife-i18n_v15.js` para integrar a seleção de idiomas da branch de submissão.

@@ -29,6 +29,7 @@
 !interaction_v105.js
 !assets/
 !assets/*.png
+!assets/*.jpg
 !chat-sidebar/
 !chat-sidebar/*.js
 !chat-sidebar/*.css
@@ -68,6 +69,11 @@
 !target-mode/*.css
 !landing/
 !landing/*.html
+!landing2/
+!landing2/*.html
+!landing3/
+!landing3/*.html
+!landing3/*.svg
 !credits/
 !credits/*.html
 !credits/*.jpg
@@ -93,6 +99,7 @@
 
 !datasets/
 !datasets/school-match.json
+!datasets/supply-requests-demo.json
 
 !images/
 !images/*.png

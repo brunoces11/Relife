@@ -1,4 +1,7 @@
+from io import BytesIO
 import json
+
+from PIL import Image
 
 from fastapi.testclient import TestClient
 
@@ -120,7 +123,12 @@ def test_operational_match_confirmation_and_reversal(monkeypatch, tmp_path):
             }
             if missing:
                 payload["action"] = {"type": "MISSING_REPORTED", "source": {"supplied_by": "Ficha de teste"}}
-            response = client.post("/api/submissions", files={"payload": (None, json.dumps(payload))},
+            files = {"payload": (None, json.dumps(payload))}
+            if missing:
+                image = BytesIO()
+                Image.new("RGB", (4, 4), "blue").save(image, "PNG")
+                files["attachments"] = ("portrait.png", image.getvalue(), "image/png")
+            response = client.post("/api/submissions", files=files,
                                    headers={"Idempotency-Key": f"match-test-person-{identifier}"})
             assert response.status_code == 201, response.text
             return response.json()
@@ -133,6 +141,11 @@ def test_operational_match_confirmation_and_reversal(monkeypatch, tmp_path):
         search_url = f"{endpoint}/{search['id']}"
         results = client.get(search_url + "/candidates").json()
         assert results["total"] == 2
+        portrait = client.get(f"/api/attachments/{results['target']['photo_attachment_id']}?inline=true")
+        assert portrait.status_code == 200
+        assert portrait.headers["content-type"] == "image/png"
+        assert portrait.headers["content-disposition"].startswith("inline")
+        assert portrait.content.startswith(b"\x89PNG")
         assert [item["id"] for item in results["items"]] == [lead["person_id"]]
         assert results["items"][0]["high_relevance"] is False
         assert next(item for item in results["items"][0]["evidence"] if item["field"] == "glass")["candidate"] is False

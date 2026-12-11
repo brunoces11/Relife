@@ -22,6 +22,8 @@ def test_school_packages_update_data_and_match_evidence(monkeypatch, tmp_path):
             assert client.post(f"{endpoint}/{batch_id}").json() == response.json()
             assert client.get("/api/people/table").json()["total"] == 0
 
+            notices = client.get("/api/notifications").json()
+            assert sum(notice["area"] == "supply" for notice in notices) == index
             snapshot = client.get("/api/demo/school/match").json()
             assert snapshot["case"]["id"] == "RL-2001"
             assert len(snapshot["records"]) == 6

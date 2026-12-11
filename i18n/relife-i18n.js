@@ -1,4 +1,4 @@
-/* RELIFE interface language (pt-BR default, ?lang=en for English).
+/* RELIFE interface language (English by default, ?lang=pt for Portuguese).
  * Adapted from the Internet Radar i18n.js: one central dictionary, t() for dynamic copy and
  * apply() over text nodes and accessibility attributes. Only fixed interface copy listed in
  * i18n/relife-dictionary.js is translated; records, names, reports and values sent to the API
@@ -29,7 +29,7 @@
       const referrer = new URL(doc.referrer);
       if (referrer.origin === root.location.origin && referrer.searchParams.get('lang') === 'en') return 'en';
     } catch (_) { /* No referrer. */ }
-    return 'pt';
+    return 'en';
   }
 
   const lang = resolveLanguage();
@@ -104,13 +104,13 @@
   };
 
   function localizeUrl(value) {
-    if (!english || !value) return value;
+    if (!value) return value;
     try {
       const url = new URL(value, root.location.href);
       if (url.origin !== root.location.origin || !PAGE_PATH.test(url.pathname) || /\.(?:js|css|png|jpe?g|svg|json|wasm|pdf|csv|zip)$/i.test(url.pathname)) return value;
       if (url.pathname === root.location.pathname && url.search === root.location.search && url.hash && value.trim().startsWith('#')) return value;
-      if (url.searchParams.get('lang') === 'en') return value;
-      url.searchParams.set('lang', 'en');
+      if (url.searchParams.get('lang') === lang) return value;
+      url.searchParams.set('lang', lang);
       return url.href;
     } catch (_) { return value; }
   }
@@ -132,7 +132,7 @@
     if (element.tagName === 'META' && /^(description)$/i.test(element.getAttribute('name') || '')) {
       const value = element.getAttribute('content'); if (value) element.setAttribute('content', translate(value));
     }
-    if (english) {
+    {
       if (element.tagName === 'A' && element.hasAttribute('href')) { const href = element.getAttribute('href'), next = localizeUrl(href); if (next !== href) element.setAttribute('href', next); }
       if (element.tagName === 'IFRAME' && element.hasAttribute('src')) { const src = element.getAttribute('src'), next = localizeUrl(src); if (next !== src) element.setAttribute('src', next); }
       if (element.tagName === 'FORM' && element.hasAttribute('action')) { const action = element.getAttribute('action'), next = localizeUrl(action); if (next !== action) element.setAttribute('action', next); }
@@ -183,7 +183,7 @@
   }
 
   // New tabs and popups opened by scripts keep the language.
-  if (english && typeof root.open === 'function') {
+  if (typeof root.open === 'function') {
     const open = root.open;
     root.open = function (url, ...rest) { return open.call(root, url == null ? url : localizeUrl(String(url)), ...rest); };
   }
@@ -222,8 +222,7 @@
     if (next === lang) return;
     const url = new URL(root.location.href);
     rememberState();
-    if (next === 'en') url.searchParams.set('lang', 'en');
-    else { url.searchParams.delete('lang'); try { root.sessionStorage.setItem(SWITCH_KEY, 'pt'); } catch (_) { /* Storage blocked. */ } }
+    url.searchParams.set('lang', next);
     root.location.assign(url.href);
   }
   // Language buttons: <button data-lang-switch="pt|en">. The active one is marked with aria-pressed and aria-current.
