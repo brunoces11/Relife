@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f9fa">
+  <meta name="description" content="RELIFE reúne informações para apoiar a busca e o acompanhamento de pessoas em situações de desastre.">
+  <title>RELIFE — Informação que aproxima pessoas</title>
+  <script src="/i18n/relife-dictionary.js"></script>
+  <script src="/i18n/relife-i18n.js"></script>
+  <link rel="stylesheet" href="/target-mode/target-mode.css">
+  <script src="/target-mode/target-mode_v62.js" defer></script>
+  <style>
+    :root{--ink:#172d3c;--muted:#60727d;--blue:#336d99;--dark:#183e59;--line:#dce7ec;--paper:#f6f9fa;--red:#cf615a;--green:#6e9c86;--white:#fff}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.6;background:var(--paper)}a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8eb9d2;outline-offset:3px}section[id]{scroll-margin-top:90px}.wrap{width:min(1190px,calc(100% - 48px));margin:auto}.header{position:sticky;top:0;z-index:10;background:rgba(246,249,250,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(204,220,228,.7)}.nav{height:82px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:inline-flex;align-items:center;gap:10px;line-height:1}.cross{width:27px;height:27px;background:var(--red);clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%)}.brand-name{font-size:24px;letter-spacing:-1.3px;font-weight:850}.brand-name small{display:block;margin-top:5px;font-size:8px;letter-spacing:1.35px;color:#728793;font-weight:700}.nav-links{display:flex;align-items:center;gap:32px;color:#5c6f79;font-size:14px;font-weight:650}.nav-links a:hover{color:var(--blue)}.button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 21px;border:1px solid transparent;border-radius:9px;font-weight:700;font-size:14px;transition:background .2s,transform .2s,color .2s}.button:hover{transform:translateY(-2px)}.button-primary{background:var(--blue);color:#fff}.button-primary:hover{background:#285a7d}.button-primary.open-relife{background:var(--red)}.button-primary.open-relife:hover{background:#a8433d}.button-light{background:#fff;border-color:#d4e2e9;color:var(--dark)}.button-light:hover{background:#edf4f7}.nav .button{min-height:42px;padding:9px 17px}.hero{padding:64.8px 0 94px;overflow:hidden}.hero-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:70px}.eyebrow{display:flex;align-items:center;gap:10px;color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.eyebrow:before{content:"";width:27px;height:2px;background:var(--red)}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(48px,5.5vw,76px);line-height:1.06;letter-spacing:-.055em;margin:25px 0 24px;font-weight:750}h1 span{color:var(--blue)}.lead{font-size:18px;line-height:1.75;color:var(--muted);max-width:535px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}.hero-note{font-size:13px;color:#7e919a;margin:24px 0 0}.visual{position:relative;min-height:430px;display:grid;place-items:center}.visual:before{content:"";position:absolute;inset:10% 1%;border-radius:50%;background:radial-gradient(ellipse,#d9eaf0 0%,#eaf3f5 55%,transparent 72%)}.orbit{position:relative;width:min(100%,490px);height:410px}.orbit:before,.orbit:after{content:"";position:absolute;inset:37px 63px;border:1px solid #c4dae3;border-radius:50%;transform:rotate(-28deg)}.orbit:after{inset:75px 23px;transform:rotate(28deg)}.core{position:absolute;top:111px;left:50%;transform:translateX(-50%);width:200px;height:200px;border-radius:50%;background:linear-gradient(145deg,#3c769c,#214d6c);box-shadow:0 28px 65px #35658042;display:grid;place-content:center;text-align:center;color:#fff}.core .cross{margin:0 auto 13px;width:30px;height:30px;background:#f48e83}.core strong{font-size:27px;letter-spacing:-1px}.core small{font-size:10px;letter-spacing:.13em;opacity:.76}.node{position:absolute;background:#fff;border:1px solid #e2edf0;box-shadow:0 15px 35px #345f7118;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;white-space:nowrap}.node i{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;font-style:normal;background:#e7f0f5;color:var(--blue)}.node.one{top:30px;left:6%}.node.two{top:92px;right:0}.node.three{bottom:38px;right:6%}.node.four{bottom:80px;left:0}.strip{background:#eaf2f5;border-top:1px solid #dfeaec;border-bottom:1px solid #dfeaec}.strip-inner{display:flex;justify-content:space-between;gap:25px;padding:24px 0;color:#506d7b;font-weight:650;font-size:14px}.strip-inner span{display:flex;align-items:center;gap:10px}.strip-inner b{color:var(--red);font-size:18px}.section{padding:110px 0}.section-white{background:#fff}.section-head{max-width:720px}.section-head.center{margin:0 auto 58px;text-align:center}.center .eyebrow{justify-content:center}.section h2{font-size:clamp(34px,4vw,51px);line-height:1.16;letter-spacing:-.045em;margin:20px 0}.section-head p,.section-copy{font-size:17px;line-height:1.75;color:var(--muted)}.problem-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:100px;align-items:start}.problem-list{border-top:1px solid var(--line)}.problem-item{display:grid;grid-template-columns:46px 1fr;gap:18px;border-bottom:1px solid var(--line);padding:25px 0}.icon{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:#edf4f7;color:var(--blue);font-weight:800;font-size:19px}.problem-item h3,.feature h3{font-size:18px;letter-spacing:-.02em;margin:0 0 5px}.problem-item p,.feature p{color:var(--muted);margin:0;line-height:1.65;font-size:15px}.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.step{background:#f7fafb;border:1px solid #e3edf0;border-radius:17px;padding:30px;min-height:250px}.step-mark{width:42px;height:42px;display:grid;place-items:center;background:#e3eff4;border-radius:12px;color:var(--blue);font-weight:800;margin-bottom:33px}.step h3{font-size:21px;letter-spacing:-.03em;margin-bottom:10px}.step p{color:var(--muted);font-size:15px;margin:0}.feature-layout{display:grid;grid-template-columns:1fr 1fr;gap:95px;align-items:center}.feature-visual{background:#e4f0f3;border:1px solid #d7e7ec;border-radius:20px;padding:30px;min-height:415px;display:flex;align-items:center}.mock{background:#fff;border:1px solid #dbe8ed;border-radius:14px;padding:24px;width:100%;box-shadow:0 22px 55px #456b7e18}.mock-header{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid #e8eff2;font-size:14px;font-weight:750}.mock-badge{border-radius:20px;padding:5px 10px;background:#eaf4ee;color:#56856d;font-size:11px}.mock-row{padding:18px 0;border-bottom:1px solid #edf2f4;display:flex;align-items:center;gap:12px}.mock-avatar{display:grid;place-items:center;width:40px;height:40px;background:#e9f1f5;color:#4c7791;border-radius:50%;font-weight:700;font-size:12px}.mock-row strong,.mock-row small{display:block}.mock-row strong{font-size:13px}.mock-row small{color:#8b9ca4;font-size:11px}.mock-tag{margin-left:auto;font-size:11px;color:#5b8096;background:#eff5f7;border-radius:6px;padding:4px 8px}.mock-foot{padding-top:18px;font-size:12px;color:#80949e}.feature-list{display:grid;gap:23px;margin-top:32px}.feature{display:grid;grid-template-columns:26px 1fr;gap:13px}.feature>span{color:var(--green);font-size:20px;font-weight:800}.callout{background:var(--dark);color:#fff;border-radius:20px;padding:55px 60px;display:flex;justify-content:space-between;align-items:center;gap:40px}.callout h2{font-size:clamp(30px,3vw,42px);margin:0 0 10px;max-width:650px}.callout p{color:#c2d4dd;margin:0;max-width:620px}.support-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.support-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:34px;display:flex;flex-direction:column;align-items:flex-start}.support-card .icon{margin-bottom:23px}.support-card h3{font-size:22px;margin-bottom:8px}.support-card p{color:var(--muted);max-width:440px;margin-bottom:28px}.support-card .button{margin-top:auto}.footer{border-top:1px solid var(--line);padding:36px 0}.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:25px}.footer p{margin:0;color:#778c96;font-size:13px}.footer-links{display:flex;gap:22px;color:#667d89;font-size:13px}.dialog{width:min(510px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;padding:0;border:0;border-radius:18px;box-shadow:0 30px 100px #102c3b50;color:var(--ink)}.dialog::backdrop{background:#102937a8}.dialog-inner{padding:32px}.dialog-top{display:flex;justify-content:space-between;gap:15px;align-items:start}.dialog h2{font-size:27px;letter-spacing:-.04em;line-height:1.2;margin:0 0 10px}.dialog p{color:var(--muted);font-size:15px}.close{width:36px;height:36px;background:#f0f5f7;border:0;border-radius:9px;font-size:23px;line-height:1;color:#526d7b}.field{display:block;font-size:13px;font-weight:700;margin:18px 0 0}.field input,.field textarea{display:block;width:100%;margin-top:7px;border:1px solid #ccdde5;border-radius:9px;padding:11px 12px;color:var(--ink);background:#fff}.field textarea{resize:vertical;min-height:100px}.notice{background:#f1f6f8;border-radius:9px;padding:12px 14px;margin:20px 0 0!important;font-size:13px!important}.dialog .button{width:100%;margin-top:20px}.button:disabled{cursor:not-allowed;opacity:.58;transform:none}.amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:22px}.amount{position:relative}.amount input{position:absolute;opacity:0}.amount span{display:block;text-align:center;border:1px solid #d5e3e9;border-radius:9px;padding:12px 5px;font-size:14px;font-weight:750}.amount input:checked+span{border-color:var(--blue);background:#e9f3f8;color:var(--blue)}.amount input:focus-visible+span{outline:3px solid #8eb9d2;outline-offset:2px}.custom-amount{margin-top:16px}.custom-amount input{width:100%}.dialog fieldset{border:0;padding:0;margin:0}.dialog legend{font-size:13px;font-weight:700}.dialog .amounts{margin-top:8px}@media(max-width:900px){.hero-grid,.problem-grid,.feature-layout{gap:45px}.nav-links{gap:16px}.node{font-size:11px}.hero{padding:45px 0 75px}.section{padding:80px 0}}@media(max-width:700px){.wrap{width:min(100% - 36px,1190px)}.nav{height:70px}.nav-links{display:none}.nav .button{font-size:13px}.hero{padding:39px 0 55px}.hero-grid,.problem-grid,.feature-layout{grid-template-columns:1fr;gap:32px}.hero-grid{gap:12px}h1{font-size:clamp(44px,11vw,64px)}.visual{min-height:340px}.orbit{height:340px;max-width:390px}.core{width:155px;height:155px;top:92px}.core strong{font-size:23px}.orbit:before{inset:30px 50px}.orbit:after{inset:60px 18px}.node.one{top:23px}.node.two{top:80px}.node.three{bottom:25px}.node.four{bottom:60px}.strip-inner{flex-wrap:wrap;justify-content:flex-start;column-gap:25px;row-gap:10px}.section{padding:72px 0}.flow,.support-grid{grid-template-columns:1fr}.step{min-height:0}.step-mark{margin-bottom:23px}.feature-visual{min-height:340px;padding:20px}.callout{padding:36px 28px;display:block}.callout .button{margin-top:24px}.footer-inner{align-items:flex-start;flex-direction:column}.amounts{grid-template-columns:repeat(3,1fr)}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  </style>
+
+  <style>
+    .hero-grid{align-items:center}.network-wrap{display:block;min-width:0;min-height:0;padding:20px 0 0}.network-wrap:before{inset:5% -5% 24%;z-index:0}.network-heading,.network,.network-hint,.network-card{position:relative}.network-heading{display:flex;justify-content:space-between;gap:12px;color:#71909e;font-size:10px;letter-spacing:.12em;font-weight:800}.network{display:block;width:100%;min-width:0;justify-self:stretch;height:390px;margin-top:8px;touch-action:pan-y}.network-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.network-lines line{stroke:#adcad7;stroke-width:.38;vector-effect:non-scaling-stroke;stroke-width:1.4;transition:stroke .2s,opacity .2s}.network-lines line.is-related{stroke:#3d7ea4;stroke-width:2.2}.network-node{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;flex-direction:column;border:2px solid #fff;box-shadow:0 10px 28px #244b601f;touch-action:none;user-select:none;cursor:grab;transition:box-shadow .2s,border-color .2s,filter .2s;background:#fff}.network-node:active{cursor:grabbing}.network-node:hover,.network-node:focus-visible{box-shadow:0 12px 34px #315f7970;filter:saturate(1.1)}.network-node[aria-pressed="true"]{border-color:#d27167;box-shadow:0 0 0 5px #d2716724,0 14px 32px #315f7952}.network-center{cursor:grab;width:135px;height:135px;border-radius:50%;background:linear-gradient(145deg,#437ea2,#214d6c);color:#fff}.network-center .cross{width:25px;height:25px;background:#f1958b;margin-bottom:5px}.network-center strong{font-size:19px;line-height:1.2;letter-spacing:-.04em}.network-center small{font-size:10px;opacity:.75}.person-node{width:74px;height:74px;border-radius:50%;padding:3px}.person-node img{width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none}.person-node>span{position:absolute;top:calc(100% + 5px);font-size:11px;font-weight:750;color:#476574;background:#ffffffdc;border-radius:20px;padding:1px 8px;pointer-events:none}.info-node{width:64px;height:64px;border-radius:50%;color:#3a7599}.info-node>span{font-size:25px;line-height:1}.info-node small{font-size:10px;font-weight:750}.location-node{color:#c4635b}.action-node{color:#5c9678}.network-hint{margin:0 0 10px;text-align:center;color:#78909c;font-size:12px}.network-card{min-height:102px;background:#ffffffed;border:1px solid #e0ebef;border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 14px 35px #355e7213}.network-card[hidden]{display:none}.network-card img,.network-card-icon{flex:none;width:60px;height:60px;object-fit:cover;border-radius:12px}.network-card-icon{display:grid;place-items:center;background:#eaf3f7;color:#477d9c;font-size:25px}.network-card-label{display:block;color:#72909d;font-size:10px;letter-spacing:.12em;font-weight:800}.network-card strong{display:block;color:#23475d;font-size:15px;line-height:1.3;margin:3px 0}.network-card p{margin:0;color:#718894;font-size:12px;line-height:1.45}@media(max-width:700px){.network-wrap{width:100%;padding-top:28px}.network{height:340px}.network-center{width:118px;height:118px}.person-node{width:64px;height:64px}.info-node{width:57px;height:57px}.network-heading{font-size:9px}.network-card{min-height:96px}}
+  </style>
+
+  <style>
+    .header .brand-name{font-size:33.6px}.header .brand-name small{font-size:11.2px}.header .brand .cross{width:37.8px;height:37.8px}.nav-links{font-size:calc(14px + 1pt)}.hero h1{font-size:clamp(calc(40.8px + .85pt),calc(4.675vw + .85pt),calc(64.6px + .85pt));line-height:1}
+    @media(min-width:701px){.hero-grid{grid-template-columns:44% 56%;gap:0}.hero-grid>div:first-child{position:relative;z-index:1}.network-wrap{width:125%;margin-left:-25%}.network{height:500px}.network-card{max-width:510px;margin-left:auto}.network-heading{padding-left:24%}}
+    .network-node{left:50%;top:50%}.network-lines line.is-related{stroke:#3d7ea4;stroke-width:2.2;stroke-dasharray:3 6;animation:network-flow 1.8s linear infinite}@keyframes network-flow{to{stroke-dashoffset:-18}}
+    @media(max-width:700px){.hero h1{font-size:clamp(calc(37.4px + .85pt),calc(9.35vw + .85pt),calc(54.4px + .85pt))}.header .brand-name{font-size:30px}.header .brand-name small{font-size:10px}.header .brand .cross{width:34px;height:34px}.network-wrap{width:100%;margin-left:0}.network{height:390px}}
+    @media(prefers-reduced-motion:reduce){.network-lines line.is-related{animation:none}}
+  </style>
+
+  <style>
+    .capabilities-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.capability-card{min-width:0;background:#fff;border:1px solid #dce8ed;border-radius:16px;padding:28px;box-shadow:0 10px 35px rgba(35,75,95,.04)}.capability-icon{display:grid;place-items:center;width:44px;height:44px;margin-bottom:24px;border-radius:12px;background:#e9f2f6;color:#336d99}.capability-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.capability-card h3{margin:0 0 9px;font-size:19px;line-height:1.3;letter-spacing:-.025em}.capability-card p{margin:0;color:#60727d;font-size:15px;line-height:1.65}@media(max-width:900px){.capabilities-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.capabilities-grid{grid-template-columns:1fr}.capability-card{padding:24px}.capability-icon{margin-bottom:18px}}
+  </style>
+  <style>
+    .nav-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}.language-options{display:flex;align-items:center}.language-option,.language-option:hover{padding:4px;display:inline-flex;align-items:center;background:transparent;border:1px solid transparent;border-radius:0}.language-option img{width:26.4px;height:auto;display:block}.language-separator{width:1px;height:16px;margin:0 3px;background:#d7e1e6;flex-shrink:0}.language-option[aria-pressed="true"] img{outline:2px solid #fff;outline-offset:0;border-radius:0}@media(max-width:700px){.nav{gap:8px}.nav-actions{gap:6px}}@media(max-width:360px){.nav .button{padding:9px 8px}.nav-actions{gap:2px}}
+  </style>
+  <script>
+    // Preserve links to dashboard tabs shared before the landing became the home page.
+    if (location.pathname === '/' && /^#(?:painel|mapa|grafo|dados|conform|intro|export|ontology|supply)(?:\?|$)/.test(location.hash)) {
+      location.replace('/dashboard' + location.hash);
+    }
+  </script>
+<style>
+  .l2-pain-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+  .l2-pain-card{position:relative;min-height:230px;padding:27px 24px;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 12px 35px rgba(35,75,95,.045)}
+  .l2-pain-index{display:grid;place-items:center;width:38px;height:38px;margin-bottom:22px;border-radius:12px;background:#f9e9e7;color:var(--red);font-size:12px;font-weight:850;letter-spacing:.06em}
+  #desafio .l2-pain-card h3{color:var(--red);font-size:18px;line-height:1.3;letter-spacing:-.025em;margin:0 0 10px}
+  .l2-pain-card p{font-size:14px;line-height:1.65;color:var(--muted);margin:0}
+  .l2-converge{max-width:900px;margin:33px auto 0;text-align:center}
+  .l2-converge svg{display:block;width:100%;height:114px;overflow:visible}
+  .l2-converge path{fill:none;stroke:var(--red);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  .l2-relife-mark{display:flex;justify-content:center;align-items:center;gap:13px;margin-top:-3px;color:var(--dark)}
+  .l2-relife-mark .cross{width:32.5px;height:32.5px;flex:none}
+  .l2-relife-mark strong{font-size:32.5px;letter-spacing:-.055em;font-weight:850}
+  .l2-slogan{margin:14px auto 0;max-width:38ch;text-align:center;text-wrap:balance;color:var(--red);font-size:calc(13px + 9pt);line-height:1.6;font-weight:850;letter-spacing:.14em}
+  .l2-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;align-items:start}
+  .l2-step-card{min-height:292px;padding:26px 23px;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 12px 35px rgba(35,75,95,.045)}
+  .l2-step-card:nth-child(1),.l2-step-card:nth-child(4){transform:translateY(28px)}
+  .l2-step-number{display:grid;place-items:center;width:68px;height:68px;margin-bottom:23px;border:1px solid #c9dce5;border-radius:50%;background:#edf4f7;color:var(--blue);font-size:30px;line-height:1;font-weight:800;letter-spacing:-.05em}
+  .l2-step-card h3{font-size:19px;line-height:1.3;margin:0 0 10px}
+  .l2-step-card p{font-size:14px;line-height:1.65;color:var(--muted);margin:0}
+  .l2-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .l2-feature-card{min-width:0;padding:27px;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 12px 35px rgba(35,75,95,.045)}
+  .l2-feature-card .capability-icon{margin:0 0 19px}
+  .l2-feature-card h3{font-size:20px;line-height:1.3;letter-spacing:-.025em;margin:0 0 9px}
+  .l2-feature-card>p{font-size:14px;line-height:1.65;color:var(--muted);margin:0}
+  .l2-feature-card ul{display:grid;gap:9px;margin:19px 0 0;padding:0;list-style:none}
+  .l2-feature-card li{display:grid;grid-template-columns:17px 1fr;gap:9px;color:#536b78;font-size:13px;line-height:1.5}
+  .l2-feature-card li span{color:var(--green);font-weight:850}
+  @media(max-width:900px){.l2-pain-grid,.l2-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.l2-step-card{transform:none}.l2-pain-card{min-height:205px}}
+  @media(max-width:600px){.l2-pain-grid,.l2-steps,.l2-feature-grid{grid-template-columns:1fr}.l2-pain-card,.l2-step-card,.l2-feature-card{min-height:0;padding:23px}.l2-converge{margin-top:27px}.l2-converge svg{height:72px}.l2-slogan{font-size:calc(11px + 9pt);letter-spacing:.1em}.l2-feature-card .capability-icon{margin-bottom:16px}}
+</style>
+<style>
+.l3-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:23px}.l3-preview{overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 12px 35px rgba(35,75,95,.045)}.l3-preview-visual{height:245px;padding:22px;background:#edf4f7;border-bottom:1px solid var(--line);overflow:hidden}.l3-preview-copy{padding:25px 27px 28px}.l3-preview-copy h3{font-size:20px;margin:0 0 7px;letter-spacing:-.025em}.l3-preview-copy p{color:var(--muted);font-size:14px;line-height:1.6;margin:0}.l3-example{margin:0 auto 26px;text-align:center;color:#6a8492;font-size:13px}.l3-ui{height:100%;background:#fff;border:1px solid #dbe8ed;border-radius:12px;box-shadow:0 10px 28px #345f7118;padding:16px;color:#476574;font-size:11px}.l3-ui-title{font-weight:800;color:#23475d;font-size:13px;display:flex;justify-content:space-between;align-items:center}.l3-ui-tag{background:#e8f2f5;color:#53809a;border-radius:20px;padding:3px 8px;font-size:10px}.l3-match{display:flex;gap:12px;margin-top:14px;height:calc(100% - 30px)}.l3-match-profile,.l3-match-results{border:1px solid #e4edf0;border-radius:9px;padding:10px}.l3-match-profile{width:33%;text-align:center}.l3-avatar{width:42px;height:42px;border-radius:50%;margin:0 auto 7px;background:#dcebf1;display:grid;place-items:center;color:#477d9c;font-weight:800}.l3-match-results{flex:1}.l3-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #edf2f4}.l3-dot{height:26px;width:26px;border-radius:50%;background:#e4eef3;flex:none}.l3-lines{display:grid;gap:5px;flex:1}.l3-lines i{display:block;height:5px;border-radius:8px;background:#dce8ed}.l3-lines i:last-child{width:62%;background:#edf2f4}.l3-map{position:relative;background:linear-gradient(142deg,#dce9e2,#e7eddf 38%,#d6e7e9 39%,#e9ede0 58%,#dce8e0);overflow:hidden}.l3-map:before,.l3-map:after{content:"";position:absolute;width:130%;height:11px;left:-10%;top:45%;transform:rotate(-21deg);border:3px solid #fff9;border-left:0;border-right:0}.l3-map:after{top:24%;transform:rotate(34deg);height:5px}.l3-map .l3-ui-title{position:relative;z-index:1;background:#ffffffde;border-radius:7px;padding:7px 9px}.l3-pin{position:absolute;z-index:1;width:23px;height:23px;border:3px solid #fff;border-radius:50% 50% 50% 0;background:#cf615a;transform:rotate(-45deg);box-shadow:0 2px 8px #244b6033}.l3-pin:nth-of-type(1){left:24%;top:56%}.l3-pin:nth-of-type(2){left:57%;top:35%;background:#336d99}.l3-pin:nth-of-type(3){left:76%;top:68%;background:#6e9c86}.l3-graph{position:relative;background:radial-gradient(ellipse at center,#f4f9fb,#fff)}.l3-graph svg{width:100%;height:calc(100% - 25px)}.l3-graph line{stroke:#b8d0dc;stroke-width:2}.l3-graph circle{fill:#e8f2f6;stroke:#81afc5;stroke-width:2}.l3-graph circle:first-of-type{fill:#d9ebf3;stroke:#568cad}.l3-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0 10px}.l3-stat{border:1px solid #e3edf0;border-radius:7px;padding:7px 4px;text-align:center;font-size:9px}.l3-stat b{display:block;font-size:17px;color:#336d99}.l3-chart{width:100%;height:65px}.l3-chart polyline{fill:none;stroke:#6e9c86;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}@media(max-width:700px){.l3-preview-grid{grid-template-columns:1fr}.l3-preview-visual{height:225px}.l3-preview-copy{padding:22px}}
+</style>
+  <style>
+    #desafio.section-white {
+      background-color: #fff;
+      background-image: linear-gradient(rgba(255,255,255,.88), rgba(255,255,255,.88)), url('/assets/planet_earth.jpg');
+      background-position: center bottom;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+  </style>
+  <style>
+    #relife-em-acao .l3-preview-copy ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:9px;color:var(--muted);font-size:14px;line-height:1.5}
+    #relife-em-acao .l3-preview-copy li{display:flex;gap:9px}
+    #relife-em-acao .l3-preview-copy li span{color:var(--green);font-weight:800;flex:none}
+  </style>
+  <style>
+    #relife-em-acao .l3-preview-visual{padding:0}
+    #relife-em-acao .l3-preview-visual img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+  </style>
+  <style>
+    #desafio { padding-bottom: 88px; }
+    #como-funciona { padding-bottom: 66px; }
+    #relife-em-acao { padding-top: 88px; }
+    @media (max-width: 900px) {
+      #desafio { padding-bottom: 64px; }
+      #como-funciona { padding-bottom: 48px; }
+      #relife-em-acao { padding-top: 64px; }
+    }
+    @media (max-width: 700px) {
+      #desafio { padding-bottom: 57.6px; }
+      #como-funciona { padding-bottom: 43.2px; }
+      #relife-em-acao { padding-top: 57.6px; }
+    }
+  </style>
+  <style>
+    #como-funciona .l2-step-card:nth-child(1){background:#eaf4ee;border-color:#b7d8c3}
+    #como-funciona .l2-step-card:nth-child(2){background:#fff7dd;border-color:#ead99f}
+    #como-funciona .l2-step-card:nth-child(3){background:#fff0e5;border-color:#ecc5a8}
+    #como-funciona .l2-step-card:nth-child(4){background:#fbeceb;border-color:#eac1bd}
+  </style>
+  <style>
+    .l3-closing{background:#193b54;color:#fff;text-align:center;padding:76px 24px 88px}
+    .l3-closing-brand{display:flex;justify-content:center;align-items:center;gap:12px;font-size:30px;line-height:1;font-weight:850;letter-spacing:-.03em}
+    .l3-closing-brand .cross{width:32px;height:32px;flex:none}
+    .l3-closing-tagline{margin:14px 0 0;color:#f06c64;font-size:11px;line-height:1.4;font-weight:800;text-transform:uppercase}
+    .l3-closing-divider{width:66px;height:3px;background:var(--red);margin:20px auto 26px}
+    .l3-closing-quote{max-width:1000px;margin:0 auto;color:#fff;font-size:clamp(26px,3.3vw,42px);line-height:1.45;font-weight:750;letter-spacing:-.02em;text-wrap:balance}
+    @media(max-width:700px){.l3-closing{padding:58px 18px 66px}.l3-closing-quote{font-size:clamp(24px,6vw,34px)}}
+  </style>
+</head>
+<body>
+  <header class="header"><div class="wrap nav"><a class="brand" href="#inicio" aria-label="RELIFE, início"><span class="cross" aria-hidden="true"></span><span class="brand-name">RELIFE<small>RELATE TO LIFE</small></span></a><nav class="nav-links" aria-label="Navegação principal"><a href="#desafio">O desafio</a><a href="#como-funciona">Como funciona</a><a href="#relife-em-acao">A ferramenta</a><a href="#contribua">Contribua</a></nav><div class="nav-actions"><a class="button button-primary open-relife" href="/dashboard">Open RELIFE</a><div class="language-options" role="group" aria-label="Seleção de idioma"><button type="button" class="language-option" data-lang-switch="pt" lang="pt-BR" translate="no" aria-label="Português" title="Português" aria-pressed="true"><img src="/landing/flags/flag-brazil.svg" alt="" aria-hidden="true"></button><span class="language-separator" aria-hidden="true"></span><button type="button" class="language-option" data-lang-switch="en" lang="en" translate="no" aria-label="English" title="English" aria-pressed="false"><img src="/landing/flags/flag-usa.svg" alt="" aria-hidden="true"></button></div></div></div></header>
+  <main>
+    <section class="hero" id="inicio"><div class="wrap hero-grid"><div><div class="eyebrow">Tecnologia de grafo embarcada a serviço da vida</div><h1>Uma conexão pode <span>salvar vidas.</span></h1><p class="lead">O RELIFE é uma ferramenta de resposta rápida para desastres e situações de conflito. Ela reúne e relaciona informações dispersas para apoiar equipes de busca, salvamento e atendimento a pessoas em situação de vulnerabilidade.</p><div class="hero-actions"><a class="button button-primary open-relife" href="/dashboard">Open RELIFE</a><a class="button button-light" href="#contribua">Apoie o projeto</a></div></div><div class="visual network-wrap"><div class="network" id="hero-network" aria-label="Rede interativa ilustrativa. Selecione ou arraste os nós para explorar."><svg class="network-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line data-from="pessoa-a" data-to="centro"/><line data-from="pessoa-b" data-to="centro"/><line data-from="pessoa-c" data-to="registro"/><line data-from="registro" data-to="centro"/><line data-from="local" data-to="centro"/><line data-from="acao" data-to="centro"/><line data-from="pessoa-b" data-to="local"/><line data-from="pessoa-a" data-to="registro"/><line data-from="acao" data-to="pessoa-c"/><line data-from="abrigo" data-to="centro"/><line data-from="abrigo" data-to="registro"/></svg>
+<button class="network-node network-center" data-node="centro" data-x="50" data-y="50" style="left:50%;top:50%" type="button" aria-pressed="false" aria-label="Conhecer a conexão RELIFE. Arraste para mover o centro da rede."><span class="cross" aria-hidden="true"></span><strong>RELIFE</strong><small>conectando dados</small></button>
+<button class="network-node person-node" data-node="pessoa-a" data-x="14" data-y="19" style="left:14%;top:19%" type="button" aria-pressed="false" aria-label="Ver pessoa ilustrativa Ana"><img src="/people-dashboard/portraits/women-42.jpg" alt=""><span>Ana</span></button>
+<button class="network-node person-node" data-node="pessoa-b" data-x="84" data-y="18" style="left:84%;top:18%" type="button" aria-pressed="false" aria-label="Ver pessoa ilustrativa Lucas"><img src="/people-dashboard/portraits/men-26.jpg" alt=""><span>Lucas</span></button>
+<button class="network-node person-node" data-node="pessoa-c" data-x="82" data-y="78" style="left:82%;top:78%" type="button" aria-pressed="false" aria-label="Ver pessoa ilustrativa Sofia"><img src="/people-dashboard/portraits/women-37.jpg" alt=""><span>Sofia</span></button>
+<button class="network-node info-node" data-node="registro" data-x="12" data-y="56" style="left:12%;top:56%" type="button" aria-pressed="false"><span aria-hidden="true">≡</span><small>Relato</small></button>
+<button class="network-node info-node location-node" data-node="local" data-x="51" data-y="86" style="left:51%;top:86%" type="button" aria-pressed="false"><span aria-hidden="true">⌖</span><small>Ponto</small></button>
+<button class="network-node info-node action-node" data-node="acao" data-x="88" data-y="48" style="left:88%;top:48%" type="button" aria-pressed="false"><span aria-hidden="true">✳</span><small>Ação</small></button>
+<button class="network-node info-node location-node" data-node="abrigo" data-x="21" data-y="84" style="left:21%;top:84%" type="button" aria-pressed="false" aria-label="Ver ponto de acolhimento ilustrativo"><span aria-hidden="true">⌖</span><small>Ponto</small></button></div><div class="network-card" id="network-card" aria-live="polite"><span class="network-card-icon" aria-hidden="true">✳</span><div><span class="network-card-label">CADA DETALHE IMPORTA</span><strong>Uma informação pode levar a outra.</strong><p>Selecione um elemento para conhecer suas conexões.</p></div></div></div></div></section>
+    <section class="section section-white" id="desafio" aria-labelledby="l2-problems-title">
+      <div class="wrap">
+        <div class="section-head center">
+          <div class="eyebrow">Que dor resolve?</div>
+          <h2 id="l2-problems-title">Desafios que exigem uma resposta coordenada.</h2>
+          <p>Em situações de emergência, pessoas e equipes enfrentam barreiras que dificultam a resposta coordenada.</p>
+        </div>
+        <div class="l2-pain-grid">
+          <article class="l2-pain-card"><span class="l2-pain-index" aria-hidden="true">01</span><h3>Pessoas em situação de emergência</h3><p>Desaparecimentos, separação de famílias e dificuldade de localizar, identificar e acompanhar quem precisa de assistência.</p></article>
+          <article class="l2-pain-card"><span class="l2-pain-index" aria-hidden="true">02</span><h3>Isolamento e acesso limitado</h3><p>Acesso interrompido, comunicação limitada e falta de transporte, serviços ou suporte logístico dificultam a chegada da ajuda.</p></article>
+          <article class="l2-pain-card"><span class="l2-pain-index" aria-hidden="true">03</span><h3>Dificuldade de gestão e monitoramento</h3><p>Sem uma visão centralizada, acompanhar equipes, recursos, necessidades e o avanço da operação fica mais difícil.</p></article>
+          <article class="l2-pain-card"><span class="l2-pain-index" aria-hidden="true">04</span><h3>Ausência de inteligência em tempo real</h3><p>Informações dispersas dificultam identificar relações e transformar dados em contexto para a ação.</p></article>
+        </div>
+        <div class="l2-converge">
+          <p class="l2-slogan">EM UMA EMERGÊNCIA, INFORMAÇÃO DISPERSA CUSTA TEMPO E VIDAS.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="como-funciona" aria-labelledby="l2-workflow-title">
+      <div class="wrap">
+        <div class="section-head center">
+          <div class="eyebrow">Como funciona?</div>
+          <h2 id="l2-workflow-title">Da informação à ação, em quatro etapas.</h2>
+          <p>O RELIFE transforma informações coletadas em campo em dados estruturados e conectados, ajudando as equipes a acompanhar operações, revisar relações e decidir com mais contexto.</p>
+        </div>
+        <div class="l2-steps">
+          <article class="l2-step-card"><span class="l2-step-number" aria-hidden="true">1</span><h3>Configurar locais</h3><p>Configure no mapa os locais de atendimento, adicione operadores e carregue imagens de satélite atualizadas da operação.</p></article>
+          <article class="l2-step-card"><span class="l2-step-number" aria-hidden="true">2</span><h3>Reunir dados</h3><p>Adicione operadores, equipes de campo e pontos de atendimento. Colete e reúna os dados da operação em um único lugar.</p></article>
+          <article class="l2-step-card"><span class="l2-step-number" aria-hidden="true">3</span><h3>Monitorar</h3><p>Acompanhe continuamente as atualizações e a situação da operação e receba notificações, mensagens e alertas em um só lugar.</p></article>
+          <article class="l2-step-card"><span class="l2-step-number" aria-hidden="true">4</span><h3>Analisar e decidir</h3><p>Explore as relações no grafo para identificar padrões e possíveis correspondências, acompanhar situações e revisar evidências. Use essas análises para apoiar decisões estratégicas das equipes.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="relife-em-acao" aria-labelledby="l3-title">
+      <div class="wrap">
+        <div class="section-head center"><div class="eyebrow">RELIFE em ação</div><h2 id="l3-title">Informação conectada para apoiar decisões.</h2><p>Quatro visões para compreender e acompanhar a resposta.</p></div>
+        <p class="l3-example">Prévias ilustrativas com dados fictícios.</p>
+        <div class="l3-preview-grid">
+          <article class="l3-preview"><div class="l3-preview-visual" aria-hidden="true"><img src="/assets/img_match_relife.jpg" alt="" loading="lazy"></div><div class="l3-preview-copy"><h3>Inteligência de pessoas</h3>
+            <p>Apoio à gestão, identificação e acompanhamento de pessoas afetadas, desaparecidas ou resgatadas.</p>
+            <ul><li><span aria-hidden="true">✓</span>Cadastros e buscas de pessoas</li><li><span aria-hidden="true">✓</span>Histórico de atendimento e localização informada</li><li><span aria-hidden="true">✓</span>Possíveis correspondências para revisão humana</li><li><span aria-hidden="true">✓</span>Apoio à reunificação familiar</li></ul></div></article>
+          <article class="l3-preview"><div class="l3-preview-visual" aria-hidden="true"><img src="/assets/img_mapa_relife.jpg" alt="" loading="lazy"></div><div class="l3-preview-copy"><h3 lang="en">Territorial Awarness</h3>
+            <p>Visão geoespacial de relatos, localidades e pontos de atendimento para apoiar a leitura do território.</p>
+            <ul><li><span aria-hidden="true">✓</span>Visualização de locais relacionados a registros</li><li><span aria-hidden="true">✓</span>Camadas contextuais para interpretar o território</li><li><span aria-hidden="true">✓</span>Comparação visual de camadas e imagens quando disponíveis e validadas</li></ul></div></article>
+          <article class="l3-preview"><div class="l3-preview-visual" aria-hidden="true"><img src="/assets/img_graph_relife.jpg" alt="" loading="lazy"></div><div class="l3-preview-copy"><h3>Inteligência de grafos</h3>
+            <p>O grafo relaciona pessoas, relatos, ações e locais para revelar conexões que a equipe pode analisar.</p>
+            <ul><li><span aria-hidden="true">✓</span>Relações entre fontes e registros</li><li><span aria-hidden="true">✓</span>Pistas para possíveis correspondências</li><li><span aria-hidden="true">✓</span>Evidências com revisão da equipe responsável</li></ul></div></article>
+          <article class="l3-preview"><div class="l3-preview-visual" aria-hidden="true"><img src="/assets/img_dash_relife.jpg" alt="" loading="lazy"></div><div class="l3-preview-copy"><h3>Hub operacional</h3>
+            <p>Um ponto de consulta que reúne registros, ações e contexto para apoiar a coordenação das equipes.</p>
+            <ul><li><span aria-hidden="true">✓</span>Registros e atualizações no mesmo fluxo</li><li><span aria-hidden="true">✓</span>Contexto operacional compartilhado pela equipe</li><li><span aria-hidden="true">✓</span>Base local para consultar dados da operação</li></ul></div></article>
+        </div>
+      </div>
+    </section>
+    <section class="section section-white" id="contribua"><div class="wrap"><div class="section-head center"><div class="eyebrow">Faça parte</div><h2>Boas conexões também constroem soluções.</h2><p>O RELIFE está em desenvolvimento. Seu conhecimento ou apoio pode ajudar a transformar essa ideia em uma ferramenta para quem precisa.</p></div><div class="support-grid"><article class="support-card"><div class="icon">✳</div><h3>Contribua com seu talento</h3><p>Desenvolvimento, design, experiência em campo ou outra habilidade: há muitas formas de somar.</p><button class="button button-light" type="button" data-dialog="contribution">Quero contribuir</button></article><article class="support-card"><div class="icon">♡</div><h3>Apoie o projeto</h3><p>Uma contribuição financeira pode ajudar a impulsionar os próximos passos do RELIFE.</p><button class="button button-primary" type="button" data-dialog="donation">Quero apoiar</button></article></div></div></section>
+    <section class="l3-closing">
+      <div class="l3-closing-brand"><span class="cross" aria-hidden="true"></span><strong>RELIFE</strong></div>
+      <p class="l3-closing-tagline">Kit digital de primeiros socorros</p>
+      <div class="l3-closing-divider" aria-hidden="true"></div>
+      <p class="l3-closing-quote">“Quando a vida é o que mais importa, cada informação pode fazer a diferença.”</p>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><a class="brand" href="#inicio"><span class="cross" aria-hidden="true"></span><span class="brand-name">RELIFE<small>RELATE TO LIFE</small></span></a><p>Informação que aproxima pessoas.</p><div class="footer-links"><a href="#como-funciona">Como funciona</a><a href="#contribua">Faça parte</a><a href="/credits">Créditos</a></div></div></footer>
+  <dialog class="dialog" id="contribution" aria-labelledby="contribution-title"><div class="dialog-inner"><div class="dialog-top"><div><h2 id="contribution-title">Vamos construir juntos.</h2><p>Conte um pouco sobre você e como gostaria de contribuir.</p></div><button class="close" type="button" data-close aria-label="Fechar">×</button></div><form><label class="field">Seu e-mail<input type="email" name="email" placeholder="voce@exemplo.com" autocomplete="email" required></label><label class="field">Como você gostaria de contribuir?<textarea name="message" placeholder="Conte brevemente sobre sua experiência ou ideia." required></textarea></label><p class="notice">O envio ainda não está disponível. Este formulário será conectado em uma próxima etapa.</p><button class="button button-primary" type="button" disabled>Envio em breve</button></form></div></dialog>
+  <dialog class="dialog" id="donation" aria-labelledby="donation-title"><div class="dialog-inner"><div class="dialog-top"><div><h2 id="donation-title">Apoie o RELIFE.</h2><p>Escolha um valor para contribuir com os próximos passos do projeto.</p></div><button class="close" type="button" data-close aria-label="Fechar">×</button></div><form><fieldset><legend>Escolha um valor</legend><div class="amounts"><label class="amount"><input type="radio" name="amount" value="4.99" checked><span>R$ 4,99</span></label><label class="amount"><input type="radio" name="amount" value="14.99"><span>R$ 14,99</span></label><label class="amount"><input type="radio" name="amount" value="99.99"><span>R$ 99,99</span></label></div><label class="field custom-amount">Ou informe outro valor em reais<input type="number" name="custom_amount" inputmode="decimal" min="0.01" step="0.01" placeholder="R$ 0,00"></label></fieldset><p class="notice">As doações ainda não estão disponíveis. O pagamento será integrado em uma próxima etapa.</p><button class="button button-primary" type="button" disabled>Doação em breve</button></form></div></dialog>
+  <script>
+
+    // Language buttons ([data-lang-switch]) are bound by /i18n/relife-i18n.js.
+
+    const network = document.getElementById('hero-network');
+    const networkNodes = [...network.querySelectorAll('[data-node]')];
+    const networkCard = document.getElementById('network-card');
+    const details = {
+      'centro': {label:'CONEXÃO', title:'RELIFE', text:'Pessoas, registros, ações e locais reunidos para apoiar a revisão humana.', icon:'✳'},
+      'pessoa-a': {label:'PESSOA · EXEMPLO FICTÍCIO', title:'Ana', text:'Um relato de busca reúne informações que podem ajudar a encontrar conexões.', image:'/people-dashboard/portraits/women-42.jpg'},
+      'pessoa-b': {label:'PESSOA · EXEMPLO FICTÍCIO', title:'Lucas', text:'Dados de uma pessoa podem ser relacionados a um local informado em um registro.', image:'/people-dashboard/portraits/men-26.jpg'},
+      'pessoa-c': {label:'PESSOA · EXEMPLO FICTÍCIO', title:'Sofia', text:'Informações de campo ajudam a equipe a compreender e acompanhar uma situação.', image:'/people-dashboard/portraits/women-37.jpg'},
+      'registro': {label:'RELATO · EXEMPLO FICTÍCIO', title:'Uma informação recebida', text:'Uma descrição e sua fonte oferecem contexto para uma possível conexão.', icon:'≡'},
+      'local': {label:'PONTO DE ATENDIMENTO · EXEMPLO FICTÍCIO', title:'Posto de atendimento', text:'Um ponto registrado dá contexto ao relato, sem indicar posição em tempo real.', icon:'⌖'},
+      'abrigo': {label:'PONTO DE ACOLHIMENTO · EXEMPLO FICTÍCIO', title:'Abrigo temporário', text:'Um local de acolhimento pode estar relacionado a relatos e ações registradas.', icon:'⌖'},
+      'acao': {label:'AÇÃO · EXEMPLO FICTÍCIO', title:'Acompanhamento', text:'Uma ação registrada ajuda a equipe a acompanhar o histórico de atendimento.', icon:'✳'}
+    };
+    const byNode = Object.fromEntries(networkNodes.map(node => [node.dataset.node, node]));
+    const lines = [...network.querySelectorAll('line')];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const orbit = {x:0,y:0,z:0,targetX:0,targetY:0,targetZ:0,frame:0};
+    let activeDrag = null;
+    function orbitMatrix() {
+      const cz=Math.cos(orbit.z), sz=Math.sin(orbit.z), cx=Math.cos(orbit.x), sx=Math.sin(orbit.x), cy=Math.cos(orbit.y), sy=Math.sin(orbit.y);
+      return {a:cz*cy+sz*sx*sy,b:-sz*cy+cz*sx*sy,c:sz*cx,d:cz*cx};
+    }
+    function drawNetwork() {
+      const centerX=Number(byNode.centro.dataset.x), centerY=Number(byNode.centro.dataset.y);
+      const cz=Math.cos(orbit.z), sz=Math.sin(orbit.z), cx=Math.cos(orbit.x), sx=Math.sin(orbit.x), cy=Math.cos(orbit.y), sy=Math.sin(orbit.y);
+      networkNodes.forEach(node => {
+        const isCenter=node.dataset.node==='centro';
+        const dx=Number(node.dataset.x)-centerX, dy=Number(node.dataset.y)-centerY;
+        const x0=dx*cz-dy*sz, y0=dx*sz+dy*cz, z0=y0*sx;
+        const depth=isCenter?0:-x0*sy+z0*cy;
+        const scale=isCenter?1:Math.max(.82,Math.min(1.18,1+depth*.003));
+        const x=isCenter?centerX:centerX+(x0*cy+z0*sy)*scale;
+        const y=isCenter?centerY:centerY+y0*cx*scale;
+        node._renderX=x; node._renderY=y;
+        node._renderScale=scale;
+        node.style.left=x+'%'; node.style.top=y+'%';
+        node.style.transform='translate(-50%,-50%) scale('+scale.toFixed(3)+')';
+        node.style.zIndex=String(Math.round(depth+100));
+      });
+      lines.forEach(line => { const from=byNode[line.dataset.from], to=byNode[line.dataset.to]; line.setAttribute('x1',from._renderX); line.setAttribute('y1',from._renderY); line.setAttribute('x2',to._renderX); line.setAttribute('y2',to._renderY); });
+    }
+    function animateOrbit() {
+      orbit.frame=0;
+      const easing=reducedMotion.matches?1:.16;
+      let moving=false;
+      for(const axis of ['x','y','z']) { const delta=orbit['target'+axis.toUpperCase()]-orbit[axis]; if(Math.abs(delta)>.001) moving=true; orbit[axis]+=delta*easing; }
+      drawNetwork();
+      if(moving) orbit.frame=requestAnimationFrame(animateOrbit);
+    }
+    function scheduleOrbit() { if(!orbit.frame) orbit.frame=requestAnimationFrame(animateOrbit); }
+    function trackPointer(event) {
+      if(activeDrag||event.pointerType==='touch'||reducedMotion.matches) return;
+      const rect=network.getBoundingClientRect(); if(!(rect.width>0&&rect.height>0)) return;
+      const x=Math.max(-1,Math.min(1,(event.clientX-rect.left)/rect.width*2-1));
+      const y=Math.max(-1,Math.min(1,(event.clientY-rect.top)/rect.height*2-1));
+      orbit.targetZ=x*.58; orbit.targetX=y*.38; orbit.targetY=-x*.28; scheduleOrbit();
+    }
+    network.addEventListener('pointermove',trackPointer);
+    network.addEventListener('pointerleave',() => { if(activeDrag||reducedMotion.matches) return; orbit.targetX=0; orbit.targetY=0; orbit.targetZ=0; scheduleOrbit(); });
+    reducedMotion.addEventListener?.('change',() => { if(reducedMotion.matches){orbit.targetX=0;orbit.targetY=0;orbit.targetZ=0;scheduleOrbit();} });
+    function moveNode(node, x, y, rect = network.getBoundingClientRect()) {
+      if (!(rect.width > 0 && rect.height > 0)) return;
+      const halfW = Math.min(50, node.offsetWidth / rect.width * 50);
+      const halfH = Math.min(50, node.offsetHeight / rect.height * 50);
+      node.dataset.x = Math.max(halfW, Math.min(100 - halfW, x));
+      node.dataset.y = Math.max(halfH, Math.min(100 - halfH, y));
+      drawNetwork();
+    }
+    function screenDeltaToBase(screenX,screenY,matrix,angles) {
+      let baseX=(matrix.d*screenX-matrix.b*screenY)/(matrix.a*matrix.d-matrix.b*matrix.c);
+      let baseY=(-matrix.c*screenX+matrix.a*screenY)/(matrix.a*matrix.d-matrix.b*matrix.c);
+      for(let i=0;i<3;i++) {
+        const x0=baseX*Math.cos(angles.z)-baseY*Math.sin(angles.z);
+        const y0=baseX*Math.sin(angles.z)+baseY*Math.cos(angles.z);
+        const z0=y0*Math.sin(angles.x);
+        const depth=-x0*Math.sin(angles.y)+z0*Math.cos(angles.y);
+        const scale=Math.max(.82,Math.min(1.18,1+depth*.003));
+        const targetX=screenX/scale,targetY=screenY/scale,determinant=matrix.a*matrix.d-matrix.b*matrix.c;
+        baseX=(matrix.d*targetX-matrix.b*targetY)/determinant;
+        baseY=(-matrix.c*targetX+matrix.a*targetY)/determinant;
+      }
+      return {x:baseX,y:baseY};
+    }
+    let selectedNode = null;
+    function highlightLines(node) {
+      const key = node && node.dataset.node;
+      lines.forEach(line => line.classList.toggle('is-related', !!key && (line.dataset.from === key || line.dataset.to === key)));
+    }
+    function selectNode(node) {
+      const key = node.dataset.node, item = details[key];
+      networkNodes.forEach(other => other.setAttribute('aria-pressed', String(other === node)));
+      selectedNode = node; highlightLines(node);
+      networkCard.replaceChildren();
+      const visual = document.createElement(item.image ? 'img' : 'span');
+      if (item.image) { visual.src = item.image; visual.alt = 'Retrato ilustrativo de ' + item.title; } else { visual.className = 'network-card-icon'; visual.textContent = item.icon; visual.setAttribute('aria-hidden', 'true'); }
+      const body = document.createElement('div'), label = document.createElement('span'), title = document.createElement('strong'), text = document.createElement('p');
+      label.className = 'network-card-label'; label.textContent = item.label; title.textContent = item.title; text.textContent = item.text;
+      body.append(label, title, text); networkCard.append(visual, body);
+    }
+    networkNodes.forEach(node => {
+      let drag = null, suppressClick = false;
+      node.addEventListener('pointerenter', () => highlightLines(node));
+      node.addEventListener('pointerleave', () => highlightLines(selectedNode));
+      node.addEventListener('focus', () => highlightLines(node));
+      node.addEventListener('blur', () => highlightLines(selectedNode));
+      node.addEventListener('click', () => { if (suppressClick) { suppressClick=false; return; } selectNode(node); });
+      node.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+        event.preventDefault(); node.focus({preventScroll:true}); suppressClick=false;
+        if(orbit.frame){cancelAnimationFrame(orbit.frame);orbit.frame=0;}
+        orbit.targetX=orbit.x; orbit.targetY=orbit.y; orbit.targetZ=orbit.z;
+        drag = {id:event.pointerId,x:event.clientX,y:event.clientY,startX:Number(node.dataset.x),startY:Number(node.dataset.y),matrix:orbitMatrix(),angles:{x:orbit.x,y:orbit.y,z:orbit.z},moved:false};
+        activeDrag={node,id:event.pointerId};
+        node.setPointerCapture(event.pointerId);
+      });
+      node.addEventListener('pointermove', event => {
+        if (!drag || drag.id !== event.pointerId) return;
+        const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
+        if (!drag.moved && Math.hypot(dx,dy)<5) return;
+        const rect=network.getBoundingClientRect();
+        if (!(rect.width > 0 && rect.height > 0)) return;
+        drag.moved=true;
+        const screenX=dx/rect.width*100, screenY=dy/rect.height*100;
+        if(node.dataset.node==='centro') moveNode(node,drag.startX+screenX,drag.startY+screenY,rect);
+        else { const base=screenDeltaToBase(screenX,screenY,drag.matrix,drag.angles); moveNode(node,drag.startX+base.x,drag.startY+base.y,rect); }
+      });
+      node.addEventListener('pointerup', event => { if (!drag || drag.id !== event.pointerId) return; suppressClick=drag.moved; drag=null; activeDrag=null; });
+      node.addEventListener('pointercancel', () => { drag=null; activeDrag=null; suppressClick=false; });
+      node.addEventListener('lostpointercapture', () => { if (drag) suppressClick=drag.moved; drag=null; activeDrag=null; });
+      node.addEventListener('keydown', event => {
+        const moves={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]};
+        if (!moves[event.key]) return;
+        event.preventDefault(); moveNode(node, Number(node.dataset.x)+moves[event.key][0], Number(node.dataset.y)+moves[event.key][1]);
+      });
+    });
+    drawNetwork();
+    document.querySelectorAll('[data-dialog]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.dialog).showModal()));
+    document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+    document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); }));
+    const customAmount = document.querySelector('[name="custom_amount"]');
+    const amounts = document.querySelectorAll('[name="amount"]');
+    customAmount.addEventListener('input', () => { if (customAmount.value) amounts.forEach(amount => { amount.checked = false; }); });
+    amounts.forEach(amount => amount.addEventListener('change', () => { customAmount.value = ''; }));
+  </script>
+</body>
+</html>

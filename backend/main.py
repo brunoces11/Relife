@@ -63,6 +63,7 @@ ASSETS = {
     "/landing3/index_v5.html": "landing3/index_v5.html",
     "/landing3/index_v6.html": "landing3/index_v6.html",
     "/landing3/index_v7.html": "landing3/index_v7.html",
+    "/landing3/index_v8.html": "landing3/index_v8.html",
     "/index_v110.html": "index_v110.html",
     "/app_v110.js": "app_v110.js",
     "/match/operational_v110.js": "match/operational_v110.js",
@@ -883,7 +884,7 @@ async def landing2_page():
 @app.get("/landing3/", include_in_schema=False)
 @app.get("/landing3", include_in_schema=False)
 async def landing3_page():
-    return FileResponse(ROOT / "landing3/index_v7.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "landing3/index_v8.html", headers={"Cache-Control": "no-store"})
 
 
 CREDITS_IMAGES = {"alessandra.jpg", "bruno-cesar.jpg", "ricardo.jpg"}

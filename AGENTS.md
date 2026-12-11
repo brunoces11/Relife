@@ -303,6 +303,7 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `landing3/index_v5.html`: derivada de `landing3/index_v4.html`; substitui as quatro prévias por imagens e remove a seção de funcionalidades anterior.
 - `landing3/index_v6.html`: derivada de `landing3/index_v5.html`; remove a marca abaixo dos cards de desafio e reduz o espaço inferior da seção.
 - `landing3/index_v7.html`: derivada de `landing3/index_v6.html`; acrescenta uma chamada final em destaque após Contribua.
+- `landing3/index_v8.html`: derivada de `landing3/index_v7.html`; remove as duas notas indicadas da hero.
 - `credits/index_v5.html` e `style-guide/index_v2.html`: derivadas das v4 e v1, carregam o i18n.
 - `import-page/index_v14.html`: derivada da v13 da main; adiciona idiomas e corrige o rótulo de suprimentos mantendo o cadastro rápido integrado.
 
