@@ -72,6 +72,7 @@ ASSETS = {
     "/landing3/index_v14.html": "landing3/index_v14.html",
     "/landing3/index_v15.html": "landing3/index_v15.html",
     "/landing3/middle-network-v13.svg": "landing3/middle-network-v13.svg",
+    "/landing3/middle-network-v15.svg": "landing3/middle-network-v15.svg",
     "/landing3/index_v9.html": "landing3/index_v9.html",
     "/landing3/index_v8.html": "landing3/index_v8.html",
     "/index_v110.html": "index_v110.html",
