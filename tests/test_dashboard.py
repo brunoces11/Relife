@@ -23,8 +23,8 @@ def test_home_dashboard_and_navigation_links(configured):
         assert home.text.count('href="/dashboard">Open RELIFE') == 2
         dashboard = client.get("/dashboard")
         assert dashboard.status_code == 200
-        assert 'src="./app_v111.js?revision=111"' in dashboard.text
-        app_script = client.get("/app_v111.js")
+        assert 'src="./app_v117.js?revision=117"' in dashboard.text
+        app_script = client.get("/app_v117.js")
         assert 'href="/" aria-label="RELIFE, go to homepage"' in app_script.text
         capture = client.get("/import").text
         assert 'class="back" href="/dashboard"' in capture

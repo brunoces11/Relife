@@ -32,10 +32,10 @@ const graph = await demoRequest().catch(error => {
 });
 export const {cases, records, sites, signals, links, people, actions, schoolCaseId} = graph;
 export const candidateQuery = `MATCH (c:RelifeDemoCase)-[:DEMO_REPORTS]->(e:RelifeDemoEvidence)<-[:DEMO_OBSERVES]-(r:RelifeDemoRecord)
-WHERE c.id = $caseId AND all(n IN [c,e,r] WHERE n.dataset = $dataset AND n.version = 1)
-RETURN r.id AS candidate, e.id AS evidence,
-       e.payload AS evidencePayload
-ORDER BY candidate, evidence`;
+WHERE c.id=$case_id AND c.dataset=$dataset AND c.version=1
+  AND e.dataset=$dataset AND e.version=1 AND r.dataset=$dataset AND r.version=1
+RETURN DISTINCT r.id AS candidate, r.payload AS record,
+       e.id AS evidence, e.payload AS signal ORDER BY candidate, evidence`;
 export const visuals = {
   'RL-1042': ['mochila-relato','Backpack reported by family'],
   'NI-028': ['mochila-abrigo','Backpack photographed at intake'],

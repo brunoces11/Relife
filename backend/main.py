@@ -815,9 +815,11 @@ async def demo_conform(request: Request):
 
 @app.get("/api/demo/conform/rank/{case_id}")
 async def demo_rank(request: Request, case_id: str):
-    return await execute(request, lambda conn: demo_store.ranks(
-        conform_snapshot(conn, request.app.state.school_demo_enabled), case_id,
-    ))
+    if case_id == school_demo.CASE_ID:
+        return await execute(request, lambda conn: demo_store.ranks(
+            conform_snapshot(conn, request.app.state.school_demo_enabled), case_id,
+        ))
+    return await execute(request, lambda conn: demo_store.rank_stored_case(conn, case_id))
 
 
 def demo_review_owner(request):

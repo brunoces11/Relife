@@ -126,7 +126,7 @@ function intro() {
   </section>`;
 }
 function caseSelect() {
-  return `<label class="case-select find-people"><span>Find People</span><select id="case-selector">${cases.map(c=>`<option value="${esc(c.id)}" ${c.id===state.caseId?'selected':''}>${esc(c.id)} · ${esc(c.name)}${c.id===school?.case?.id?' (School exercise)':''}</option>`).join('')}</select>${icon('chevron-down',15)}</label>`;
+  return `<label class="case-select find-people"><span>Find People</span><select id="case-selector">${cases.map(c=>`<option value="${esc(c.id)}" ${c.id===state.caseId?'selected':''}>${esc(c.id)} · ${esc(c.name)}${c.id===schoolCaseId?' (School exercise)':''}</option>`).join('')}</select>${icon('chevron-down',15)}</label>`;
 }
 function graphPanel(full=false) {
   return `<section class="panel graph-panel ${full?'full-panel':''}"><div class="panel-header"><span class="tinted purple">${icon('network',19)}</span><div><h2>Evidence graph</h2><p>Relationships behind each lead.</p></div><div class="panel-actions">${full?caseSelect():`<button class="icon-button outlined" data-action="graph" aria-label="Expand graph">${icon('expand',17)}</button>`}</div></div>

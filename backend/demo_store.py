@@ -168,6 +168,29 @@ def snapshot(conn):
     return result
 
 
+def rank_stored_case(conn, case_id):
+    """Find shared evidence by traversing the persisted demonstration graph."""
+    rows = conn.execute(
+        "MATCH (c:RelifeDemoCase)-[:DEMO_REPORTS]->(e:RelifeDemoEvidence)"
+        "<-[:DEMO_OBSERVES]-(r:RelifeDemoRecord) "
+        "WHERE c.id=$case_id AND c.dataset=$dataset AND c.version=1 "
+        "AND e.dataset=$dataset AND e.version=1 AND r.dataset=$dataset AND r.version=1 "
+        "RETURN DISTINCT r.id AS candidate, r.payload AS record, "
+        "e.id AS evidence, e.payload AS signal ORDER BY candidate, evidence",
+        {"case_id": case_id, "dataset": KEY},
+    ).data()
+    records = {}
+    observations = defaultdict(list)
+    for row in rows:
+        candidate = row["candidate"]
+        if candidate not in records:
+            records[candidate] = json.loads(row["record"])
+        signal = json.loads(row["signal"])
+        observations[candidate].append({"id": row["evidence"], "label": signal["label"],
+                                        "type": signal["type"], "weight": signal["points"]})
+    return _rank_observations(records.values(), observations)
+
+
 def ranks(graph, case_id):
     if not any(item["id"] == case_id for item in graph["cases"]):
         return []
@@ -179,8 +202,12 @@ def ranks(graph, case_id):
             signal = signals[target]
             observations[source].append({"id": target, "label": signal["label"],
                                          "type": signal["type"], "weight": signal["points"]})
+    return _rank_observations(graph["records"], observations)
+
+
+def _rank_observations(records, observations):
     candidates = []
-    for item in graph["records"]:
+    for item in records:
         evidence = sorted(observations[item["id"]], key=lambda value: value["id"])
         if evidence:
             candidates.append({"id": item["id"], "kind": item["kind"], "evidence": evidence,
