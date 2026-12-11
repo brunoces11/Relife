@@ -329,3 +329,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `landing3/index_v13.html`: derivada da v12; substitui a rede central pela cópia SVG independente com quatro etapas conectadas, mantendo arraste e parallax próprios.
 
 - `landing3/index_v14.html`: derivada da v13; renomeia o CTA do GitHub, acrescenta ao lado o botão vermelho DevPost e abre o link externo em nova aba; corrige a pilha visual para manter a decoração de fundo atrás da rede SVG.
+
+- `landing3/index_v15.html`: derivada da v14; remove apenas o bloco visual `l2-steps` da seção Como funciona e mantém o título, a descrição e a rede SVG independente.
