@@ -7,6 +7,8 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const dictionary = fs.readFileSync(path.join(root, 'i18n/relife-dictionary_v13.js'), 'utf8');
 const engine = fs.readFileSync(path.join(root, 'i18n/relife-i18n_v13.js'), 'utf8');
+const sharedDictionary = fs.readFileSync(path.join(root, 'i18n/relife-dictionary.js'), 'utf8');
+const sharedEngine = fs.readFileSync(path.join(root, 'i18n/relife-i18n.js'), 'utf8');
 
 // Minimal DOM: elements with attributes, text nodes, closest/matches for the skip selector.
 class Text { constructor(value) { this.nodeType = 3; this.nodeValue = value; this.parentElement = null; } }
@@ -38,7 +40,7 @@ class Element {
     visit(this); return found;
   }
 }
-function setup(url, body, {referrer = '', storage = new Map(), parent, scrollX = 0, scrollY = 0} = {}) {
+function setup(url, body, {referrer = '', storage = new Map(), parent, scrollX = 0, scrollY = 0, dictionarySource = dictionary, engineSource = engine} = {}) {
   const html = new Element('html', {}, [body]);
   const document = {
     documentElement: html, readyState: 'complete', referrer, title: '',
@@ -61,7 +63,7 @@ function setup(url, body, {referrer = '', storage = new Map(), parent, scrollX =
     scrollX, scrollY, scrollTo(left, top) { scrollCall = {left, top, behavior: html.style.scrollBehavior}; window.scrollX = left; window.scrollY = top; }, open: (value) => value, alert: value => value, confirm: value => value, prompt: value => value,
   };
   window.parent = parent || window;
-  vm.runInNewContext(dictionary + '\n' + engine, {window, document, URL, URLSearchParams, Intl, Date, Map, Set, RegExp, JSON, Number, Array, String, Object, NodeFilter: {SHOW_TEXT: 4}});
+  vm.runInNewContext(dictionarySource + '\n' + engineSource, {window, document, URL, URLSearchParams, Intl, Date, Map, Set, RegExp, JSON, Number, Array, String, Object, NodeFilter: {SHOW_TEXT: 4}});
   return {window, document, html, destination: () => destination, replaced: () => replaced, scrollCall: () => scrollCall};
 }
 const page = () => {
@@ -117,7 +119,7 @@ test('patterns translate the fixed part and keep the variable values', () => {
   assert.equal(pt.window.RelifeI18n.t('Selecionar Ana, RL-1, Match Score: 80%, Review'), 'Selecionar Ana, RL-1, Pontuação do Match: 80%, Revisar');
 });
 
-test('the current landing contribution heading has the requested Portuguese and English copy', () => {
+test('landing v13 contribution heading has its versioned Portuguese and English copy', () => {
   const portuguese = 'Conectando os dados certos às pessoas certas, no momento certo.';
   const english = 'Connecting the right data to the right people at the right time.';
   const heading = new Element('h2', {}, [new Text(portuguese)]);
@@ -129,6 +131,34 @@ test('the current landing contribution heading has the requested Portuguese and 
   const landing = fs.readFileSync(path.join(root, 'landing/index_v13.html'), 'utf8');
   assert.match(landing, /relife-dictionary_v13\.js/);
   assert.match(landing, /<h2>Conectando os dados certos às pessoas certas, no momento certo\.<\/h2>/);
+});
+
+test('landing v14 removes only the requested notes and the root route serves it', () => {
+  const landing = fs.readFileSync(path.join(root, 'landing/index_v14.html'), 'utf8');
+  const previousLanding = fs.readFileSync(path.join(root, 'landing/index_v13.html'), 'utf8');
+  assert.doesNotMatch(landing, /<p class="hero-note">/);
+  assert.doesNotMatch(landing, /<p class="network-hint">/);
+  assert.match(landing, /<p class="lead">/);
+  assert.match(landing, /id="network-card"/);
+  assert.match(previousLanding, /<p class="hero-note">/);
+  assert.match(previousLanding, /<p class="network-hint">/);
+  const backend = fs.readFileSync(path.join(root, 'backend/main.py'), 'utf8');
+  assert.match(backend, /FileResponse\(ROOT \/ "landing\/index_v14\.html"/);
+  assert.match(backend, /"\/landing\/index_v14\.html": "landing\/index_v14\.html"/);
+});
+
+test('landing2 pain copy remains available in Portuguese and translates to English', () => {
+  const headingPt = 'Em situações de emergência, pessoas e equipes enfrentam barreiras que dificultam a resposta coordenada.';
+  const paragraphPt = 'Durante um desastre, informações sobre pessoas desaparecidas, necessidades de assistência, relatos de campo e locais de atendimento chegam por canais e equipes diferentes. Quando ficam em registros isolados, uma pista que complementa outra pode passar despercebida. As equipes repetem verificações, perdem o contexto do que já foi apurado e têm dificuldade para saber onde concentrar a atenção. A resposta atrasa mesmo quando informações úteis já existem.';
+  const heading = new Element('h2', {}, [new Text(headingPt)]);
+  const paragraph = new Element('p', {}, [new Text(paragraphPt)]);
+  const body = new Element('body', {}, [heading, paragraph]);
+  const landing = fs.readFileSync(path.join(root, 'landing2/index_v1.html'), 'utf8');
+  assert.ok(landing.includes(`<h2 id="l2-problems-title">${headingPt}</h2>`));
+  assert.ok(landing.includes(`<p>${paragraphPt}</p>`));
+  setup('http://127.0.0.1:18878/landing2?lang=en', body, {dictionarySource: sharedDictionary, engineSource: sharedEngine});
+  assert.equal(heading.textContent, 'During emergencies, people and response teams face barriers that make a coordinated response harder.');
+  assert.equal(paragraph.textContent, 'During a disaster, information about missing people, assistance needs, field reports, and service locations comes in through different channels and reaches different teams. When records remain isolated, a clue that could complement another may go unnoticed. Teams repeat checks, lose context about what has already been investigated, and struggle to decide where to focus their attention. The response is delayed even when useful information already exists.');
 });
 
 test('the language is inherited from a same-origin referrer or parent page and written to the address', () => {
@@ -180,13 +210,13 @@ test('the dictionary has no empty or contradictory entries', () => {
 });
 
 test('every current page loads the dictionary before the engine', () => {
-  for (const file of ['index_v117.html', 'landing/index_v12.html', 'landing/index_v13.html', 'credits/index_v5.html', 'import-page/index_v14.html',
+  for (const file of ['index_v117.html', 'landing/index_v12.html', 'landing/index_v13.html', 'landing/index_v14.html', 'landing2/index_v1.html', 'credits/index_v5.html', 'import-page/index_v14.html',
     'style-guide/index_v2.html', 'conform/dist/index_v85.html', 'conform/dist/index_v86.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     const dictionaryAt = html.search(/i18n\/relife-dictionary(?:_v\d+)?\.js"><\/script>/), engineAt = html.search(/i18n\/relife-i18n(?:_v\d+)?\.js"><\/script>/);
     assert.ok(dictionaryAt > 0 && engineAt > dictionaryAt, file);
   }
-  const landing = fs.readFileSync(path.join(root, 'landing/index_v13.html'), 'utf8');
+  const landing = fs.readFileSync(path.join(root, 'landing/index_v14.html'), 'utf8');
   assert.match(landing, /data-lang-switch="pt"[^>]*>.*flag-brazil\.svg/);
   assert.match(landing, /data-lang-switch="en"[^>]*>.*flag-usa\.svg/);
 });

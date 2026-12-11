@@ -309,3 +309,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `index_v117.html`: derivada da v116; acrescenta ao card do mapa a tag de contexto no chat e a navegação ao grafo das conexões diretas do local.
 
 - `landing/index_v13.html`: derivada da v12; usa `i18n/relife-i18n_v13.js` para restaurar imediatamente as coordenadas horizontal e vertical do scroll após a troca de idioma, sem rolagem suave.
+- `landing/index_v14.html`: derivada da v13; remove as notas abaixo da rede interativa e da chamada principal na hero.
