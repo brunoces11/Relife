@@ -119,8 +119,9 @@
     .l3-closing-quote{max-width:1000px;margin:0 auto;color:#fff;font-size:clamp(26px,3.3vw,42px);line-height:1.45;font-weight:750;letter-spacing:-.02em;text-wrap:balance}
     @media(max-width:700px){.l3-closing{padding:58px 18px 66px}.l3-closing-quote{font-size:clamp(24px,6vw,34px)}}
     .support-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto}.support-actions .button{margin-top:0}.button-devpost{background:var(--red);color:#fff}.button-devpost:hover{background:#a8433d}
-    .network-duplicate{width:100%;max-width:1400px;margin:0 auto;padding:0}
-    .middle-network-svg{display:block;width:100%;height:auto;aspect-ratio:14/9;border:0}
+    .network-duplicate{width:100%;max-width:1400px;margin:0 auto;padding:0;isolation:isolate}
+    .network-duplicate:before{z-index:0;pointer-events:none}
+    .middle-network-svg{position:relative;z-index:1;display:block;width:100%;height:auto;aspect-ratio:14/9;border:0}
     @media(max-width:700px){.network-duplicate{width:100%;margin:0;padding:0}.middle-network-svg{min-height:390px}}
   </style>
   <style id="landing3-hero-background">
