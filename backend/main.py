@@ -382,6 +382,7 @@ ASSETS = {
     "/maps/demo_v27.js": "maps/demo_v27.js",
     "/assets/planet_earth.jpg": "assets/planet_earth.jpg",
     "/assets/landing3-hero-disaster.png": "assets/Imagem do ChatGPT 11 de dez. de 2026, 06_42_47.png",
+    "/assets/relife_emergency_rescue_aid_ai_kit.jpg": "assets/relife_emergency_rescue_aid_ai_kit.jpg",
     "/assets/img_match_relife.jpg": "assets/img_match_relife.jpg",
     "/assets/img_mapa_relife.jpg": "assets/img_mapa_relife.jpg",
     "/assets/img_graph_relife.jpg": "assets/img_graph_relife.jpg",
