@@ -299,6 +299,7 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `landing3/index_v1.html`: derivada de `landing2/index_v1.html`; acrescenta prévias ilustrativas de Match, mapa, grafo e Dashboard, acessíveis pela rota direta `/landing3`.
 - `landing3/index_v2.html`: derivada de `landing3/index_v1.html`; remove a seção de callout “Tecnologia que apoia. Pessoas que decidem.” da landing3.
 - `landing3/index_v3.html`: derivada de `landing3/index_v2.html`; remove as linhas SVG do desafio e amplia o slogan centralizado.
+- `landing3/index_v4.html`: derivada de `landing3/index_v3.html`; move descrições e listas de funcionalidades para as quatro prévias correspondentes.
 - `credits/index_v5.html` e `style-guide/index_v2.html`: derivadas das v4 e v1, carregam o i18n.
 - `import-page/index_v14.html`: derivada da v13 da main; adiciona idiomas e corrige o rótulo de suprimentos mantendo o cadastro rápido integrado.
 
