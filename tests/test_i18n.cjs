@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const dictionary = fs.readFileSync(path.join(root, 'i18n/relife-dictionary.js'), 'utf8');
+const dictionary = fs.readFileSync(path.join(root, 'i18n/relife-dictionary_v13.js'), 'utf8');
 const engine = fs.readFileSync(path.join(root, 'i18n/relife-i18n_v13.js'), 'utf8');
 
 // Minimal DOM: elements with attributes, text nodes, closest/matches for the skip selector.
@@ -117,6 +117,20 @@ test('patterns translate the fixed part and keep the variable values', () => {
   assert.equal(pt.window.RelifeI18n.t('Selecionar Ana, RL-1, Match Score: 80%, Review'), 'Selecionar Ana, RL-1, Pontuação do Match: 80%, Revisar');
 });
 
+test('the current landing contribution heading has the requested Portuguese and English copy', () => {
+  const portuguese = 'Conectando os dados certos às pessoas certas, no momento certo.';
+  const english = 'Connecting the right data to the right people at the right time.';
+  const heading = new Element('h2', {}, [new Text(portuguese)]);
+  setup('http://127.0.0.1:18878/', heading);
+  assert.equal(heading.textContent, portuguese);
+  const englishHeading = new Element('h2', {}, [new Text(portuguese)]);
+  setup('http://127.0.0.1:18878/?lang=en', englishHeading);
+  assert.equal(englishHeading.textContent, english);
+  const landing = fs.readFileSync(path.join(root, 'landing/index_v13.html'), 'utf8');
+  assert.match(landing, /relife-dictionary_v13\.js/);
+  assert.match(landing, /<h2>Conectando os dados certos às pessoas certas, no momento certo\.<\/h2>/);
+});
+
 test('the language is inherited from a same-origin referrer or parent page and written to the address', () => {
   const inherited = setup('http://127.0.0.1:18878/import', page().body, {referrer: 'http://127.0.0.1:18878/dashboard?lang=en#painel'});
   assert.equal(inherited.window.RelifeI18n.lang, 'en');
@@ -169,7 +183,7 @@ test('every current page loads the dictionary before the engine', () => {
   for (const file of ['index_v117.html', 'landing/index_v12.html', 'landing/index_v13.html', 'credits/index_v5.html', 'import-page/index_v14.html',
     'style-guide/index_v2.html', 'conform/dist/index_v85.html', 'conform/dist/index_v86.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
-    const dictionaryAt = html.search(/i18n\/relife-dictionary\.js"><\/script>/), engineAt = html.search(/i18n\/relife-i18n(?:_v\d+)?\.js"><\/script>/);
+    const dictionaryAt = html.search(/i18n\/relife-dictionary(?:_v\d+)?\.js"><\/script>/), engineAt = html.search(/i18n\/relife-i18n(?:_v\d+)?\.js"><\/script>/);
     assert.ok(dictionaryAt > 0 && engineAt > dictionaryAt, file);
   }
   const landing = fs.readFileSync(path.join(root, 'landing/index_v13.html'), 'utf8');
