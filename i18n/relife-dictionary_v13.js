@@ -1631,6 +1631,7 @@ window.RELIFE_I18N_DICTIONARY = {
     ['Possíveis correspondências para revisão humana', 'Possible matches for human review'],
     ['Apoio à reunificação familiar', 'Support for family reunification'],
     ['Inteligência territorial', 'Territorial Intelligence'],
+    ['Territorial Awarness', 'Territorial Awarness'],
     ['Visão geoespacial de relatos, localidades e pontos de atendimento para apoiar a leitura do território.', 'A geospatial view of reports, locations, and aid points to support situational awareness.'],
     ['Visualização de locais relacionados a registros', 'View places linked to records'],
     ['Camadas contextuais para interpretar o território', 'Contextual layers to interpret the territory'],
