@@ -24,6 +24,8 @@ from backend.storage import Storage
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
+    "/index_v118.html": "index_v118.html",
+    "/app_v118.js": "app_v118.js",
     "/index_v117.html": "index_v117.html",
     "/maps/demo_v117.js": "maps/demo_v117.js",
     "/graph/graph_v117.js": "graph/graph_v117.js",
@@ -819,9 +821,11 @@ async def demo_conform(request: Request):
 
 @app.get("/api/demo/conform/rank/{case_id}")
 async def demo_rank(request: Request, case_id: str):
-    return await execute(request, lambda conn: demo_store.ranks(
-        conform_snapshot(conn, request.app.state.school_demo_enabled), case_id,
-    ))
+    if case_id == school_demo.CASE_ID:
+        return await execute(request, lambda conn: demo_store.ranks(
+            conform_snapshot(conn, request.app.state.school_demo_enabled), case_id,
+        ))
+    return await execute(request, lambda conn: demo_store.rank_stored_case(conn, case_id))
 
 
 def demo_review_owner(request):
@@ -875,7 +879,7 @@ async def ready(request: Request):
 
 @app.get("/dashboard", include_in_schema=False)
 async def dashboard():
-    return FileResponse(ROOT / "index_v117.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(ROOT / "index_v118.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/", include_in_schema=False)

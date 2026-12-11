@@ -331,3 +331,6 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `landing3/index_v14.html`: derivada da v13; renomeia o CTA do GitHub, acrescenta ao lado o botão vermelho DevPost e abre o link externo em nova aba; corrige a pilha visual para manter a decoração de fundo atrás da rede SVG.
 
 - `landing3/index_v15.html`: derivada da v14; remove apenas o bloco visual `l2-steps` da seção Como funciona e mantém o título, a descrição e a rede SVG independente.
+
+- `index_v118.html`: derivada da v117; usa `app_v118.js` para abrir o Match demonstrativo v87 com a travessia Relate integrada da Alessandra.
+- `conform/public/index_v87.html`: derivada da v85; usa `conform/src/app_v87.js` e `scenario_v87.js` para exibir a consulta e os resultados atualizados.

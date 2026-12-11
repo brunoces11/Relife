@@ -16,6 +16,10 @@ def test_conform_review_import_is_durable_and_scoped(monkeypatch, tmp_path):
         assert graph["synthetic"]
         case_id = graph["cases"][0]["id"]
         ranks = client.get(f"{path}/rank/{case_id}").json()
+        for case in graph["cases"]:
+            response = client.get(f"{path}/rank/{case['id']}")
+            assert response.status_code == 200
+            assert response.json() == demo_store.ranks(graph, case["id"])
         assert ranks and all(item["score"] == sum(row["weight"] for row in item["evidence"]) for item in ranks)
         entry = {"caseId": case_id, "recordId": ranks[0]["id"], "decision": "Under review",
                  "reason": "Check the original source", "at": "2026-12-08T12:00:00Z"}
