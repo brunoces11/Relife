@@ -324,4 +324,4 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 
 - `landing3/index_v11.html`: derivada da v10; oculta temporariamente a rede e o card da hero, preserva o código para restauração e aplica imagem panorâmica de desastre como fundo integral da seção.
 
-- `landing3/index_v12.html`: derivada da v11; comenta o markup do card da rede da hero, preservando-o para restauração.
+- `landing3/index_v12.html`: derivada da v11; comenta o markup do card da rede da hero, preservando-o para restauração, e aumenta em 2 pt os títulos das prévias da landing3.
