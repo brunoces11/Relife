@@ -7,6 +7,8 @@
  * New interface text must be added here in the same change that introduces it. */
 window.RELIFE_I18N_DICTIONARY = {
   pairs: [
+    ['Apoie com uma estrela no GitHub', 'Add Star on GitHub'],
+    ['Vote no DevPost', 'Vote on DevPost'],
     ['Rede interativa RELIFE e etapas da operação.', 'RELIFE interactive network and operational stages'],
     ['Cópia independente da rede RELIFE com quatro cards compactos das etapas operacionais. Arraste nós e cards ou use as setas do teclado. Mova o cursor para criar um efeito sutil de paralaxe.', 'Independent reproduction of the RELIFE network with four compact operational stage cards. Drag nodes and cards, or use the arrow keys. Move the pointer to create a subtle parallax effect.'],
     ['Rede RELIFE independente', 'Independent RELIFE graph'],

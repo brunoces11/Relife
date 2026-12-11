@@ -327,3 +327,5 @@ Duplique só o arquivo editado, com o sufixo `_vX` no nome (`index_v1.html`, `in
 - `landing3/index_v12.html`: derivada da v11; comenta o markup do card da rede da hero, preservando-o para restauração, e aumenta em 2 pt os títulos das prévias da landing3.
 
 - `landing3/index_v13.html`: derivada da v12; substitui a rede central pela cópia SVG independente com quatro etapas conectadas, mantendo arraste e parallax próprios.
+
+- `landing3/index_v14.html`: derivada da v13; renomeia o CTA do GitHub, acrescenta ao lado o botão vermelho DevPost e abre o link externo em nova aba.
