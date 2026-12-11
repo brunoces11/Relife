@@ -61,31 +61,33 @@ def notifications(conn, match_alerts=None):
     return sorted(entries, key=lambda item: (datetime.fromisoformat(item["created_at"]), item["id"]), reverse=True)
 
 
-def import_supply_demo(conn):
+def insert_demo_supplies(conn, indexes=None):
     dataset = json.loads(DATASET.read_text(encoding="utf-8"))
+    location = Location(
+        id=uuid5(NAMESPACE_URL, "relife/demo/supply/location-v1"),
+        operational_role="shelter", is_catalog=True, **dataset["location"],
+    )
+    if not conn.execute("MATCH (l:Location {id: $id}) RETURN l.id AS id",
+                        {"id": str(location.id)}).data():
+        repository._create(conn, "Location", repository._props(location))
+    inserted = 0
+    for index, data in enumerate(dataset["requests"]):
+        if indexes is not None and index not in indexes:
+            continue
+        item_id = uuid5(NAMESPACE_URL, f"relife/demo/supply/v1/{index}")
+        if conn.execute("MATCH (s:Supply {id: $id}) RETURN s.id AS id",
+                        {"id": str(item_id)}).data():
+            continue
+        item = Supply(id=item_id, created_at=datetime.now(timezone.utc),
+                      location=location.description, location_id=location.id, requested=True, **data)
+        repository._create(conn, "Supply", repository._props(item))
+        repository._link(conn, "Supply", item.id, "AT_LOCATION", "Location", location.id)
+        inserted += 1
+    return {"inserted": inserted}
 
-    def insert():
-        location = Location(
-            id=uuid5(NAMESPACE_URL, "relife/demo/supply/location-v1"),
-            operational_role="shelter", is_catalog=True, **dataset["location"],
-        )
-        if not conn.execute("MATCH (l:Location {id: $id}) RETURN l.id AS id",
-                            {"id": str(location.id)}).data():
-            repository._create(conn, "Location", repository._props(location))
-        inserted = 0
-        for index, data in enumerate(dataset["requests"]):
-            item_id = uuid5(NAMESPACE_URL, f"relife/demo/supply/v1/{index}")
-            if conn.execute("MATCH (s:Supply {id: $id}) RETURN s.id AS id",
-                            {"id": str(item_id)}).data():
-                continue
-            item = Supply(id=item_id, created_at=datetime.now(timezone.utc),
-                          location=location.description, location_id=location.id, requested=True, **data)
-            repository._create(conn, "Supply", repository._props(item))
-            repository._link(conn, "Supply", item.id, "AT_LOCATION", "Location", location.id)
-            inserted += 1
-        return {"inserted": inserted}
 
-    return repository._transaction(conn, insert)
+def import_supply_demo(conn):
+    return repository._transaction(conn, lambda: insert_demo_supplies(conn))
 
 
 def rescue_exercise(conn):

@@ -628,7 +628,7 @@ async def create_submission(request: Request):
 
 
 @app.get("/api/attachments/{attachment_id}")
-async def get_attachment(request: Request, attachment_id: UUID):
+async def get_attachment(request: Request, attachment_id: UUID, inline: bool = False):
     item = await execute(request, lambda conn: repository.get_attachment(conn, attachment_id))
     if item.status != "completed":
         raise HTTPException(status_code=409, detail={"code": "attachment_unavailable"})
@@ -638,8 +638,10 @@ async def get_attachment(request: Request, attachment_id: UUID):
             raise OSError("Anexo indisponível")
     except Exception:
         raise HTTPException(status_code=503, detail={"code": "attachment_unavailable"}) from None
-    return FileResponse(path, media_type="application/octet-stream", filename=item.original_name,
-                        content_disposition_type="attachment", headers={"X-Content-Type-Options": "nosniff"})
+    preview = inline and item.content_type in {"image/png", "image/jpeg"}
+    return FileResponse(path, media_type=item.content_type if preview else "application/octet-stream",
+                        filename=item.original_name, content_disposition_type="inline" if preview else "attachment",
+                        headers={"X-Content-Type-Options": "nosniff"})
 
 
 @app.get("/api/dashboard/people")

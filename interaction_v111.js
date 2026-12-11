@@ -103,29 +103,30 @@
     setInterval(refresh, 4000);
     void refresh();
 
+    const tourText = (pt, en) => window.RelifeI18n?.lang === 'en' ? en : pt;
     const guide = document.createElement('dialog');
     guide.className = 'supply-dialog relife-interaction-dialog';
     guide.setAttribute('aria-labelledby', 'relife-tour-title');
     guide.innerHTML = `<div class="supply-dialog-content">
-      <header class="supply-dialog-header"><div><small>RELIFE · GUIA DE CAMPO</small><h2 id="relife-tour-title">Acompanhe um resgate</h2></div><form method="dialog"><button aria-label="Fechar guia">×</button></form></header>
-      <progress data-tour-progress max="5" value="1" aria-label="Progresso do roteiro"></progress>
+      <header class="supply-dialog-header"><div><small>${tourText("RELIFE · GUIA DE CAMPO", "RELIFE · FIELD GUIDE")}</small><h2 id="relife-tour-title">${tourText("Acompanhe um resgate", "Follow a rescue")}</h2></div><form method="dialog"><button aria-label="${tourText("Fechar guia", "Close guide")}">×</button></form></header>
+      <progress data-tour-progress max="5" value="1" aria-label="${tourText("Progresso do roteiro", "Tour progress")}"></progress>
       <p data-tour-step></p><h3 data-tour-heading></h3><p data-tour-text></p>
       <p class="relife-tour-check" data-tour-check></p>
       <p role="status" data-tour-feedback></p>
-      <div class="relife-tour-actions"><button type="button" data-tour-back>Voltar</button><a data-tour-open></a>
-        <button type="button" data-tour-demo hidden>Preparar caso fictício e abrir Match</button><button type="button" data-tour-next>Próximo</button></div></div>`;
+      <div class="relife-tour-actions"><button type="button" data-tour-back>${tourText("Voltar", "Back")}</button><a data-tour-open></a>
+        <button type="button" data-tour-demo hidden>${tourText("Preparar caso fictício e abrir Match", "Load a fictional case and open Match")}</button><button type="button" data-tour-next>${tourText("Próximo", "Next")}</button></div></div>`;
     document.body.append(guide);
     const steps = [
-      ['Registrar ou preparar um caso', 'No Field Data, registre um desaparecimento. Informe o que souber sobre a pessoa e o último local. Para seguir um caso pronto, carregue o exercício fictício.',
-       'Confira: o registro cria uma busca ativa e leva ao Match.', '/import', 'Registrar caso'],
-      ['Comparar candidatos no Match', 'Abra a busca e examine as semelhanças e divergências. Idade, nome e características combinadas ajudam a priorizar os registros.',
-       'Confira: a pontuação orienta a triagem. Confirme um vínculo só depois de revisar as fontes.', '#conform', 'Abrir Match'],
-      ['Acompanhar a ocorrência no Map', 'Abra um marcador vermelho ou visite Notifications. Em Location Details, abra Reports para ler o relato e Actions para acompanhar o que precisa de revisão.',
-       'Confira: ao ler o último relato pendente, o ponto volta a azul. Ações a verificar continuam sinalizadas.', '#mapa', 'Abrir Map'],
-      ['Revisar o histórico no Graph', 'Use a linha do tempo da pessoa para ligar os relatos, as ações e os locais.',
-       'Confira: um relato de avistamento continua sendo uma evidência a verificar.', '#grafo', 'Abrir Graph'],
-      ['Solicitar apoio em Supply', 'Registre um pedido para uma localidade com coordenadas ou carregue os pedidos fictícios pelo Field Data.',
-       'Confira: o pedido aparece na tabela, no ponto do Map e na central de Notifications.', '#supply', 'Abrir Supply'],
+      [tourText("Registrar ou preparar um caso", "Register or load a case"), tourText("No Field Data, registre um desaparecimento. Informe o que souber sobre a pessoa e o último local. Para seguir um caso pronto, carregue o exercício fictício.", "In Field Data, report a missing person. Enter what you know about the person and their last known location. You can also load a fictional case."),
+       tourText("Confira: o registro cria uma busca ativa e leva ao Match.", "Check that the report creates an active search in Match."), '/import', tourText("Registrar caso", "Register case")],
+      [tourText("Comparar candidatos no Match", "Compare candidates in Match"), tourText("Abra a busca e examine as semelhanças e divergências. Idade, nome e características combinadas ajudam a priorizar os registros.", "Open the search and compare the evidence. Age, name and observable features help prioritize leads."),
+       tourText("Confira: a pontuação orienta a triagem. Confirme um vínculo só depois de revisar as fontes.", "Use the score to prioritize review. Confirm a link only after checking the sources."), '#conform', tourText("Abrir Match", "Open Match")],
+      [tourText("Acompanhar a ocorrência no Map", "Follow an incident on Map"), tourText("Abra um marcador vermelho ou visite Notifications. Em Location Details, abra Reports para ler o relato e Actions para acompanhar o que precisa de revisão.", "Open a highlighted marker or visit Notifications. In Location Details, open Reports to read the report and Actions to see what needs review."),
+       tourText("Confira: ao ler o último relato pendente, o ponto volta a azul. Ações a verificar continuam sinalizadas.", "After you read the last unread report, the marker returns to blue. Actions still requiring review remain flagged."), '#mapa', tourText("Abrir Map", "Open Map")],
+      [tourText("Revisar o histórico no Graph", "Review the timeline in Graph"), tourText("Use a linha do tempo da pessoa para ligar os relatos, as ações e os locais.", "Use a person’s timeline to connect reports, actions and locations."),
+       tourText("Confira: um relato de avistamento continua sendo uma evidência a verificar.", "A sighting report is still evidence to verify."), '#grafo', tourText("Abrir Graph", "Open Graph")],
+      [tourText("Solicitar apoio em Supply", "Request supplies"), tourText("Registre um pedido para uma localidade com coordenadas ou carregue os pedidos fictícios pelo Field Data.", "Submit a request for a location with coordinates, or load the fictional requests in Field Data."),
+       tourText("Confira: o pedido aparece na tabela, no ponto do Map e na central de Notifications.", "Check the request in the table, at its location on Map, and in Notifications."), '#supply', tourText("Abrir Supply", "Open Supply")],
     ];
     const tourTrigger = document.querySelector('[data-tour]');
     const next = guide.querySelector('[data-tour-next]');
@@ -144,7 +145,7 @@
       guide.querySelector('[data-tour-heading]').textContent = heading;
       guide.querySelector('[data-tour-text]').textContent = text;
       guide.querySelector('[data-tour-check]').textContent = check;
-      guide.querySelector('[data-tour-step]').textContent = `Passo ${step + 1} de ${steps.length}`;
+      guide.querySelector('[data-tour-step]').textContent = tourText(`Passo ${step + 1} de ${steps.length}`, `Step ${step + 1} of ${steps.length}`);
       guide.querySelector('progress').value = step + 1;
       const params = new URLSearchParams();
       if (step === 1 && exercise?.search_id) params.set('item', exercise.search_id);
@@ -154,7 +155,7 @@
       open.textContent = label;
       back.disabled = step === 0;
       demo.hidden = step !== 0;
-      next.textContent = step === steps.length - 1 ? 'Concluir' : 'Próximo';
+      next.textContent = step === steps.length - 1 ? tourText("Concluir", "Finish") : tourText("Próximo", "Next");
       feedback.textContent = '';
       try { localStorage.setItem('relife-tour-step', String(step)); } catch {}
     }
@@ -172,11 +173,11 @@
     });
     demo.addEventListener('click', async () => {
       demo.disabled = true;
-      feedback.textContent = 'Preparando os registros fictícios…';
+      feedback.textContent = tourText("Preparando os registros fictícios…", "Loading fictional records…");
       try {
         const response = await fetch('/api/demo/rescue-exercise', {method:'POST'});
-        if (response.status === 404) throw new Error('O exercício está desativado nesta instalação.');
-        if (!response.ok) throw new Error('Não foi possível preparar o exercício. Tente novamente.');
+        if (response.status === 404) throw new Error(tourText("O exercício está desativado nesta instalação.", "This exercise is disabled in this installation."));
+        if (!response.ok) throw new Error(tourText("Não foi possível preparar o exercício. Tente novamente.", "Could not load the exercise. Try again."));
         exercise = await response.json();
         try { localStorage.setItem('relife-tour-case', JSON.stringify(exercise)); } catch {}
         step = 1;

@@ -12,7 +12,8 @@
   })[ch]);
   const name = person => person.name || 'Sem nome identificado';
   const initials = person => person.name?.split(/\s+/).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'NI';
-  const imageUrl = person => /^[a-z0-9-]+_[a-z0-9_]+\.png$/.test(person.image_filename || '')
+  const imageUrl = person => /^[0-9a-f-]{36}$/i.test(person.photo_attachment_id || '')
+    ? `/api/attachments/${person.photo_attachment_id}?inline=true` : /^[a-z0-9-]+_[a-z0-9_]+\.png$/.test(person.image_filename || '')
     ? `/images/${encodeURIComponent(person.image_filename)}` : '';
   const portrait = person => `<span data-avatar-initials>${esc(initials(person))}</span>${imageUrl(person) ? `<img class="avatar-image" data-avatar-image src="${esc(imageUrl(person))}" alt="" hidden>` : ''}`;
   const age = ({informed, estimated_min, estimated_max}) => informed ?? `${estimated_min}–${estimated_max}`;
