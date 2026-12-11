@@ -47,7 +47,7 @@ O arquivo `CONCEITO_RELIFE.TXT`, na raiz do projeto, é a referência principal 
 
 ## Idiomas da interface (obrigatório)
 
-- A interface tem inglês como padrão e português brasileiro (`?lang=pt`), com JavaScript nativo, sem bibliotecas de i18n. O mecanismo, adaptado do Internet Radar, fica em `i18n/relife-i18n.js` e o dicionário central em `i18n/relife-dictionary.js`; toda página carrega o dicionário e depois o mecanismo, de forma síncrona, no `<head>`.
+- A interface tem português brasileiro (padrão) e inglês (`?lang=en`), com JavaScript nativo, sem bibliotecas de i18n. O mecanismo, adaptado do Internet Radar, fica em `i18n/relife-i18n.js` e o dicionário central em `i18n/relife-dictionary.js`; toda página carrega o dicionário e depois o mecanismo, de forma síncrona, no `<head>`.
 - Todo texto novo de interface (rótulos, botões, mensagens, títulos, placeholders, `aria-label`, `title`, `alt`) entra no dicionário como par `[pt-BR, en]` na mesma alteração. Textos com partes variáveis usam `patterns` com `{marcadores}`; só `{label}`, `{status}`, `{type}` e `{state}` têm o valor traduzido.
 - Datas e números usam `Intl` com `RelifeI18n.locale` (ou `RelifeI18n.formatDate`/`formatNumber`), nunca um locale fixo. Para texto dinâmico fora do DOM, use `RelifeI18n.t()`.
 - Nunca traduza dados: nomes, relatos, locais cadastrados, códigos e valores enviados às APIs. Marque com `data-i18n-skip` elementos que exibem dados e possam coincidir com um texto do dicionário, e não ponha nomes próprios em `pairs` (use `terms` com `t()` explícito).

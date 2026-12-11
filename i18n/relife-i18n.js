@@ -1,4 +1,4 @@
-/* RELIFE interface language (English by default, ?lang=pt for Portuguese).
+/* RELIFE interface language (pt-BR by default, ?lang=en for English).
  * Adapted from the Internet Radar i18n.js: one central dictionary, t() for dynamic copy and
  * apply() over text nodes and accessibility attributes. Only fixed interface copy listed in
  * i18n/relife-dictionary.js is translated; records, names, reports and values sent to the API
@@ -29,7 +29,7 @@
       const referrer = new URL(doc.referrer);
       if (referrer.origin === root.location.origin && referrer.searchParams.get('lang') === 'en') return 'en';
     } catch (_) { /* No referrer. */ }
-    return 'en';
+    return 'pt';
   }
 
   const lang = resolveLanguage();
